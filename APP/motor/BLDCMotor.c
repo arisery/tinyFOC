@@ -342,7 +342,7 @@ void setPhaseVoltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase)
 void FOC_voltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase)
 {
 	extern ENCODER_DATA encoder_data;
-	extern PID_t PID_Position,PID_Velocity,PID_Current,PID_Id;
+	extern PID_t PID_Iq,PID_Id;
     // Clarke transform
     float i_alpha, i_beta;
 
@@ -354,7 +354,7 @@ void FOC_voltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase)
     i_alpha= foc->i_alpha;
     i_beta=foc->i_beta;
 //     park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
-    park_transform(i_alpha, i_beta, -encoder_data.elec_angle*2*PI/360.0f, &i_d, &i_q);
+    park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
     //Park();
     // Used for report
     foc->i_q = i_q;
@@ -362,19 +362,19 @@ void FOC_voltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase)
     foc->i_d = i_d;
     UTILS_LP_FAST(foc->i_d_filt, foc->i_d, 0.01f);
 
-    park_transform(i_alpha, i_beta,-encoder_data.elec_angle*2*PI/360.0f, &i_d, &i_q);
+    park_transform(i_alpha, i_beta,phase, &i_d, &i_q);
     foc->i_d_temp=i_d;
     foc->i_q_temp=i_q;
 
     //PID
-    PID_Calc(&PID_Current,  foc->i_q_temp, 0.2f);
+    PID_Calc(&PID_Iq,  foc->i_q_temp, 0.2f);
     PID_Calc(&PID_Id,  foc->i_d_temp, 0);
     // Modulation
     float V_to_mod =1.0f / (12 * 2.0f / 3.0f); //1.0f / (foc->vbus * 2.0f / 3.0f);
     float mod_d    = V_to_mod * Vd_set;
     float mod_q    = V_to_mod * Vq_set;
 //    float mod_d    = V_to_mod * PID_Id.out;
-//    float mod_q    = V_to_mod * PID_Current.out;
+//    float mod_q    = V_to_mod * PID_Iq.out;
     // Vector modulation saturation, lock integrator if saturated
     float mod_scalefactor = 0.9f * _SQRT3_2 / sqrtf(SQ(mod_d) + SQ(mod_q));
     if (mod_scalefactor < 1.0f)
@@ -386,8 +386,8 @@ void FOC_voltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase)
     // Inverse park transform
     float mod_alpha;
     float mod_beta;
-    inverse_park(mod_d, mod_q, -encoder_data.elec_angle*2*PI/360.0f, &mod_alpha, &mod_beta);
-//    inverse_park(mod_d, mod_q,0, &mod_alpha, &mod_beta);//-PI/2
+    inverse_park(mod_d, mod_q, phase, &mod_alpha, &mod_beta);
+    //inverse_park(mod_d, mod_q,-PI/2, &mod_alpha, &mod_beta);//-PI/2
     // SVM
     if (0 == svm(mod_alpha, mod_beta, &foc->dtc_c, &foc->dtc_b,&foc->dtc_a ))
     {
@@ -398,55 +398,78 @@ void FOC_voltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase)
 
 void FOC_current(FOC_DATA *foc, float Id_set, float Iq_set, float phase, float phase_vel)
 {
+
+	extern PID_t PID_Iq,PID_Id;
     // Clarke transform
     float i_alpha, i_beta;
 
-    clarke_transform(foc->i_a, foc->i_b, foc->i_c, &i_alpha, &i_beta);
-
+    //clarke_transform(foc->i_a, foc->i_b, foc->i_c, &i_alpha, &i_beta);
+    Clarke(foc);
+      i_alpha= foc->i_alpha;
+      i_beta=foc->i_beta;
     // Park transform
     float i_d, i_q;
+   // park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
     park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
+    foc->i_q = i_q;
+    UTILS_LP_FAST(foc->i_q_filt, foc->i_q, 0.01f);
+    foc->i_d = i_d;
+    UTILS_LP_FAST(foc->i_d_filt, foc->i_d, 0.01f);
 
-    float mod_to_V = foc->vbus * 2.0f / 3.0f;
-    float V_to_mod = 1.0f / mod_to_V;
+    //float mod_to_V = foc->vbus * 2.0f / 3.0f;
 
-    // Apply PI control
-    float Ierr_d = Id_set - i_d;
-    float Ierr_q = Iq_set - i_q;
-    float mod_d  = V_to_mod * (foc->current_ctrl_integral_d + Ierr_d * foc->current_ctrl_p_gain);
-    float mod_q  = V_to_mod * (foc->current_ctrl_integral_q + Ierr_q * foc->current_ctrl_p_gain);
-
-    // Vector modulation saturation, lock integrator if saturated
-    float mod_scalefactor = 0.9f * _SQRT3_2 / sqrtf(SQ(mod_d) + SQ(mod_q));
-    if (mod_scalefactor < 1.0f)
-    {
-        mod_d *= mod_scalefactor;
-        mod_q *= mod_scalefactor;
-        foc->current_ctrl_integral_d *= 0.99f;
-        foc->current_ctrl_integral_q *= 0.99f;
-    }
-    else
-    {
-        foc->current_ctrl_integral_d += Ierr_d * (foc->current_ctrl_i_gain * CURRENT_MEASURE_PERIOD);
-        foc->current_ctrl_integral_q += Ierr_q * (foc->current_ctrl_i_gain * CURRENT_MEASURE_PERIOD);
-    }
+    PID_Calc(&PID_Iq,  foc->i_q, Iq_set);
+	PID_Calc(&PID_Id, foc->i_d, Id_set);
+	float V_to_mod =1.0f / (12 * 2.0f / 3.0f);
+	float mod_d = V_to_mod * PID_Id.out;
+	float mod_q = V_to_mod * PID_Iq.out;
+	// Vector modulation saturation, lock integrator if saturated
+	float mod_scalefactor = 0.9f * _SQRT3_2 / sqrtf(SQ(mod_d) + SQ(mod_q));
+	if (mod_scalefactor < 1.0f)
+	{
+		mod_d *= mod_scalefactor;
+		mod_q *= mod_scalefactor;
+	}
+    float mod_alpha;
+    float mod_beta;
+    inverse_park(mod_d, mod_q, phase, &mod_alpha, &mod_beta);
+//    // Apply PI control
+//    float Ierr_d = Id_set - i_d;
+//    float Ierr_q = Iq_set - i_q;
+//    float mod_d  = V_to_mod * (foc->current_ctrl_integral_d + Ierr_d * foc->current_ctrl_p_gain);
+//    float mod_q  = V_to_mod * (foc->current_ctrl_integral_q + Ierr_q * foc->current_ctrl_p_gain);
+//
+//    // Vector modulation saturation, lock integrator if saturated
+//    float mod_scalefactor = 0.9f * _SQRT3_2 / sqrtf(SQ(mod_d) + SQ(mod_q));
+//    if (mod_scalefactor < 1.0f)
+//    {
+//        mod_d *= mod_scalefactor;
+//        mod_q *= mod_scalefactor;
+//        foc->current_ctrl_integral_d *= 0.99f;
+//        foc->current_ctrl_integral_q *= 0.99f;
+//    }
+//    else
+//    {
+//        foc->current_ctrl_integral_d += Ierr_d * (foc->current_ctrl_i_gain * CURRENT_MEASURE_PERIOD);
+//        foc->current_ctrl_integral_q += Ierr_q * (foc->current_ctrl_i_gain * CURRENT_MEASURE_PERIOD);
+//    }
 
     // Inverse park transform
-    float mod_alpha, mod_beta;
-    float pwm_phase = phase + phase_vel * CURRENT_MEASURE_PERIOD;
-    inverse_park(mod_d, mod_q, pwm_phase, &mod_alpha, &mod_beta);
+//    float mod_alpha, mod_beta;
+//    float pwm_phase = phase + phase_vel * CURRENT_MEASURE_PERIOD;
+//    inverse_park(mod_d, mod_q, pwm_phase, &mod_alpha, &mod_beta);
 
     // Used for reportZ
-    foc->i_q        = i_q;
-    UTILS_LP_FAST(foc->i_q_filt, foc->i_q, 0.01f);
-    foc->i_d        = i_d;
-    UTILS_LP_FAST(foc->i_d_filt, foc->i_d, 0.01f);
-    foc->i_bus      = (mod_d * i_d + mod_q * i_q);
-    UTILS_LP_FAST(foc->i_bus_filt, foc->i_bus, 0.01f);
-    foc->power_filt = foc->vbus * foc->i_bus_filt;
+//    foc->i_q        = i_q;
+//    UTILS_LP_FAST(foc->i_q_filt, foc->i_q, 0.01f);
+//    foc->i_d        = i_d;
+//    UTILS_LP_FAST(foc->i_d_filt, foc->i_d, 0.01f);
+//    foc->i_bus      = (mod_d * i_d + mod_q * i_q);
+//    UTILS_LP_FAST(foc->i_bus_filt, foc->i_bus, 0.01f);
+//    foc->power_filt = foc->vbus * foc->i_bus_filt;
 
     // SVM
-    if (0 == svm(mod_alpha, mod_beta, &foc->dtc_a, &foc->dtc_b, &foc->dtc_c))
+    if (0 == svm(mod_alpha, mod_beta, &foc->dtc_c, &foc->dtc_b,&foc->dtc_a ))
     {
         SetPwm(foc);
     }

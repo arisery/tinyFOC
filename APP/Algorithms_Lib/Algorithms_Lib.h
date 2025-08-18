@@ -9,7 +9,9 @@
 #define ALGORITHMS_LIB_ALGORITHMS_LIB_H_
 #include "main.h"
 #include "math.h"
-#define PI ((uint16_t)360)
+//#include "amr_math.h"
+//#define PI ((uint16_t)360)
+
 #define Degree_turn_Radian 57.295779513082320876798154814105f
 
 typedef enum{

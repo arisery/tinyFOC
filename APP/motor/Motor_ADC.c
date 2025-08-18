@@ -3,9 +3,9 @@
 CURRENT_DATA current_data = {
     .hadc                 = &hadc2,
     .Temp_Result          = 0.0f,
-    .Ia_offset            = 2055.0f,
-    .Ib_offset            = 2023.0f,
-    .Ic_offset            = 2017.0f,
+    .Ia_offset            = 2058,//2055.0f,
+    .Ib_offset            = 2021,//2023.0f,
+    .Ic_offset            = 2032,//2017.0f,
     .current_offset_sum_a = 0.0f,
     .current_offset_sum_b = 0.0f,
     .current_offset_sum_c = 0.0f,

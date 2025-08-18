@@ -65,10 +65,12 @@ void Error_Handler(void);
 #define ADC1_CURRENT_BUS_GPIO_Port GPIOA
 #define ADC1_NTC_MOTOR_Pin GPIO_PIN_3
 #define ADC1_NTC_MOTOR_GPIO_Port GPIOA
-#define ADC1_POWER_Pin GPIO_PIN_0
-#define ADC1_POWER_GPIO_Port GPIOB
-#define ADC1_5V_Pin GPIO_PIN_1
+#define SPI1_CS_Pin GPIO_PIN_4
+#define SPI1_CS_GPIO_Port GPIOA
+#define ADC1_5V_Pin GPIO_PIN_0
 #define ADC1_5V_GPIO_Port GPIOB
+#define ADC1_POWER_Pin GPIO_PIN_1
+#define ADC1_POWER_GPIO_Port GPIOB
 #define CURRENT_C_Pin GPIO_PIN_2
 #define CURRENT_C_GPIO_Port GPIOB
 #define BUZZER_Pin GPIO_PIN_10

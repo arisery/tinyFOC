@@ -128,7 +128,7 @@
 #define MOTOR_RS 0.0f           // 相电阻
 #define MOTOR_LS 0.0f           // 相电感
 #define MOTOR_FLUX 0.0f         // 磁链
-#define MOTOR_OFFSET 160       // 电机偏移量
+#define MOTOR_OFFSET 969//160       // 电机偏移量
 #define MOTOR_DIRECTION UNKNOWN // 电机方向
 #endif
 
