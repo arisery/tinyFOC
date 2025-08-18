@@ -130,7 +130,7 @@ void OpenControlMode(MOTOR_DATA *motor, float target_velocity)
 
     motor->components.foc->theta = normalize_angle(motor->components.foc->theta + target_velocity * Ts); // 固定角度、周期
 
-    FOC_voltage(motor->components.foc, 0.0f, 1.0f, motor->components.foc->theta); // 电压控制
+    FOC_voltage(motor->components.foc, 0.0f, 2.0f, motor->components.foc->theta); // 电压控制
 }
 
 /**

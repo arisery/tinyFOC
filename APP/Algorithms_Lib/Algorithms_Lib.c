@@ -75,12 +75,12 @@ float Angle_Calculate(float absolute_angle, float last_angle)
 	if(err < 0)
 	{
 		res1 = err;
-		res2 = err + PI;
+		res2 = err + M_PI;
 	}
 	else
 	{
 		res1 = err;
-		res2 = err - PI;
+		res2 = err - M_PI;
 	}
 	if(fabs(res1) < fabs(res2))
 	{

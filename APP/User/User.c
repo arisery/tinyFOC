@@ -16,7 +16,7 @@
 #include "tinyprintf.h"
 #include "DRV8353S.h"
 #include "vofa.h"
-
+#include "TLE5012B.h"
 #ifdef __GNUC__
 #define PUTCHAR_PROTOTYPE int __io_putchar(int ch)
 #else
@@ -51,19 +51,25 @@ FDCAN_TxHeaderTypeDef CAN_TXHeader;
 FDCAN_RxHeaderTypeDef CAN_RXHeader;
 uint8_t CANTX[8]={0x99,0x88,0x77,0x66,0x55,0x44,0x66,0x77};
 uint8_t CANRX[8]={0};
-PID_t PID_Position,PID_Velocity,PID_Current,PID_Id;
-float PID_Parameter[3]={0.5,0.02,0};
+PID_t PID_Position,PID_Velocity,PID_Current,PID_Iq,PID_Id;
+float PID_Parameter[3]={3,1,0};
+float PID_Parameter_Id[3]={3,1,0};
+float PID_Parameter_Iq[3]={3,1,0};
+float PID_Parameter_veciloty[3]={0.1,0.00051,0};
+float PID_Parameter_angle[3]={3,0.03,0};
 uint32_t randnum;
 uint16_t DRV_RegData[8]={0};
 uint16_t ADC1_Data[7],ADC2_Data[4];
 uint16_t DRV_reg6=0x2c3;
 float FOC_Set_velocity=0;
 LOW_PASS_FILTER_Typedef I_a_filter,I_b_filter,I_c_filter,I_d_filter,I_q_filter;
-
+LOW_PASS_FILTER_Typedef filter_veciloty_rpm,filter_veciloty_rad;//转速的低通器
+float user_Iq_set=3,user_velocity=3,user_mec_angle=180;
 void UserTask(void const * argument)
 {
   /* USER CODE BEGIN UserTask */
 	extern TIM_HandleTypeDef htim16;
+	extern DMA_HandleTypeDef hdma_adc1;
 	uint8_t regcount=0;
 	init_printf(NULL,(putcf)putc);
 	FDCAN_FilterTypeDef FDCAN_Filter;
@@ -90,14 +96,14 @@ void UserTask(void const * argument)
 	HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_TX_COMPLETE, FDCAN_TX_BUFFER0);
 //	HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO1_NEW_MESSAGE, FDCAN_TX_BUFFER1);
 	//__HAL_FDCAN_ENABLE_IT(&hfdcan1,FDCAN_IT_LIST_RX_FIFO0);
-	MX_ADC2_Init();
+	//MX_ADC2_Init();
 	HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
 	HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED);
-	iic_init();
-	PID_Init(&PID_Position, PID_POSITION, PID_Parameter, 10.0f, 5.0f);
-	PID_Init(&PID_Velocity, PID_POSITION, PID_Parameter, 50.0f, 30.0f);
-	PID_Init(&PID_Current, PID_POSITION, PID_Parameter, 3.0f, 2.0f);
-	PID_Init(&PID_Id, PID_POSITION, PID_Parameter, 2.0f, 2.0f);
+
+	PID_Init(&PID_Position, PID_POSITION, PID_Parameter_angle, 10.0f, 5.0f);
+	PID_Init(&PID_Velocity, PID_POSITION, PID_Parameter_veciloty, 0.4f, 0.3f);
+	PID_Init(&PID_Iq, PID_POSITION, PID_Parameter_Iq, 3.0f, 2.7f);
+	PID_Init(&PID_Id, PID_POSITION, PID_Parameter_Id, 2.0f, 2.7f);
 	HAL_RNG_GenerateRandomNumber(&hrng, &randnum);
 
 	HAL_TIM_RegisterCallback(&htim16,HAL_TIM_PERIOD_ELAPSED_CB_ID,TIM16_Handle);
@@ -106,6 +112,9 @@ void UserTask(void const * argument)
 	low_pass_filter_init(&I_c_filter, 1, 0.00001);
 	low_pass_filter_init(&I_d_filter, 1, 0.00001);
 	low_pass_filter_init(&I_q_filter, 1, 0.00001);
+
+	low_pass_filter_init(&filter_veciloty_rpm,0.02,0.001);
+	low_pass_filter_init(&filter_veciloty_rad,0.02,0.001);
 	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_4);
 	motor_data.state.State_Mode=STATE_MODE_DETECTING;
 	motor_data.state.Sub_State=SUB_STATE_IDLE;
@@ -118,13 +127,15 @@ void UserTask(void const * argument)
 	DRV_Write(0x06, DRV_reg6);
 	HAL_Delay(100);
 	HAL_ADC_Start_DMA(&hadc1, (uint32_t *)ADC1_Data, 6);
+	__HAL_DMA_DISABLE_IT(&hdma_adc1,DMA_IT_HT|DMA_IT_TC);
+	HAL_TIM_Base_Start(&htim15);
 	HAL_Delay(100);
 	//motor_data.state.Sub_State=SUB_STATE_IDLE;
 
 	HAL_TIM_Base_Start_IT(&htim3);//
 	HAL_Delay(200);
 	/**开启ADC注入中断**/
-	FOC_Set_velocity=0;
+	FOC_Set_velocity=6;
 	HAL_TIM_Base_Start_IT(&htim16);
 
 
@@ -167,37 +178,35 @@ void UserTask(void const * argument)
   }
   /* USER CODE END UserTask */
 }
+
+uint16_t spi_tx[2]={0x8021,0x5555};
+
+uint16_t spi_rx[4]={0};
 void EncoderTask(void const * argument)
 {
  /* USER CODE BEGIN EncoderTask */
 
 	uint8_t IIC_check=0;
+
+	//iic_init();
 	/* Infinite loop */
 	for (;;)
 	{
 		vPortEnterCritical();
 
 		//		portSET_INTERRUPT_MASK_FROM_ISR();
-		IIC_check += I2C_ReadReg(0x06 << 1, 0x03, &angle[0]);
-		IIC_check += I2C_ReadReg(0x06 << 1, 0x04, &angle[1]);
+//		IIC_check += I2C_ReadReg(0x06 << 1, 0x03, &angle[0]);
+//		IIC_check += I2C_ReadReg(0x06 << 1, 0x04, &angle[1]);
 
 		//		vPortSetBASEPRI(0);
+
+		IIC_check=2;
 		if (IIC_check == 2)
 		{
 
 			LED2_ON();
 
-			angle_abs = ((uint16_t) angle[0] << 6) | ((uint16_t) angle[1] >> 2);
-			encoder_data.raw = angle_abs;
-			encoder_data.mec_angle = encoder_data.raw * RAW_ENCODER_TO_ANGLE;
-			if (encoder_data.raw <= MOTOR_OFFSET)
-			{
-				encoder_data.elec_angle = ((encoder_data.raw + 1490 - MOTOR_OFFSET) % 1490) * ELE_ENCODER_TO_ANGLE;
-			}
-			else
-			{
-				encoder_data.elec_angle = ((encoder_data.raw - MOTOR_OFFSET) % 1490) * ELE_ENCODER_TO_ANGLE;
-			}
+
 
 		}
 		IIC_check=0;
@@ -242,25 +251,63 @@ void TIM3_Handle()//10k
 	//extern FOC_DATA foc_data;
 	LED1_ON();
 	float position=HAL_RNG_ReadLastRandomNumber(&hrng)/65537;
-	PID_Calc(&PID_Position,(position+3)*1.005f,position );
-	PID_Calc(&PID_Velocity,(PID_Position.out+0.337)/1.223f,PID_Position.out);
-	PID_Calc(&PID_Current,(PID_Velocity.out+1.371)*2.155,PID_Velocity.out);
-	position*=1.12f;
+//	PID_Calc(&PID_Position,(position+3)*1.005f,position );
+//	PID_Calc(&PID_Velocity,(PID_Position.out+0.337)/1.223f,PID_Position.out);
+//	PID_Calc(&PID_Current,(PID_Velocity.out+1.371)*2.155,PID_Velocity.out);
+//	position*=1.12f;
 	//motor_data.components.foc->i_a=sin(position);
 	//motor_data.components.foc->i_b=sin(PID_Velocity.out);
-	PID_Calc(&PID_Position, (position + 3) * 1.005f, position);
-	PID_Calc(&PID_Velocity, (PID_Position.out + 0.337) / 1.223f, PID_Position.out);
-	PID_Calc(&PID_Current,(PID_Velocity.out+1.371)*2.155,PID_Velocity.out);
+//	PID_Calc(&PID_Position, (position + 3) * 1.005f, position);
+//	PID_Calc(&PID_Velocity, (PID_Position.out + 0.337) / 1.223f, PID_Position.out);
+	//PID_Calc(&PID_Current,(PID_Velocity.out+1.371)*2.155,PID_Velocity.out);
 	HAL_RNG_GenerateRandomNumber_IT(&hrng);
 	//LED2_TOGGLE();
 
 
-	OpenControlMode(&motor_data, FOC_Set_velocity);
+	//PID_Calc(&PID_Velocity, (PID_Position.out + 0.337) / 1.223f, PID_Position.out);
 	low_pass_filter(&I_a_filter, motor_data.components.foc->i_a);
-	TIM3_count++;
-	if(TIM3_count==20)
-	{
 
+	//OpenControlMode(&motor_data, FOC_Set_velocity);
+	PID_Calc(&PID_Position, encoder_data.mec_angle, user_mec_angle);
+	PID_Calc(&PID_Velocity, encoder_data.veciloty_rad, PID_Position.out);
+
+	//FOC_voltage(motor_data.components.foc, 0, user_Iq_set, encoder_data.elec_angle_rad);
+	FOC_current(motor_data.components.foc, 0, PID_Velocity.out, encoder_data.elec_angle_rad, 0);
+	TIM3_count++;
+	if(TIM3_count==2)
+	{
+		//angle_abs = ((uint16_t) angle[0] << 6) | ((uint16_t) angle[1] >> 2);
+		angle_abs=getRawAngleValue();
+		//sendReceive(spi_tx, 1, spi_rx, 2);
+		encoder_data.last_mec_angle=encoder_data.mec_angle;
+		encoder_data.raw = angle_abs;
+		encoder_data.mec_angle = encoder_data.raw * RAW_ENCODER_TO_ANGLE;
+		if (encoder_data.raw <= MOTOR_OFFSET)
+		{
+			encoder_data.elec_angle_degree = ((encoder_data.raw + ELE_REVOLUTION_VALUE - MOTOR_OFFSET) % ELE_REVOLUTION_VALUE) * ELE_ENCODER_TO_ANGLE;
+		}
+		else
+		{
+			encoder_data.elec_angle_degree = ((encoder_data.raw - MOTOR_OFFSET) % ELE_REVOLUTION_VALUE) * ELE_ENCODER_TO_ANGLE;
+		}
+		encoder_data.elec_angle_rad=encoder_data.elec_angle_degree*CONST_DEGREE_TO_RAD;
+		float temp=0;
+		temp=encoder_data.mec_angle-encoder_data.last_mec_angle;
+
+		if(temp>180)
+		{
+			encoder_data.round--;
+			temp-=360;
+
+		}
+		else if(temp<-180)
+		{
+			encoder_data.round++;
+			temp+=360;
+		}
+		low_pass_filter(&filter_veciloty_rad,temp*CONST_DEGREE_TO_RAD);
+		encoder_data.veciloty_rad=filter_veciloty_rad.output*1000;
+		encoder_data.veciloty_rpm=encoder_data.veciloty_rad*CONST_RAD_TO_RPM;
 		TIM3_count=0;
 
 	}

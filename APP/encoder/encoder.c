@@ -29,12 +29,13 @@ ENCODER_DATA encoder_data = {
     .pos_estimate_counts_ = 0.0f,                 // 原始值累加计数（浮点型）
     .vel_estimate_counts_ = 0.0f,                 // 原始值转速
     .pos_cpr_counts_      = 0.0f,                 // 原始值（浮点型）
-    .pos_estimate_        = 0.0f,                 // 圈数
-    .vel_estimate_        = 0.0f,                 // 加速度rad/s
+    .pos_estimate_        = 0.0f,                 // 估计位置
+    .vel_estimate_        = 0.0f,                 // 估计速度
     .pos_cpr_             = 0.0f,                 // 0-1
     .phase_               = 0.0f,                 // 电角度
     .interpolation_       = 0.0f,                 // 插值系数
-    .elec_angle           = 0.0f,                 // 电角度
+		.elec_angle_degree = 0.0f,                 // 电角度
+		.elec_angle_rad = 0,
     .mec_angle            = 0.0f,                 // 机械角度
     .calib_valid          = false,                // 表示校准的数据是否有效
 };
