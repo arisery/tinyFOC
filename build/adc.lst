@@ -1,0 +1,1757 @@
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"adc.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/adc.c"
+  20              		.section	.text.MX_ADC1_Init,"ax",%progbits
+  21              		.align	1
+  22              		.global	MX_ADC1_Init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	MX_ADC1_Init:
+  28              	.LFB329:
+   1:Core/Src/adc.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/adc.c **** /**
+   3:Core/Src/adc.c ****   ******************************************************************************
+   4:Core/Src/adc.c ****   * @file    adc.c
+   5:Core/Src/adc.c ****   * @brief   This file provides code for the configuration
+   6:Core/Src/adc.c ****   *          of the ADC instances.
+   7:Core/Src/adc.c ****   ******************************************************************************
+   8:Core/Src/adc.c ****   * @attention
+   9:Core/Src/adc.c ****   *
+  10:Core/Src/adc.c ****   * Copyright (c) 2025 STMicroelectronics.
+  11:Core/Src/adc.c ****   * All rights reserved.
+  12:Core/Src/adc.c ****   *
+  13:Core/Src/adc.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  14:Core/Src/adc.c ****   * in the root directory of this software component.
+  15:Core/Src/adc.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  16:Core/Src/adc.c ****   *
+  17:Core/Src/adc.c ****   ******************************************************************************
+  18:Core/Src/adc.c ****   */
+  19:Core/Src/adc.c **** /* USER CODE END Header */
+  20:Core/Src/adc.c **** /* Includes ------------------------------------------------------------------*/
+  21:Core/Src/adc.c **** #include "adc.h"
+  22:Core/Src/adc.c **** 
+  23:Core/Src/adc.c **** /* USER CODE BEGIN 0 */
+  24:Core/Src/adc.c **** 
+  25:Core/Src/adc.c **** /* USER CODE END 0 */
+  26:Core/Src/adc.c **** 
+  27:Core/Src/adc.c **** ADC_HandleTypeDef hadc1;
+  28:Core/Src/adc.c **** ADC_HandleTypeDef hadc2;
+  29:Core/Src/adc.c **** DMA_HandleTypeDef hdma_adc1;
+  30:Core/Src/adc.c **** 
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 2
+
+
+  31:Core/Src/adc.c **** /* ADC1 init function */
+  32:Core/Src/adc.c **** void MX_ADC1_Init(void)
+  33:Core/Src/adc.c **** {
+  29              		.loc 1 33 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 48
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 10B5     		push	{r4, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 4, -8
+  37              		.cfi_offset 14, -4
+  38 0002 8CB0     		sub	sp, sp, #48
+  39              	.LCFI1:
+  40              		.cfi_def_cfa_offset 56
+  34:Core/Src/adc.c **** 
+  35:Core/Src/adc.c ****   /* USER CODE BEGIN ADC1_Init 0 */
+  36:Core/Src/adc.c **** 
+  37:Core/Src/adc.c ****   /* USER CODE END ADC1_Init 0 */
+  38:Core/Src/adc.c **** 
+  39:Core/Src/adc.c ****   ADC_MultiModeTypeDef multimode = {0};
+  41              		.loc 1 39 3 view .LVU1
+  42              		.loc 1 39 24 is_stmt 0 view .LVU2
+  43 0004 0024     		movs	r4, #0
+  44 0006 0994     		str	r4, [sp, #36]
+  45 0008 0A94     		str	r4, [sp, #40]
+  46 000a 0B94     		str	r4, [sp, #44]
+  40:Core/Src/adc.c ****   ADC_ChannelConfTypeDef sConfig = {0};
+  47              		.loc 1 40 3 is_stmt 1 view .LVU3
+  48              		.loc 1 40 26 is_stmt 0 view .LVU4
+  49 000c 2022     		movs	r2, #32
+  50 000e 2146     		mov	r1, r4
+  51 0010 01A8     		add	r0, sp, #4
+  52 0012 FFF7FEFF 		bl	memset
+  53              	.LVL0:
+  41:Core/Src/adc.c **** 
+  42:Core/Src/adc.c ****   /* USER CODE BEGIN ADC1_Init 1 */
+  43:Core/Src/adc.c **** 
+  44:Core/Src/adc.c ****   /* USER CODE END ADC1_Init 1 */
+  45:Core/Src/adc.c **** 
+  46:Core/Src/adc.c ****   /** Common config
+  47:Core/Src/adc.c ****   */
+  48:Core/Src/adc.c ****   hadc1.Instance = ADC1;
+  54              		.loc 1 48 3 is_stmt 1 view .LVU5
+  55              		.loc 1 48 18 is_stmt 0 view .LVU6
+  56 0016 4448     		ldr	r0, .L19
+  57 0018 4FF0A043 		mov	r3, #1342177280
+  58 001c 0360     		str	r3, [r0]
+  49:Core/Src/adc.c ****   hadc1.Init.ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4;
+  59              		.loc 1 49 3 is_stmt 1 view .LVU7
+  60              		.loc 1 49 29 is_stmt 0 view .LVU8
+  61 001e 4FF44033 		mov	r3, #196608
+  62 0022 4360     		str	r3, [r0, #4]
+  50:Core/Src/adc.c ****   hadc1.Init.Resolution = ADC_RESOLUTION_12B;
+  63              		.loc 1 50 3 is_stmt 1 view .LVU9
+  64              		.loc 1 50 25 is_stmt 0 view .LVU10
+  65 0024 8460     		str	r4, [r0, #8]
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 3
+
+
+  51:Core/Src/adc.c ****   hadc1.Init.DataAlign = ADC_DATAALIGN_RIGHT;
+  66              		.loc 1 51 3 is_stmt 1 view .LVU11
+  67              		.loc 1 51 24 is_stmt 0 view .LVU12
+  68 0026 C460     		str	r4, [r0, #12]
+  52:Core/Src/adc.c ****   hadc1.Init.GainCompensation = 0;
+  69              		.loc 1 52 3 is_stmt 1 view .LVU13
+  70              		.loc 1 52 31 is_stmt 0 view .LVU14
+  71 0028 0461     		str	r4, [r0, #16]
+  53:Core/Src/adc.c ****   hadc1.Init.ScanConvMode = ADC_SCAN_ENABLE;
+  72              		.loc 1 53 3 is_stmt 1 view .LVU15
+  73              		.loc 1 53 27 is_stmt 0 view .LVU16
+  74 002a 0123     		movs	r3, #1
+  75 002c 4361     		str	r3, [r0, #20]
+  54:Core/Src/adc.c ****   hadc1.Init.EOCSelection = ADC_EOC_SEQ_CONV;
+  76              		.loc 1 54 3 is_stmt 1 view .LVU17
+  77              		.loc 1 54 27 is_stmt 0 view .LVU18
+  78 002e 0822     		movs	r2, #8
+  79 0030 8261     		str	r2, [r0, #24]
+  55:Core/Src/adc.c ****   hadc1.Init.LowPowerAutoWait = DISABLE;
+  80              		.loc 1 55 3 is_stmt 1 view .LVU19
+  81              		.loc 1 55 31 is_stmt 0 view .LVU20
+  82 0032 0477     		strb	r4, [r0, #28]
+  56:Core/Src/adc.c ****   hadc1.Init.ContinuousConvMode = DISABLE;
+  83              		.loc 1 56 3 is_stmt 1 view .LVU21
+  84              		.loc 1 56 33 is_stmt 0 view .LVU22
+  85 0034 4477     		strb	r4, [r0, #29]
+  57:Core/Src/adc.c ****   hadc1.Init.NbrOfConversion = 6;
+  86              		.loc 1 57 3 is_stmt 1 view .LVU23
+  87              		.loc 1 57 30 is_stmt 0 view .LVU24
+  88 0036 0622     		movs	r2, #6
+  89 0038 0262     		str	r2, [r0, #32]
+  58:Core/Src/adc.c ****   hadc1.Init.DiscontinuousConvMode = DISABLE;
+  90              		.loc 1 58 3 is_stmt 1 view .LVU25
+  91              		.loc 1 58 36 is_stmt 0 view .LVU26
+  92 003a 80F82440 		strb	r4, [r0, #36]
+  59:Core/Src/adc.c ****   hadc1.Init.ExternalTrigConv = ADC_EXTERNALTRIG_T15_TRGO;
+  93              		.loc 1 59 3 is_stmt 1 view .LVU27
+  94              		.loc 1 59 31 is_stmt 0 view .LVU28
+  95 003e 4FF4B862 		mov	r2, #1472
+  96 0042 C262     		str	r2, [r0, #44]
+  60:Core/Src/adc.c ****   hadc1.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING;
+  97              		.loc 1 60 3 is_stmt 1 view .LVU29
+  98              		.loc 1 60 35 is_stmt 0 view .LVU30
+  99 0044 4FF48062 		mov	r2, #1024
+ 100 0048 0263     		str	r2, [r0, #48]
+  61:Core/Src/adc.c ****   hadc1.Init.DMAContinuousRequests = ENABLE;
+ 101              		.loc 1 61 3 is_stmt 1 view .LVU31
+ 102              		.loc 1 61 36 is_stmt 0 view .LVU32
+ 103 004a 80F83830 		strb	r3, [r0, #56]
+  62:Core/Src/adc.c ****   hadc1.Init.Overrun = ADC_OVR_DATA_PRESERVED;
+ 104              		.loc 1 62 3 is_stmt 1 view .LVU33
+ 105              		.loc 1 62 22 is_stmt 0 view .LVU34
+ 106 004e C463     		str	r4, [r0, #60]
+  63:Core/Src/adc.c ****   hadc1.Init.OversamplingMode = DISABLE;
+ 107              		.loc 1 63 3 is_stmt 1 view .LVU35
+ 108              		.loc 1 63 31 is_stmt 0 view .LVU36
+ 109 0050 80F84040 		strb	r4, [r0, #64]
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 4
+
+
+  64:Core/Src/adc.c ****   if (HAL_ADC_Init(&hadc1) != HAL_OK)
+ 110              		.loc 1 64 3 is_stmt 1 view .LVU37
+ 111              		.loc 1 64 7 is_stmt 0 view .LVU38
+ 112 0054 FFF7FEFF 		bl	HAL_ADC_Init
+ 113              	.LVL1:
+ 114              		.loc 1 64 6 discriminator 1 view .LVU39
+ 115 0058 0028     		cmp	r0, #0
+ 116 005a 4DD1     		bne	.L11
+ 117              	.L2:
+  65:Core/Src/adc.c ****   {
+  66:Core/Src/adc.c ****     Error_Handler();
+  67:Core/Src/adc.c ****   }
+  68:Core/Src/adc.c **** 
+  69:Core/Src/adc.c ****   /** Configure the ADC multi-mode
+  70:Core/Src/adc.c ****   */
+  71:Core/Src/adc.c ****   multimode.Mode = ADC_MODE_INDEPENDENT;
+ 118              		.loc 1 71 3 is_stmt 1 view .LVU40
+ 119              		.loc 1 71 18 is_stmt 0 view .LVU41
+ 120 005c 0023     		movs	r3, #0
+ 121 005e 0993     		str	r3, [sp, #36]
+  72:Core/Src/adc.c ****   if (HAL_ADCEx_MultiModeConfigChannel(&hadc1, &multimode) != HAL_OK)
+ 122              		.loc 1 72 3 is_stmt 1 view .LVU42
+ 123              		.loc 1 72 7 is_stmt 0 view .LVU43
+ 124 0060 09A9     		add	r1, sp, #36
+ 125 0062 3148     		ldr	r0, .L19
+ 126 0064 FFF7FEFF 		bl	HAL_ADCEx_MultiModeConfigChannel
+ 127              	.LVL2:
+ 128              		.loc 1 72 6 discriminator 1 view .LVU44
+ 129 0068 0028     		cmp	r0, #0
+ 130 006a 48D1     		bne	.L12
+ 131              	.L3:
+  73:Core/Src/adc.c ****   {
+  74:Core/Src/adc.c ****     Error_Handler();
+  75:Core/Src/adc.c ****   }
+  76:Core/Src/adc.c **** 
+  77:Core/Src/adc.c ****   /** Configure Regular Channel
+  78:Core/Src/adc.c ****   */
+  79:Core/Src/adc.c ****   sConfig.Channel = ADC_CHANNEL_3;
+ 132              		.loc 1 79 3 is_stmt 1 view .LVU45
+ 133              		.loc 1 79 19 is_stmt 0 view .LVU46
+ 134 006c 2F4B     		ldr	r3, .L19+4
+ 135 006e 0193     		str	r3, [sp, #4]
+  80:Core/Src/adc.c ****   sConfig.Rank = ADC_REGULAR_RANK_1;
+ 136              		.loc 1 80 3 is_stmt 1 view .LVU47
+ 137              		.loc 1 80 16 is_stmt 0 view .LVU48
+ 138 0070 0623     		movs	r3, #6
+ 139 0072 0293     		str	r3, [sp, #8]
+  81:Core/Src/adc.c ****   sConfig.SamplingTime = ADC_SAMPLETIME_6CYCLES_5;
+ 140              		.loc 1 81 3 is_stmt 1 view .LVU49
+ 141              		.loc 1 81 24 is_stmt 0 view .LVU50
+ 142 0074 0123     		movs	r3, #1
+ 143 0076 0393     		str	r3, [sp, #12]
+  82:Core/Src/adc.c ****   sConfig.SingleDiff = ADC_DIFFERENTIAL_ENDED;
+ 144              		.loc 1 82 3 is_stmt 1 view .LVU51
+ 145              		.loc 1 82 22 is_stmt 0 view .LVU52
+ 146 0078 2D4B     		ldr	r3, .L19+8
+ 147 007a 0493     		str	r3, [sp, #16]
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 5
+
+
+  83:Core/Src/adc.c ****   sConfig.OffsetNumber = ADC_OFFSET_NONE;
+ 148              		.loc 1 83 3 is_stmt 1 view .LVU53
+ 149              		.loc 1 83 24 is_stmt 0 view .LVU54
+ 150 007c 0423     		movs	r3, #4
+ 151 007e 0593     		str	r3, [sp, #20]
+  84:Core/Src/adc.c ****   sConfig.Offset = 0;
+ 152              		.loc 1 84 3 is_stmt 1 view .LVU55
+ 153              		.loc 1 84 18 is_stmt 0 view .LVU56
+ 154 0080 0023     		movs	r3, #0
+ 155 0082 0693     		str	r3, [sp, #24]
+  85:Core/Src/adc.c ****   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+ 156              		.loc 1 85 3 is_stmt 1 view .LVU57
+ 157              		.loc 1 85 7 is_stmt 0 view .LVU58
+ 158 0084 01A9     		add	r1, sp, #4
+ 159 0086 2848     		ldr	r0, .L19
+ 160 0088 FFF7FEFF 		bl	HAL_ADC_ConfigChannel
+ 161              	.LVL3:
+ 162              		.loc 1 85 6 discriminator 1 view .LVU59
+ 163 008c 0028     		cmp	r0, #0
+ 164 008e 39D1     		bne	.L13
+ 165              	.L4:
+  86:Core/Src/adc.c ****   {
+  87:Core/Src/adc.c ****     Error_Handler();
+  88:Core/Src/adc.c ****   }
+  89:Core/Src/adc.c **** 
+  90:Core/Src/adc.c ****   /** Configure Regular Channel
+  91:Core/Src/adc.c ****   */
+  92:Core/Src/adc.c ****   sConfig.Channel = ADC_CHANNEL_5;
+ 166              		.loc 1 92 3 is_stmt 1 view .LVU60
+ 167              		.loc 1 92 19 is_stmt 0 view .LVU61
+ 168 0090 284B     		ldr	r3, .L19+12
+ 169 0092 0193     		str	r3, [sp, #4]
+  93:Core/Src/adc.c ****   sConfig.Rank = ADC_REGULAR_RANK_2;
+ 170              		.loc 1 93 3 is_stmt 1 view .LVU62
+ 171              		.loc 1 93 16 is_stmt 0 view .LVU63
+ 172 0094 0C23     		movs	r3, #12
+ 173 0096 0293     		str	r3, [sp, #8]
+  94:Core/Src/adc.c ****   sConfig.SingleDiff = ADC_SINGLE_ENDED;
+ 174              		.loc 1 94 3 is_stmt 1 view .LVU64
+ 175              		.loc 1 94 22 is_stmt 0 view .LVU65
+ 176 0098 7F23     		movs	r3, #127
+ 177 009a 0493     		str	r3, [sp, #16]
+  95:Core/Src/adc.c ****   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+ 178              		.loc 1 95 3 is_stmt 1 view .LVU66
+ 179              		.loc 1 95 7 is_stmt 0 view .LVU67
+ 180 009c 01A9     		add	r1, sp, #4
+ 181 009e 2248     		ldr	r0, .L19
+ 182 00a0 FFF7FEFF 		bl	HAL_ADC_ConfigChannel
+ 183              	.LVL4:
+ 184              		.loc 1 95 6 discriminator 1 view .LVU68
+ 185 00a4 0028     		cmp	r0, #0
+ 186 00a6 30D1     		bne	.L14
+ 187              	.L5:
+  96:Core/Src/adc.c ****   {
+  97:Core/Src/adc.c ****     Error_Handler();
+  98:Core/Src/adc.c ****   }
+  99:Core/Src/adc.c **** 
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 6
+
+
+ 100:Core/Src/adc.c ****   /** Configure Regular Channel
+ 101:Core/Src/adc.c ****   */
+ 102:Core/Src/adc.c ****   sConfig.Channel = ADC_CHANNEL_12;
+ 188              		.loc 1 102 3 is_stmt 1 view .LVU69
+ 189              		.loc 1 102 19 is_stmt 0 view .LVU70
+ 190 00a8 234B     		ldr	r3, .L19+16
+ 191 00aa 0193     		str	r3, [sp, #4]
+ 103:Core/Src/adc.c ****   sConfig.Rank = ADC_REGULAR_RANK_3;
+ 192              		.loc 1 103 3 is_stmt 1 view .LVU71
+ 193              		.loc 1 103 16 is_stmt 0 view .LVU72
+ 194 00ac 1223     		movs	r3, #18
+ 195 00ae 0293     		str	r3, [sp, #8]
+ 104:Core/Src/adc.c ****   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+ 196              		.loc 1 104 3 is_stmt 1 view .LVU73
+ 197              		.loc 1 104 7 is_stmt 0 view .LVU74
+ 198 00b0 01A9     		add	r1, sp, #4
+ 199 00b2 1D48     		ldr	r0, .L19
+ 200 00b4 FFF7FEFF 		bl	HAL_ADC_ConfigChannel
+ 201              	.LVL5:
+ 202              		.loc 1 104 6 discriminator 1 view .LVU75
+ 203 00b8 50BB     		cbnz	r0, .L15
+ 204              	.L6:
+ 105:Core/Src/adc.c ****   {
+ 106:Core/Src/adc.c ****     Error_Handler();
+ 107:Core/Src/adc.c ****   }
+ 108:Core/Src/adc.c **** 
+ 109:Core/Src/adc.c ****   /** Configure Regular Channel
+ 110:Core/Src/adc.c ****   */
+ 111:Core/Src/adc.c ****   sConfig.Channel = ADC_CHANNEL_15;
+ 205              		.loc 1 111 3 is_stmt 1 view .LVU76
+ 206              		.loc 1 111 19 is_stmt 0 view .LVU77
+ 207 00ba 204B     		ldr	r3, .L19+20
+ 208 00bc 0193     		str	r3, [sp, #4]
+ 112:Core/Src/adc.c ****   sConfig.Rank = ADC_REGULAR_RANK_4;
+ 209              		.loc 1 112 3 is_stmt 1 view .LVU78
+ 210              		.loc 1 112 16 is_stmt 0 view .LVU79
+ 211 00be 1823     		movs	r3, #24
+ 212 00c0 0293     		str	r3, [sp, #8]
+ 113:Core/Src/adc.c ****   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+ 213              		.loc 1 113 3 is_stmt 1 view .LVU80
+ 214              		.loc 1 113 7 is_stmt 0 view .LVU81
+ 215 00c2 01A9     		add	r1, sp, #4
+ 216 00c4 1848     		ldr	r0, .L19
+ 217 00c6 FFF7FEFF 		bl	HAL_ADC_ConfigChannel
+ 218              	.LVL6:
+ 219              		.loc 1 113 6 discriminator 1 view .LVU82
+ 220 00ca 20BB     		cbnz	r0, .L16
+ 221              	.L7:
+ 114:Core/Src/adc.c ****   {
+ 115:Core/Src/adc.c ****     Error_Handler();
+ 116:Core/Src/adc.c ****   }
+ 117:Core/Src/adc.c **** 
+ 118:Core/Src/adc.c ****   /** Configure Regular Channel
+ 119:Core/Src/adc.c ****   */
+ 120:Core/Src/adc.c ****   sConfig.Channel = ADC_CHANNEL_TEMPSENSOR_ADC1;
+ 222              		.loc 1 120 3 is_stmt 1 view .LVU83
+ 223              		.loc 1 120 19 is_stmt 0 view .LVU84
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 7
+
+
+ 224 00cc 1C4B     		ldr	r3, .L19+24
+ 225 00ce 0193     		str	r3, [sp, #4]
+ 121:Core/Src/adc.c ****   sConfig.Rank = ADC_REGULAR_RANK_5;
+ 226              		.loc 1 121 3 is_stmt 1 view .LVU85
+ 227              		.loc 1 121 16 is_stmt 0 view .LVU86
+ 228 00d0 4FF48073 		mov	r3, #256
+ 229 00d4 0293     		str	r3, [sp, #8]
+ 122:Core/Src/adc.c ****   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+ 230              		.loc 1 122 3 is_stmt 1 view .LVU87
+ 231              		.loc 1 122 7 is_stmt 0 view .LVU88
+ 232 00d6 01A9     		add	r1, sp, #4
+ 233 00d8 1348     		ldr	r0, .L19
+ 234 00da FFF7FEFF 		bl	HAL_ADC_ConfigChannel
+ 235              	.LVL7:
+ 236              		.loc 1 122 6 discriminator 1 view .LVU89
+ 237 00de E8B9     		cbnz	r0, .L17
+ 238              	.L8:
+ 123:Core/Src/adc.c ****   {
+ 124:Core/Src/adc.c ****     Error_Handler();
+ 125:Core/Src/adc.c ****   }
+ 126:Core/Src/adc.c **** 
+ 127:Core/Src/adc.c ****   /** Configure Regular Channel
+ 128:Core/Src/adc.c ****   */
+ 129:Core/Src/adc.c ****   sConfig.Channel = ADC_CHANNEL_VBAT;
+ 239              		.loc 1 129 3 is_stmt 1 view .LVU90
+ 240              		.loc 1 129 19 is_stmt 0 view .LVU91
+ 241 00e0 184B     		ldr	r3, .L19+28
+ 242 00e2 0193     		str	r3, [sp, #4]
+ 130:Core/Src/adc.c ****   sConfig.Rank = ADC_REGULAR_RANK_6;
+ 243              		.loc 1 130 3 is_stmt 1 view .LVU92
+ 244              		.loc 1 130 16 is_stmt 0 view .LVU93
+ 245 00e4 4FF48373 		mov	r3, #262
+ 246 00e8 0293     		str	r3, [sp, #8]
+ 131:Core/Src/adc.c ****   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+ 247              		.loc 1 131 3 is_stmt 1 view .LVU94
+ 248              		.loc 1 131 7 is_stmt 0 view .LVU95
+ 249 00ea 01A9     		add	r1, sp, #4
+ 250 00ec 0E48     		ldr	r0, .L19
+ 251 00ee FFF7FEFF 		bl	HAL_ADC_ConfigChannel
+ 252              	.LVL8:
+ 253              		.loc 1 131 6 discriminator 1 view .LVU96
+ 254 00f2 B0B9     		cbnz	r0, .L18
+ 255              	.L1:
+ 132:Core/Src/adc.c ****   {
+ 133:Core/Src/adc.c ****     Error_Handler();
+ 134:Core/Src/adc.c ****   }
+ 135:Core/Src/adc.c ****   /* USER CODE BEGIN ADC1_Init 2 */
+ 136:Core/Src/adc.c **** 
+ 137:Core/Src/adc.c ****   /* USER CODE END ADC1_Init 2 */
+ 138:Core/Src/adc.c **** 
+ 139:Core/Src/adc.c **** }
+ 256              		.loc 1 139 1 view .LVU97
+ 257 00f4 0CB0     		add	sp, sp, #48
+ 258              	.LCFI2:
+ 259              		.cfi_remember_state
+ 260              		.cfi_def_cfa_offset 8
+ 261              		@ sp needed
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 8
+
+
+ 262 00f6 10BD     		pop	{r4, pc}
+ 263              	.L11:
+ 264              	.LCFI3:
+ 265              		.cfi_restore_state
+  66:Core/Src/adc.c ****   }
+ 266              		.loc 1 66 5 is_stmt 1 view .LVU98
+ 267 00f8 FFF7FEFF 		bl	Error_Handler
+ 268              	.LVL9:
+ 269 00fc AEE7     		b	.L2
+ 270              	.L12:
+  74:Core/Src/adc.c ****   }
+ 271              		.loc 1 74 5 view .LVU99
+ 272 00fe FFF7FEFF 		bl	Error_Handler
+ 273              	.LVL10:
+ 274 0102 B3E7     		b	.L3
+ 275              	.L13:
+  87:Core/Src/adc.c ****   }
+ 276              		.loc 1 87 5 view .LVU100
+ 277 0104 FFF7FEFF 		bl	Error_Handler
+ 278              	.LVL11:
+ 279 0108 C2E7     		b	.L4
+ 280              	.L14:
+  97:Core/Src/adc.c ****   }
+ 281              		.loc 1 97 5 view .LVU101
+ 282 010a FFF7FEFF 		bl	Error_Handler
+ 283              	.LVL12:
+ 284 010e CBE7     		b	.L5
+ 285              	.L15:
+ 106:Core/Src/adc.c ****   }
+ 286              		.loc 1 106 5 view .LVU102
+ 287 0110 FFF7FEFF 		bl	Error_Handler
+ 288              	.LVL13:
+ 289 0114 D1E7     		b	.L6
+ 290              	.L16:
+ 115:Core/Src/adc.c ****   }
+ 291              		.loc 1 115 5 view .LVU103
+ 292 0116 FFF7FEFF 		bl	Error_Handler
+ 293              	.LVL14:
+ 294 011a D7E7     		b	.L7
+ 295              	.L17:
+ 124:Core/Src/adc.c ****   }
+ 296              		.loc 1 124 5 view .LVU104
+ 297 011c FFF7FEFF 		bl	Error_Handler
+ 298              	.LVL15:
+ 299 0120 DEE7     		b	.L8
+ 300              	.L18:
+ 133:Core/Src/adc.c ****   }
+ 301              		.loc 1 133 5 view .LVU105
+ 302 0122 FFF7FEFF 		bl	Error_Handler
+ 303              	.LVL16:
+ 304              		.loc 1 139 1 is_stmt 0 view .LVU106
+ 305 0126 E5E7     		b	.L1
+ 306              	.L20:
+ 307              		.align	2
+ 308              	.L19:
+ 309 0128 00000000 		.word	hadc1
+ 310 012c 0800900C 		.word	210763784
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 9
+
+
+ 311 0130 00007F40 		.word	1082064896
+ 312 0134 2000F014 		.word	351272992
+ 313 0138 00106032 		.word	845156352
+ 314 013c 0080F03E 		.word	1055948800
+ 315 0140 000021C3 		.word	-1021247488
+ 316 0144 000052C7 		.word	-950927360
+ 317              		.cfi_endproc
+ 318              	.LFE329:
+ 320              		.section	.text.MX_ADC2_Init,"ax",%progbits
+ 321              		.align	1
+ 322              		.global	MX_ADC2_Init
+ 323              		.syntax unified
+ 324              		.thumb
+ 325              		.thumb_func
+ 327              	MX_ADC2_Init:
+ 328              	.LFB330:
+ 140:Core/Src/adc.c **** /* ADC2 init function */
+ 141:Core/Src/adc.c **** void MX_ADC2_Init(void)
+ 142:Core/Src/adc.c **** {
+ 329              		.loc 1 142 1 is_stmt 1 view -0
+ 330              		.cfi_startproc
+ 331              		@ args = 0, pretend = 0, frame = 64
+ 332              		@ frame_needed = 0, uses_anonymous_args = 0
+ 333 0000 00B5     		push	{lr}
+ 334              	.LCFI4:
+ 335              		.cfi_def_cfa_offset 4
+ 336              		.cfi_offset 14, -4
+ 337 0002 91B0     		sub	sp, sp, #68
+ 338              	.LCFI5:
+ 339              		.cfi_def_cfa_offset 72
+ 143:Core/Src/adc.c **** 
+ 144:Core/Src/adc.c ****   /* USER CODE BEGIN ADC2_Init 0 */
+ 145:Core/Src/adc.c **** 
+ 146:Core/Src/adc.c ****   /* USER CODE END ADC2_Init 0 */
+ 147:Core/Src/adc.c **** 
+ 148:Core/Src/adc.c ****   ADC_InjectionConfTypeDef sConfigInjected = {0};
+ 340              		.loc 1 148 3 view .LVU108
+ 341              		.loc 1 148 28 is_stmt 0 view .LVU109
+ 342 0004 3C22     		movs	r2, #60
+ 343 0006 0021     		movs	r1, #0
+ 344 0008 01A8     		add	r0, sp, #4
+ 345 000a FFF7FEFF 		bl	memset
+ 346              	.LVL17:
+ 149:Core/Src/adc.c **** 
+ 150:Core/Src/adc.c ****   /* USER CODE BEGIN ADC2_Init 1 */
+ 151:Core/Src/adc.c **** 
+ 152:Core/Src/adc.c ****   /* USER CODE END ADC2_Init 1 */
+ 153:Core/Src/adc.c **** 
+ 154:Core/Src/adc.c ****   /** Common config
+ 155:Core/Src/adc.c ****   */
+ 156:Core/Src/adc.c ****   hadc2.Instance = ADC2;
+ 347              		.loc 1 156 3 is_stmt 1 view .LVU110
+ 348              		.loc 1 156 18 is_stmt 0 view .LVU111
+ 349 000e 2F48     		ldr	r0, .L31
+ 350 0010 2F4B     		ldr	r3, .L31+4
+ 351 0012 0360     		str	r3, [r0]
+ 157:Core/Src/adc.c ****   hadc2.Init.ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4;
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 10
+
+
+ 352              		.loc 1 157 3 is_stmt 1 view .LVU112
+ 353              		.loc 1 157 29 is_stmt 0 view .LVU113
+ 354 0014 4FF44033 		mov	r3, #196608
+ 355 0018 4360     		str	r3, [r0, #4]
+ 158:Core/Src/adc.c ****   hadc2.Init.Resolution = ADC_RESOLUTION_12B;
+ 356              		.loc 1 158 3 is_stmt 1 view .LVU114
+ 357              		.loc 1 158 25 is_stmt 0 view .LVU115
+ 358 001a 0023     		movs	r3, #0
+ 359 001c 8360     		str	r3, [r0, #8]
+ 159:Core/Src/adc.c ****   hadc2.Init.DataAlign = ADC_DATAALIGN_RIGHT;
+ 360              		.loc 1 159 3 is_stmt 1 view .LVU116
+ 361              		.loc 1 159 24 is_stmt 0 view .LVU117
+ 362 001e C360     		str	r3, [r0, #12]
+ 160:Core/Src/adc.c ****   hadc2.Init.GainCompensation = 0;
+ 363              		.loc 1 160 3 is_stmt 1 view .LVU118
+ 364              		.loc 1 160 31 is_stmt 0 view .LVU119
+ 365 0020 0361     		str	r3, [r0, #16]
+ 161:Core/Src/adc.c ****   hadc2.Init.ScanConvMode = ADC_SCAN_ENABLE;
+ 366              		.loc 1 161 3 is_stmt 1 view .LVU120
+ 367              		.loc 1 161 27 is_stmt 0 view .LVU121
+ 368 0022 0122     		movs	r2, #1
+ 369 0024 4261     		str	r2, [r0, #20]
+ 162:Core/Src/adc.c ****   hadc2.Init.EOCSelection = ADC_EOC_SINGLE_CONV;
+ 370              		.loc 1 162 3 is_stmt 1 view .LVU122
+ 371              		.loc 1 162 27 is_stmt 0 view .LVU123
+ 372 0026 0421     		movs	r1, #4
+ 373 0028 8161     		str	r1, [r0, #24]
+ 163:Core/Src/adc.c ****   hadc2.Init.LowPowerAutoWait = DISABLE;
+ 374              		.loc 1 163 3 is_stmt 1 view .LVU124
+ 375              		.loc 1 163 31 is_stmt 0 view .LVU125
+ 376 002a 0377     		strb	r3, [r0, #28]
+ 164:Core/Src/adc.c ****   hadc2.Init.ContinuousConvMode = DISABLE;
+ 377              		.loc 1 164 3 is_stmt 1 view .LVU126
+ 378              		.loc 1 164 33 is_stmt 0 view .LVU127
+ 379 002c 4377     		strb	r3, [r0, #29]
+ 165:Core/Src/adc.c ****   hadc2.Init.NbrOfConversion = 1;
+ 380              		.loc 1 165 3 is_stmt 1 view .LVU128
+ 381              		.loc 1 165 30 is_stmt 0 view .LVU129
+ 382 002e 0262     		str	r2, [r0, #32]
+ 166:Core/Src/adc.c ****   hadc2.Init.DiscontinuousConvMode = DISABLE;
+ 383              		.loc 1 166 3 is_stmt 1 view .LVU130
+ 384              		.loc 1 166 36 is_stmt 0 view .LVU131
+ 385 0030 80F82430 		strb	r3, [r0, #36]
+ 167:Core/Src/adc.c ****   hadc2.Init.DMAContinuousRequests = DISABLE;
+ 386              		.loc 1 167 3 is_stmt 1 view .LVU132
+ 387              		.loc 1 167 36 is_stmt 0 view .LVU133
+ 388 0034 80F83830 		strb	r3, [r0, #56]
+ 168:Core/Src/adc.c ****   hadc2.Init.Overrun = ADC_OVR_DATA_PRESERVED;
+ 389              		.loc 1 168 3 is_stmt 1 view .LVU134
+ 390              		.loc 1 168 22 is_stmt 0 view .LVU135
+ 391 0038 C363     		str	r3, [r0, #60]
+ 169:Core/Src/adc.c ****   hadc2.Init.OversamplingMode = DISABLE;
+ 392              		.loc 1 169 3 is_stmt 1 view .LVU136
+ 393              		.loc 1 169 31 is_stmt 0 view .LVU137
+ 394 003a 80F84030 		strb	r3, [r0, #64]
+ 170:Core/Src/adc.c ****   if (HAL_ADC_Init(&hadc2) != HAL_OK)
+ 395              		.loc 1 170 3 is_stmt 1 view .LVU138
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 11
+
+
+ 396              		.loc 1 170 7 is_stmt 0 view .LVU139
+ 397 003e FFF7FEFF 		bl	HAL_ADC_Init
+ 398              	.LVL18:
+ 399              		.loc 1 170 6 discriminator 1 view .LVU140
+ 400 0042 0028     		cmp	r0, #0
+ 401 0044 35D1     		bne	.L27
+ 402              	.L22:
+ 171:Core/Src/adc.c ****   {
+ 172:Core/Src/adc.c ****     Error_Handler();
+ 173:Core/Src/adc.c ****   }
+ 174:Core/Src/adc.c **** 
+ 175:Core/Src/adc.c ****   /** Configure Injected Channel
+ 176:Core/Src/adc.c ****   */
+ 177:Core/Src/adc.c ****   sConfigInjected.InjectedChannel = ADC_CHANNEL_1;
+ 403              		.loc 1 177 3 is_stmt 1 view .LVU141
+ 404              		.loc 1 177 35 is_stmt 0 view .LVU142
+ 405 0046 234B     		ldr	r3, .L31+8
+ 406 0048 0193     		str	r3, [sp, #4]
+ 178:Core/Src/adc.c ****   sConfigInjected.InjectedRank = ADC_INJECTED_RANK_1;
+ 407              		.loc 1 178 3 is_stmt 1 view .LVU143
+ 408              		.loc 1 178 32 is_stmt 0 view .LVU144
+ 409 004a 0923     		movs	r3, #9
+ 410 004c 0293     		str	r3, [sp, #8]
+ 179:Core/Src/adc.c ****   sConfigInjected.InjectedSamplingTime = ADC_SAMPLETIME_6CYCLES_5;
+ 411              		.loc 1 179 3 is_stmt 1 view .LVU145
+ 412              		.loc 1 179 40 is_stmt 0 view .LVU146
+ 413 004e 0123     		movs	r3, #1
+ 414 0050 0393     		str	r3, [sp, #12]
+ 180:Core/Src/adc.c ****   sConfigInjected.InjectedSingleDiff = ADC_SINGLE_ENDED;
+ 415              		.loc 1 180 3 is_stmt 1 view .LVU147
+ 416              		.loc 1 180 38 is_stmt 0 view .LVU148
+ 417 0052 7F23     		movs	r3, #127
+ 418 0054 0493     		str	r3, [sp, #16]
+ 181:Core/Src/adc.c ****   sConfigInjected.InjectedOffsetNumber = ADC_OFFSET_NONE;
+ 419              		.loc 1 181 3 is_stmt 1 view .LVU149
+ 420              		.loc 1 181 40 is_stmt 0 view .LVU150
+ 421 0056 0423     		movs	r3, #4
+ 422 0058 0593     		str	r3, [sp, #20]
+ 182:Core/Src/adc.c ****   sConfigInjected.InjectedOffset = 0;
+ 423              		.loc 1 182 3 is_stmt 1 view .LVU151
+ 424              		.loc 1 182 34 is_stmt 0 view .LVU152
+ 425 005a 0023     		movs	r3, #0
+ 426 005c 0693     		str	r3, [sp, #24]
+ 183:Core/Src/adc.c ****   sConfigInjected.InjectedNbrOfConversion = 3;
+ 427              		.loc 1 183 3 is_stmt 1 view .LVU153
+ 428              		.loc 1 183 43 is_stmt 0 view .LVU154
+ 429 005e 0322     		movs	r2, #3
+ 430 0060 0992     		str	r2, [sp, #36]
+ 184:Core/Src/adc.c ****   sConfigInjected.InjectedDiscontinuousConvMode = DISABLE;
+ 431              		.loc 1 184 3 is_stmt 1 view .LVU155
+ 432              		.loc 1 184 49 is_stmt 0 view .LVU156
+ 433 0062 8DF82830 		strb	r3, [sp, #40]
+ 185:Core/Src/adc.c ****   sConfigInjected.AutoInjectedConv = DISABLE;
+ 434              		.loc 1 185 3 is_stmt 1 view .LVU157
+ 435              		.loc 1 185 36 is_stmt 0 view .LVU158
+ 436 0066 8DF82930 		strb	r3, [sp, #41]
+ 186:Core/Src/adc.c ****   sConfigInjected.QueueInjectedContext = DISABLE;
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 12
+
+
+ 437              		.loc 1 186 3 is_stmt 1 view .LVU159
+ 438              		.loc 1 186 40 is_stmt 0 view .LVU160
+ 439 006a 8DF82A30 		strb	r3, [sp, #42]
+ 187:Core/Src/adc.c ****   sConfigInjected.ExternalTrigInjecConv = ADC_EXTERNALTRIGINJEC_T1_CC4;
+ 440              		.loc 1 187 3 is_stmt 1 view .LVU161
+ 441              		.loc 1 187 41 is_stmt 0 view .LVU162
+ 442 006e 8422     		movs	r2, #132
+ 443 0070 0B92     		str	r2, [sp, #44]
+ 188:Core/Src/adc.c ****   sConfigInjected.ExternalTrigInjecConvEdge = ADC_EXTERNALTRIGINJECCONV_EDGE_RISING;
+ 444              		.loc 1 188 3 is_stmt 1 view .LVU163
+ 445              		.loc 1 188 45 is_stmt 0 view .LVU164
+ 446 0072 8022     		movs	r2, #128
+ 447 0074 0C92     		str	r2, [sp, #48]
+ 189:Core/Src/adc.c ****   sConfigInjected.InjecOversamplingMode = DISABLE;
+ 448              		.loc 1 189 3 is_stmt 1 view .LVU165
+ 449              		.loc 1 189 41 is_stmt 0 view .LVU166
+ 450 0076 8DF83430 		strb	r3, [sp, #52]
+ 190:Core/Src/adc.c ****   if (HAL_ADCEx_InjectedConfigChannel(&hadc2, &sConfigInjected) != HAL_OK)
+ 451              		.loc 1 190 3 is_stmt 1 view .LVU167
+ 452              		.loc 1 190 7 is_stmt 0 view .LVU168
+ 453 007a 01A9     		add	r1, sp, #4
+ 454 007c 1348     		ldr	r0, .L31
+ 455 007e FFF7FEFF 		bl	HAL_ADCEx_InjectedConfigChannel
+ 456              	.LVL19:
+ 457              		.loc 1 190 6 discriminator 1 view .LVU169
+ 458 0082 C8B9     		cbnz	r0, .L28
+ 459              	.L23:
+ 191:Core/Src/adc.c ****   {
+ 192:Core/Src/adc.c ****     Error_Handler();
+ 193:Core/Src/adc.c ****   }
+ 194:Core/Src/adc.c **** 
+ 195:Core/Src/adc.c ****   /** Configure Injected Channel
+ 196:Core/Src/adc.c ****   */
+ 197:Core/Src/adc.c ****   sConfigInjected.InjectedChannel = ADC_CHANNEL_2;
+ 460              		.loc 1 197 3 is_stmt 1 view .LVU170
+ 461              		.loc 1 197 35 is_stmt 0 view .LVU171
+ 462 0084 144B     		ldr	r3, .L31+12
+ 463 0086 0193     		str	r3, [sp, #4]
+ 198:Core/Src/adc.c ****   sConfigInjected.InjectedRank = ADC_INJECTED_RANK_2;
+ 464              		.loc 1 198 3 is_stmt 1 view .LVU172
+ 465              		.loc 1 198 32 is_stmt 0 view .LVU173
+ 466 0088 40F20F13 		movw	r3, #271
+ 467 008c 0293     		str	r3, [sp, #8]
+ 199:Core/Src/adc.c ****   if (HAL_ADCEx_InjectedConfigChannel(&hadc2, &sConfigInjected) != HAL_OK)
+ 468              		.loc 1 199 3 is_stmt 1 view .LVU174
+ 469              		.loc 1 199 7 is_stmt 0 view .LVU175
+ 470 008e 01A9     		add	r1, sp, #4
+ 471 0090 0E48     		ldr	r0, .L31
+ 472 0092 FFF7FEFF 		bl	HAL_ADCEx_InjectedConfigChannel
+ 473              	.LVL20:
+ 474              		.loc 1 199 6 discriminator 1 view .LVU176
+ 475 0096 90B9     		cbnz	r0, .L29
+ 476              	.L24:
+ 200:Core/Src/adc.c ****   {
+ 201:Core/Src/adc.c ****     Error_Handler();
+ 202:Core/Src/adc.c ****   }
+ 203:Core/Src/adc.c **** 
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 13
+
+
+ 204:Core/Src/adc.c ****   /** Configure Injected Channel
+ 205:Core/Src/adc.c ****   */
+ 206:Core/Src/adc.c ****   sConfigInjected.InjectedChannel = ADC_CHANNEL_12;
+ 477              		.loc 1 206 3 is_stmt 1 view .LVU177
+ 478              		.loc 1 206 35 is_stmt 0 view .LVU178
+ 479 0098 104B     		ldr	r3, .L31+16
+ 480 009a 0193     		str	r3, [sp, #4]
+ 207:Core/Src/adc.c ****   sConfigInjected.InjectedRank = ADC_INJECTED_RANK_3;
+ 481              		.loc 1 207 3 is_stmt 1 view .LVU179
+ 482              		.loc 1 207 32 is_stmt 0 view .LVU180
+ 483 009c 40F21523 		movw	r3, #533
+ 484 00a0 0293     		str	r3, [sp, #8]
+ 208:Core/Src/adc.c ****   if (HAL_ADCEx_InjectedConfigChannel(&hadc2, &sConfigInjected) != HAL_OK)
+ 485              		.loc 1 208 3 is_stmt 1 view .LVU181
+ 486              		.loc 1 208 7 is_stmt 0 view .LVU182
+ 487 00a2 01A9     		add	r1, sp, #4
+ 488 00a4 0948     		ldr	r0, .L31
+ 489 00a6 FFF7FEFF 		bl	HAL_ADCEx_InjectedConfigChannel
+ 490              	.LVL21:
+ 491              		.loc 1 208 6 discriminator 1 view .LVU183
+ 492 00aa 58B9     		cbnz	r0, .L30
+ 493              	.L21:
+ 209:Core/Src/adc.c ****   {
+ 210:Core/Src/adc.c ****     Error_Handler();
+ 211:Core/Src/adc.c ****   }
+ 212:Core/Src/adc.c ****   /* USER CODE BEGIN ADC2_Init 2 */
+ 213:Core/Src/adc.c **** 
+ 214:Core/Src/adc.c ****   /* USER CODE END ADC2_Init 2 */
+ 215:Core/Src/adc.c **** 
+ 216:Core/Src/adc.c **** }
+ 494              		.loc 1 216 1 view .LVU184
+ 495 00ac 11B0     		add	sp, sp, #68
+ 496              	.LCFI6:
+ 497              		.cfi_remember_state
+ 498              		.cfi_def_cfa_offset 4
+ 499              		@ sp needed
+ 500 00ae 5DF804FB 		ldr	pc, [sp], #4
+ 501              	.L27:
+ 502              	.LCFI7:
+ 503              		.cfi_restore_state
+ 172:Core/Src/adc.c ****   }
+ 504              		.loc 1 172 5 is_stmt 1 view .LVU185
+ 505 00b2 FFF7FEFF 		bl	Error_Handler
+ 506              	.LVL22:
+ 507 00b6 C6E7     		b	.L22
+ 508              	.L28:
+ 192:Core/Src/adc.c ****   }
+ 509              		.loc 1 192 5 view .LVU186
+ 510 00b8 FFF7FEFF 		bl	Error_Handler
+ 511              	.LVL23:
+ 512 00bc E2E7     		b	.L23
+ 513              	.L29:
+ 201:Core/Src/adc.c ****   }
+ 514              		.loc 1 201 5 view .LVU187
+ 515 00be FFF7FEFF 		bl	Error_Handler
+ 516              	.LVL24:
+ 517 00c2 E9E7     		b	.L24
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 14
+
+
+ 518              	.L30:
+ 210:Core/Src/adc.c ****   }
+ 519              		.loc 1 210 5 view .LVU188
+ 520 00c4 FFF7FEFF 		bl	Error_Handler
+ 521              	.LVL25:
+ 522              		.loc 1 216 1 is_stmt 0 view .LVU189
+ 523 00c8 F0E7     		b	.L21
+ 524              	.L32:
+ 525 00ca 00BF     		.align	2
+ 526              	.L31:
+ 527 00cc 00000000 		.word	hadc2
+ 528 00d0 00010050 		.word	1342177536
+ 529 00d4 02003004 		.word	70254594
+ 530 00d8 04006008 		.word	140509188
+ 531 00dc 00106032 		.word	845156352
+ 532              		.cfi_endproc
+ 533              	.LFE330:
+ 535              		.section	.text.HAL_ADC_MspInit,"ax",%progbits
+ 536              		.align	1
+ 537              		.global	HAL_ADC_MspInit
+ 538              		.syntax unified
+ 539              		.thumb
+ 540              		.thumb_func
+ 542              	HAL_ADC_MspInit:
+ 543              	.LVL26:
+ 544              	.LFB331:
+ 217:Core/Src/adc.c **** 
+ 218:Core/Src/adc.c **** static uint32_t HAL_RCC_ADC12_CLK_ENABLED=0;
+ 219:Core/Src/adc.c **** 
+ 220:Core/Src/adc.c **** void HAL_ADC_MspInit(ADC_HandleTypeDef* adcHandle)
+ 221:Core/Src/adc.c **** {
+ 545              		.loc 1 221 1 is_stmt 1 view -0
+ 546              		.cfi_startproc
+ 547              		@ args = 0, pretend = 0, frame = 112
+ 548              		@ frame_needed = 0, uses_anonymous_args = 0
+ 549              		.loc 1 221 1 is_stmt 0 view .LVU191
+ 550 0000 70B5     		push	{r4, r5, r6, lr}
+ 551              	.LCFI8:
+ 552              		.cfi_def_cfa_offset 16
+ 553              		.cfi_offset 4, -16
+ 554              		.cfi_offset 5, -12
+ 555              		.cfi_offset 6, -8
+ 556              		.cfi_offset 14, -4
+ 557 0002 9CB0     		sub	sp, sp, #112
+ 558              	.LCFI9:
+ 559              		.cfi_def_cfa_offset 128
+ 560 0004 0446     		mov	r4, r0
+ 222:Core/Src/adc.c **** 
+ 223:Core/Src/adc.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 561              		.loc 1 223 3 is_stmt 1 view .LVU192
+ 562              		.loc 1 223 20 is_stmt 0 view .LVU193
+ 563 0006 0021     		movs	r1, #0
+ 564 0008 1791     		str	r1, [sp, #92]
+ 565 000a 1891     		str	r1, [sp, #96]
+ 566 000c 1991     		str	r1, [sp, #100]
+ 567 000e 1A91     		str	r1, [sp, #104]
+ 568 0010 1B91     		str	r1, [sp, #108]
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 15
+
+
+ 224:Core/Src/adc.c ****   RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+ 569              		.loc 1 224 3 is_stmt 1 view .LVU194
+ 570              		.loc 1 224 28 is_stmt 0 view .LVU195
+ 571 0012 4422     		movs	r2, #68
+ 572 0014 06A8     		add	r0, sp, #24
+ 573              	.LVL27:
+ 574              		.loc 1 224 28 view .LVU196
+ 575 0016 FFF7FEFF 		bl	memset
+ 576              	.LVL28:
+ 225:Core/Src/adc.c ****   if(adcHandle->Instance==ADC1)
+ 577              		.loc 1 225 3 is_stmt 1 view .LVU197
+ 578              		.loc 1 225 15 is_stmt 0 view .LVU198
+ 579 001a 2368     		ldr	r3, [r4]
+ 580              		.loc 1 225 5 view .LVU199
+ 581 001c B3F1A04F 		cmp	r3, #1342177280
+ 582 0020 04D0     		beq	.L42
+ 226:Core/Src/adc.c ****   {
+ 227:Core/Src/adc.c ****   /* USER CODE BEGIN ADC1_MspInit 0 */
+ 228:Core/Src/adc.c **** 
+ 229:Core/Src/adc.c ****   /* USER CODE END ADC1_MspInit 0 */
+ 230:Core/Src/adc.c **** 
+ 231:Core/Src/adc.c ****   /** Initializes the peripherals clocks
+ 232:Core/Src/adc.c ****   */
+ 233:Core/Src/adc.c ****     PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_ADC12;
+ 234:Core/Src/adc.c ****     PeriphClkInit.Adc12ClockSelection = RCC_ADC12CLKSOURCE_SYSCLK;
+ 235:Core/Src/adc.c ****     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+ 236:Core/Src/adc.c ****     {
+ 237:Core/Src/adc.c ****       Error_Handler();
+ 238:Core/Src/adc.c ****     }
+ 239:Core/Src/adc.c **** 
+ 240:Core/Src/adc.c ****     /* ADC1 clock enable */
+ 241:Core/Src/adc.c ****     HAL_RCC_ADC12_CLK_ENABLED++;
+ 242:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==1){
+ 243:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_ENABLE();
+ 244:Core/Src/adc.c ****     }
+ 245:Core/Src/adc.c **** 
+ 246:Core/Src/adc.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 247:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 248:Core/Src/adc.c ****     /**ADC1 GPIO Configuration
+ 249:Core/Src/adc.c ****     PA2     ------> ADC1_IN3
+ 250:Core/Src/adc.c ****     PA3     ------> ADC1_IN4
+ 251:Core/Src/adc.c ****     PB0     ------> ADC1_IN15
+ 252:Core/Src/adc.c ****     PB1     ------> ADC1_IN12
+ 253:Core/Src/adc.c ****     PB14     ------> ADC1_IN5
+ 254:Core/Src/adc.c ****     */
+ 255:Core/Src/adc.c ****     GPIO_InitStruct.Pin = ADC1_CURRENT_BUS_Pin|ADC1_NTC_MOTOR_Pin;
+ 256:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 257:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 258:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 259:Core/Src/adc.c **** 
+ 260:Core/Src/adc.c ****     GPIO_InitStruct.Pin = ADC1_5V_Pin|ADC1_POWER_Pin|ADC1_NTC_MOS_Pin;
+ 261:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 262:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 263:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 264:Core/Src/adc.c **** 
+ 265:Core/Src/adc.c ****     /* ADC1 DMA Init */
+ 266:Core/Src/adc.c ****     /* ADC1 Init */
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 16
+
+
+ 267:Core/Src/adc.c ****     hdma_adc1.Instance = DMA1_Channel1;
+ 268:Core/Src/adc.c ****     hdma_adc1.Init.Request = DMA_REQUEST_ADC1;
+ 269:Core/Src/adc.c ****     hdma_adc1.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 270:Core/Src/adc.c ****     hdma_adc1.Init.PeriphInc = DMA_PINC_DISABLE;
+ 271:Core/Src/adc.c ****     hdma_adc1.Init.MemInc = DMA_MINC_ENABLE;
+ 272:Core/Src/adc.c ****     hdma_adc1.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+ 273:Core/Src/adc.c ****     hdma_adc1.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+ 274:Core/Src/adc.c ****     hdma_adc1.Init.Mode = DMA_CIRCULAR;
+ 275:Core/Src/adc.c ****     hdma_adc1.Init.Priority = DMA_PRIORITY_MEDIUM;
+ 276:Core/Src/adc.c ****     if (HAL_DMA_Init(&hdma_adc1) != HAL_OK)
+ 277:Core/Src/adc.c ****     {
+ 278:Core/Src/adc.c ****       Error_Handler();
+ 279:Core/Src/adc.c ****     }
+ 280:Core/Src/adc.c **** 
+ 281:Core/Src/adc.c ****     __HAL_LINKDMA(adcHandle,DMA_Handle,hdma_adc1);
+ 282:Core/Src/adc.c **** 
+ 283:Core/Src/adc.c ****     /* ADC1 interrupt Init */
+ 284:Core/Src/adc.c ****     HAL_NVIC_SetPriority(ADC1_2_IRQn, 5, 0);
+ 285:Core/Src/adc.c ****     HAL_NVIC_EnableIRQ(ADC1_2_IRQn);
+ 286:Core/Src/adc.c ****   /* USER CODE BEGIN ADC1_MspInit 1 */
+ 287:Core/Src/adc.c **** 
+ 288:Core/Src/adc.c ****   /* USER CODE END ADC1_MspInit 1 */
+ 289:Core/Src/adc.c ****   }
+ 290:Core/Src/adc.c ****   else if(adcHandle->Instance==ADC2)
+ 583              		.loc 1 290 8 is_stmt 1 view .LVU200
+ 584              		.loc 1 290 10 is_stmt 0 view .LVU201
+ 585 0022 5F4A     		ldr	r2, .L49
+ 586 0024 9342     		cmp	r3, r2
+ 587 0026 6DD0     		beq	.L43
+ 588              	.LVL29:
+ 589              	.L33:
+ 291:Core/Src/adc.c ****   {
+ 292:Core/Src/adc.c ****   /* USER CODE BEGIN ADC2_MspInit 0 */
+ 293:Core/Src/adc.c **** 
+ 294:Core/Src/adc.c ****   /* USER CODE END ADC2_MspInit 0 */
+ 295:Core/Src/adc.c **** 
+ 296:Core/Src/adc.c ****   /** Initializes the peripherals clocks
+ 297:Core/Src/adc.c ****   */
+ 298:Core/Src/adc.c ****     PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_ADC12;
+ 299:Core/Src/adc.c ****     PeriphClkInit.Adc12ClockSelection = RCC_ADC12CLKSOURCE_SYSCLK;
+ 300:Core/Src/adc.c ****     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+ 301:Core/Src/adc.c ****     {
+ 302:Core/Src/adc.c ****       Error_Handler();
+ 303:Core/Src/adc.c ****     }
+ 304:Core/Src/adc.c **** 
+ 305:Core/Src/adc.c ****     /* ADC2 clock enable */
+ 306:Core/Src/adc.c ****     HAL_RCC_ADC12_CLK_ENABLED++;
+ 307:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==1){
+ 308:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_ENABLE();
+ 309:Core/Src/adc.c ****     }
+ 310:Core/Src/adc.c **** 
+ 311:Core/Src/adc.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 312:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 313:Core/Src/adc.c ****     /**ADC2 GPIO Configuration
+ 314:Core/Src/adc.c ****     PA0     ------> ADC2_IN1
+ 315:Core/Src/adc.c ****     PA1     ------> ADC2_IN2
+ 316:Core/Src/adc.c ****     PB2     ------> ADC2_IN12
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 17
+
+
+ 317:Core/Src/adc.c ****     */
+ 318:Core/Src/adc.c ****     GPIO_InitStruct.Pin = CURRENT_A_Pin|CURRENT_B_Pin;
+ 319:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 320:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 321:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 322:Core/Src/adc.c **** 
+ 323:Core/Src/adc.c ****     GPIO_InitStruct.Pin = CURRENT_C_Pin;
+ 324:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 325:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 326:Core/Src/adc.c ****     HAL_GPIO_Init(CURRENT_C_GPIO_Port, &GPIO_InitStruct);
+ 327:Core/Src/adc.c **** 
+ 328:Core/Src/adc.c ****     /* ADC2 interrupt Init */
+ 329:Core/Src/adc.c ****     HAL_NVIC_SetPriority(ADC1_2_IRQn, 5, 0);
+ 330:Core/Src/adc.c ****     HAL_NVIC_EnableIRQ(ADC1_2_IRQn);
+ 331:Core/Src/adc.c ****   /* USER CODE BEGIN ADC2_MspInit 1 */
+ 332:Core/Src/adc.c **** 
+ 333:Core/Src/adc.c ****   /* USER CODE END ADC2_MspInit 1 */
+ 334:Core/Src/adc.c ****   }
+ 335:Core/Src/adc.c **** }
+ 590              		.loc 1 335 1 view .LVU202
+ 591 0028 1CB0     		add	sp, sp, #112
+ 592              	.LCFI10:
+ 593              		.cfi_remember_state
+ 594              		.cfi_def_cfa_offset 16
+ 595              		@ sp needed
+ 596 002a 70BD     		pop	{r4, r5, r6, pc}
+ 597              	.LVL30:
+ 598              	.L42:
+ 599              	.LCFI11:
+ 600              		.cfi_restore_state
+ 233:Core/Src/adc.c ****     PeriphClkInit.Adc12ClockSelection = RCC_ADC12CLKSOURCE_SYSCLK;
+ 601              		.loc 1 233 5 is_stmt 1 view .LVU203
+ 233:Core/Src/adc.c ****     PeriphClkInit.Adc12ClockSelection = RCC_ADC12CLKSOURCE_SYSCLK;
+ 602              		.loc 1 233 40 is_stmt 0 view .LVU204
+ 603 002c 4FF40043 		mov	r3, #32768
+ 604 0030 0693     		str	r3, [sp, #24]
+ 234:Core/Src/adc.c ****     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+ 605              		.loc 1 234 5 is_stmt 1 view .LVU205
+ 234:Core/Src/adc.c ****     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+ 606              		.loc 1 234 39 is_stmt 0 view .LVU206
+ 607 0032 4FF00053 		mov	r3, #536870912
+ 608 0036 1593     		str	r3, [sp, #84]
+ 235:Core/Src/adc.c ****     {
+ 609              		.loc 1 235 5 is_stmt 1 view .LVU207
+ 235:Core/Src/adc.c ****     {
+ 610              		.loc 1 235 9 is_stmt 0 view .LVU208
+ 611 0038 06A8     		add	r0, sp, #24
+ 612 003a FFF7FEFF 		bl	HAL_RCCEx_PeriphCLKConfig
+ 613              	.LVL31:
+ 235:Core/Src/adc.c ****     {
+ 614              		.loc 1 235 8 discriminator 1 view .LVU209
+ 615 003e 0028     		cmp	r0, #0
+ 616 0040 4FD1     		bne	.L44
+ 617              	.L35:
+ 241:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==1){
+ 618              		.loc 1 241 5 is_stmt 1 view .LVU210
+ 241:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==1){
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 18
+
+
+ 619              		.loc 1 241 30 is_stmt 0 view .LVU211
+ 620 0042 584A     		ldr	r2, .L49+4
+ 621 0044 1368     		ldr	r3, [r2]
+ 622 0046 0133     		adds	r3, r3, #1
+ 623 0048 1360     		str	r3, [r2]
+ 242:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_ENABLE();
+ 624              		.loc 1 242 5 is_stmt 1 view .LVU212
+ 242:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_ENABLE();
+ 625              		.loc 1 242 7 is_stmt 0 view .LVU213
+ 626 004a 012B     		cmp	r3, #1
+ 627 004c 4CD0     		beq	.L45
+ 628              	.L36:
+ 243:Core/Src/adc.c ****     }
+ 629              		.loc 1 243 7 is_stmt 1 discriminator 1 view .LVU214
+ 246:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 630              		.loc 1 246 5 view .LVU215
+ 631              	.LBB2:
+ 246:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 632              		.loc 1 246 5 view .LVU216
+ 246:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 633              		.loc 1 246 5 view .LVU217
+ 634 004e 564B     		ldr	r3, .L49+8
+ 635 0050 DA6C     		ldr	r2, [r3, #76]
+ 636 0052 42F00102 		orr	r2, r2, #1
+ 637 0056 DA64     		str	r2, [r3, #76]
+ 246:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 638              		.loc 1 246 5 view .LVU218
+ 639 0058 DA6C     		ldr	r2, [r3, #76]
+ 640 005a 02F00102 		and	r2, r2, #1
+ 641 005e 0192     		str	r2, [sp, #4]
+ 246:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 642              		.loc 1 246 5 view .LVU219
+ 643 0060 019A     		ldr	r2, [sp, #4]
+ 644              	.LBE2:
+ 246:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 645              		.loc 1 246 5 view .LVU220
+ 247:Core/Src/adc.c ****     /**ADC1 GPIO Configuration
+ 646              		.loc 1 247 5 view .LVU221
+ 647              	.LBB3:
+ 247:Core/Src/adc.c ****     /**ADC1 GPIO Configuration
+ 648              		.loc 1 247 5 view .LVU222
+ 247:Core/Src/adc.c ****     /**ADC1 GPIO Configuration
+ 649              		.loc 1 247 5 view .LVU223
+ 650 0062 DA6C     		ldr	r2, [r3, #76]
+ 651 0064 42F00202 		orr	r2, r2, #2
+ 652 0068 DA64     		str	r2, [r3, #76]
+ 247:Core/Src/adc.c ****     /**ADC1 GPIO Configuration
+ 653              		.loc 1 247 5 view .LVU224
+ 654 006a DB6C     		ldr	r3, [r3, #76]
+ 655 006c 03F00203 		and	r3, r3, #2
+ 656 0070 0293     		str	r3, [sp, #8]
+ 247:Core/Src/adc.c ****     /**ADC1 GPIO Configuration
+ 657              		.loc 1 247 5 view .LVU225
+ 658 0072 029B     		ldr	r3, [sp, #8]
+ 659              	.LBE3:
+ 247:Core/Src/adc.c ****     /**ADC1 GPIO Configuration
+ 660              		.loc 1 247 5 view .LVU226
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 19
+
+
+ 255:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 661              		.loc 1 255 5 view .LVU227
+ 255:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 662              		.loc 1 255 25 is_stmt 0 view .LVU228
+ 663 0074 0C23     		movs	r3, #12
+ 664 0076 1793     		str	r3, [sp, #92]
+ 256:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 665              		.loc 1 256 5 is_stmt 1 view .LVU229
+ 256:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 666              		.loc 1 256 26 is_stmt 0 view .LVU230
+ 667 0078 0326     		movs	r6, #3
+ 668 007a 1896     		str	r6, [sp, #96]
+ 257:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 669              		.loc 1 257 5 is_stmt 1 view .LVU231
+ 257:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 670              		.loc 1 257 26 is_stmt 0 view .LVU232
+ 671 007c 0025     		movs	r5, #0
+ 672 007e 1995     		str	r5, [sp, #100]
+ 258:Core/Src/adc.c **** 
+ 673              		.loc 1 258 5 is_stmt 1 view .LVU233
+ 674 0080 17A9     		add	r1, sp, #92
+ 675 0082 4FF09040 		mov	r0, #1207959552
+ 676 0086 FFF7FEFF 		bl	HAL_GPIO_Init
+ 677              	.LVL32:
+ 260:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 678              		.loc 1 260 5 view .LVU234
+ 260:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 679              		.loc 1 260 25 is_stmt 0 view .LVU235
+ 680 008a 44F20303 		movw	r3, #16387
+ 681 008e 1793     		str	r3, [sp, #92]
+ 261:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 682              		.loc 1 261 5 is_stmt 1 view .LVU236
+ 261:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 683              		.loc 1 261 26 is_stmt 0 view .LVU237
+ 684 0090 1896     		str	r6, [sp, #96]
+ 262:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 685              		.loc 1 262 5 is_stmt 1 view .LVU238
+ 262:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 686              		.loc 1 262 26 is_stmt 0 view .LVU239
+ 687 0092 1995     		str	r5, [sp, #100]
+ 263:Core/Src/adc.c **** 
+ 688              		.loc 1 263 5 is_stmt 1 view .LVU240
+ 689 0094 17A9     		add	r1, sp, #92
+ 690 0096 4548     		ldr	r0, .L49+12
+ 691 0098 FFF7FEFF 		bl	HAL_GPIO_Init
+ 692              	.LVL33:
+ 267:Core/Src/adc.c ****     hdma_adc1.Init.Request = DMA_REQUEST_ADC1;
+ 693              		.loc 1 267 5 view .LVU241
+ 267:Core/Src/adc.c ****     hdma_adc1.Init.Request = DMA_REQUEST_ADC1;
+ 694              		.loc 1 267 24 is_stmt 0 view .LVU242
+ 695 009c 4448     		ldr	r0, .L49+16
+ 696 009e 454B     		ldr	r3, .L49+20
+ 697 00a0 0360     		str	r3, [r0]
+ 268:Core/Src/adc.c ****     hdma_adc1.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 698              		.loc 1 268 5 is_stmt 1 view .LVU243
+ 268:Core/Src/adc.c ****     hdma_adc1.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 699              		.loc 1 268 28 is_stmt 0 view .LVU244
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 20
+
+
+ 700 00a2 0523     		movs	r3, #5
+ 701 00a4 4360     		str	r3, [r0, #4]
+ 269:Core/Src/adc.c ****     hdma_adc1.Init.PeriphInc = DMA_PINC_DISABLE;
+ 702              		.loc 1 269 5 is_stmt 1 view .LVU245
+ 269:Core/Src/adc.c ****     hdma_adc1.Init.PeriphInc = DMA_PINC_DISABLE;
+ 703              		.loc 1 269 30 is_stmt 0 view .LVU246
+ 704 00a6 8560     		str	r5, [r0, #8]
+ 270:Core/Src/adc.c ****     hdma_adc1.Init.MemInc = DMA_MINC_ENABLE;
+ 705              		.loc 1 270 5 is_stmt 1 view .LVU247
+ 270:Core/Src/adc.c ****     hdma_adc1.Init.MemInc = DMA_MINC_ENABLE;
+ 706              		.loc 1 270 30 is_stmt 0 view .LVU248
+ 707 00a8 C560     		str	r5, [r0, #12]
+ 271:Core/Src/adc.c ****     hdma_adc1.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+ 708              		.loc 1 271 5 is_stmt 1 view .LVU249
+ 271:Core/Src/adc.c ****     hdma_adc1.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+ 709              		.loc 1 271 27 is_stmt 0 view .LVU250
+ 710 00aa 8023     		movs	r3, #128
+ 711 00ac 0361     		str	r3, [r0, #16]
+ 272:Core/Src/adc.c ****     hdma_adc1.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+ 712              		.loc 1 272 5 is_stmt 1 view .LVU251
+ 272:Core/Src/adc.c ****     hdma_adc1.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+ 713              		.loc 1 272 40 is_stmt 0 view .LVU252
+ 714 00ae 4FF48073 		mov	r3, #256
+ 715 00b2 4361     		str	r3, [r0, #20]
+ 273:Core/Src/adc.c ****     hdma_adc1.Init.Mode = DMA_CIRCULAR;
+ 716              		.loc 1 273 5 is_stmt 1 view .LVU253
+ 273:Core/Src/adc.c ****     hdma_adc1.Init.Mode = DMA_CIRCULAR;
+ 717              		.loc 1 273 37 is_stmt 0 view .LVU254
+ 718 00b4 4FF48063 		mov	r3, #1024
+ 719 00b8 8361     		str	r3, [r0, #24]
+ 274:Core/Src/adc.c ****     hdma_adc1.Init.Priority = DMA_PRIORITY_MEDIUM;
+ 720              		.loc 1 274 5 is_stmt 1 view .LVU255
+ 274:Core/Src/adc.c ****     hdma_adc1.Init.Priority = DMA_PRIORITY_MEDIUM;
+ 721              		.loc 1 274 25 is_stmt 0 view .LVU256
+ 722 00ba 2023     		movs	r3, #32
+ 723 00bc C361     		str	r3, [r0, #28]
+ 275:Core/Src/adc.c ****     if (HAL_DMA_Init(&hdma_adc1) != HAL_OK)
+ 724              		.loc 1 275 5 is_stmt 1 view .LVU257
+ 275:Core/Src/adc.c ****     if (HAL_DMA_Init(&hdma_adc1) != HAL_OK)
+ 725              		.loc 1 275 29 is_stmt 0 view .LVU258
+ 726 00be 4FF48053 		mov	r3, #4096
+ 727 00c2 0362     		str	r3, [r0, #32]
+ 276:Core/Src/adc.c ****     {
+ 728              		.loc 1 276 5 is_stmt 1 view .LVU259
+ 276:Core/Src/adc.c ****     {
+ 729              		.loc 1 276 9 is_stmt 0 view .LVU260
+ 730 00c4 FFF7FEFF 		bl	HAL_DMA_Init
+ 731              	.LVL34:
+ 276:Core/Src/adc.c ****     {
+ 732              		.loc 1 276 8 discriminator 1 view .LVU261
+ 733 00c8 C8B9     		cbnz	r0, .L46
+ 734              	.L37:
+ 281:Core/Src/adc.c **** 
+ 735              		.loc 1 281 5 is_stmt 1 view .LVU262
+ 281:Core/Src/adc.c **** 
+ 736              		.loc 1 281 5 view .LVU263
+ 737 00ca 394B     		ldr	r3, .L49+16
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 21
+
+
+ 738 00cc 6365     		str	r3, [r4, #84]
+ 281:Core/Src/adc.c **** 
+ 739              		.loc 1 281 5 view .LVU264
+ 740 00ce 9C62     		str	r4, [r3, #40]
+ 281:Core/Src/adc.c **** 
+ 741              		.loc 1 281 5 view .LVU265
+ 284:Core/Src/adc.c ****     HAL_NVIC_EnableIRQ(ADC1_2_IRQn);
+ 742              		.loc 1 284 5 view .LVU266
+ 743 00d0 0022     		movs	r2, #0
+ 744 00d2 0521     		movs	r1, #5
+ 745 00d4 1220     		movs	r0, #18
+ 746 00d6 FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 747              	.LVL35:
+ 285:Core/Src/adc.c ****   /* USER CODE BEGIN ADC1_MspInit 1 */
+ 748              		.loc 1 285 5 view .LVU267
+ 749 00da 1220     		movs	r0, #18
+ 750 00dc FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 751              	.LVL36:
+ 752 00e0 A2E7     		b	.L33
+ 753              	.L44:
+ 237:Core/Src/adc.c ****     }
+ 754              		.loc 1 237 7 view .LVU268
+ 755 00e2 FFF7FEFF 		bl	Error_Handler
+ 756              	.LVL37:
+ 757 00e6 ACE7     		b	.L35
+ 758              	.L45:
+ 243:Core/Src/adc.c ****     }
+ 759              		.loc 1 243 7 view .LVU269
+ 760              	.LBB4:
+ 243:Core/Src/adc.c ****     }
+ 761              		.loc 1 243 7 view .LVU270
+ 243:Core/Src/adc.c ****     }
+ 762              		.loc 1 243 7 view .LVU271
+ 763 00e8 2F4B     		ldr	r3, .L49+8
+ 764 00ea DA6C     		ldr	r2, [r3, #76]
+ 765 00ec 42F40052 		orr	r2, r2, #8192
+ 766 00f0 DA64     		str	r2, [r3, #76]
+ 243:Core/Src/adc.c ****     }
+ 767              		.loc 1 243 7 view .LVU272
+ 768 00f2 DB6C     		ldr	r3, [r3, #76]
+ 769 00f4 03F40053 		and	r3, r3, #8192
+ 770 00f8 0093     		str	r3, [sp]
+ 243:Core/Src/adc.c ****     }
+ 771              		.loc 1 243 7 view .LVU273
+ 772 00fa 009B     		ldr	r3, [sp]
+ 773 00fc A7E7     		b	.L36
+ 774              	.L46:
+ 775              	.LBE4:
+ 278:Core/Src/adc.c ****     }
+ 776              		.loc 1 278 7 view .LVU274
+ 777 00fe FFF7FEFF 		bl	Error_Handler
+ 778              	.LVL38:
+ 779 0102 E2E7     		b	.L37
+ 780              	.L43:
+ 298:Core/Src/adc.c ****     PeriphClkInit.Adc12ClockSelection = RCC_ADC12CLKSOURCE_SYSCLK;
+ 781              		.loc 1 298 5 view .LVU275
+ 298:Core/Src/adc.c ****     PeriphClkInit.Adc12ClockSelection = RCC_ADC12CLKSOURCE_SYSCLK;
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 22
+
+
+ 782              		.loc 1 298 40 is_stmt 0 view .LVU276
+ 783 0104 4FF40043 		mov	r3, #32768
+ 784 0108 0693     		str	r3, [sp, #24]
+ 299:Core/Src/adc.c ****     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+ 785              		.loc 1 299 5 is_stmt 1 view .LVU277
+ 299:Core/Src/adc.c ****     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+ 786              		.loc 1 299 39 is_stmt 0 view .LVU278
+ 787 010a 4FF00053 		mov	r3, #536870912
+ 788 010e 1593     		str	r3, [sp, #84]
+ 300:Core/Src/adc.c ****     {
+ 789              		.loc 1 300 5 is_stmt 1 view .LVU279
+ 300:Core/Src/adc.c ****     {
+ 790              		.loc 1 300 9 is_stmt 0 view .LVU280
+ 791 0110 06A8     		add	r0, sp, #24
+ 792 0112 FFF7FEFF 		bl	HAL_RCCEx_PeriphCLKConfig
+ 793              	.LVL39:
+ 300:Core/Src/adc.c ****     {
+ 794              		.loc 1 300 8 discriminator 1 view .LVU281
+ 795 0116 0028     		cmp	r0, #0
+ 796 0118 33D1     		bne	.L47
+ 797              	.L39:
+ 306:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==1){
+ 798              		.loc 1 306 5 is_stmt 1 view .LVU282
+ 306:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==1){
+ 799              		.loc 1 306 30 is_stmt 0 view .LVU283
+ 800 011a 224A     		ldr	r2, .L49+4
+ 801 011c 1368     		ldr	r3, [r2]
+ 802 011e 0133     		adds	r3, r3, #1
+ 803 0120 1360     		str	r3, [r2]
+ 307:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_ENABLE();
+ 804              		.loc 1 307 5 is_stmt 1 view .LVU284
+ 307:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_ENABLE();
+ 805              		.loc 1 307 7 is_stmt 0 view .LVU285
+ 806 0122 012B     		cmp	r3, #1
+ 807 0124 30D0     		beq	.L48
+ 808              	.L40:
+ 308:Core/Src/adc.c ****     }
+ 809              		.loc 1 308 7 is_stmt 1 discriminator 1 view .LVU286
+ 311:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 810              		.loc 1 311 5 view .LVU287
+ 811              	.LBB5:
+ 311:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 812              		.loc 1 311 5 view .LVU288
+ 311:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 813              		.loc 1 311 5 view .LVU289
+ 814 0126 204B     		ldr	r3, .L49+8
+ 815 0128 DA6C     		ldr	r2, [r3, #76]
+ 816 012a 42F00102 		orr	r2, r2, #1
+ 817 012e DA64     		str	r2, [r3, #76]
+ 311:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 818              		.loc 1 311 5 view .LVU290
+ 819 0130 DA6C     		ldr	r2, [r3, #76]
+ 820 0132 02F00102 		and	r2, r2, #1
+ 821 0136 0492     		str	r2, [sp, #16]
+ 311:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 822              		.loc 1 311 5 view .LVU291
+ 823 0138 049A     		ldr	r2, [sp, #16]
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 23
+
+
+ 824              	.LBE5:
+ 311:Core/Src/adc.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 825              		.loc 1 311 5 view .LVU292
+ 312:Core/Src/adc.c ****     /**ADC2 GPIO Configuration
+ 826              		.loc 1 312 5 view .LVU293
+ 827              	.LBB6:
+ 312:Core/Src/adc.c ****     /**ADC2 GPIO Configuration
+ 828              		.loc 1 312 5 view .LVU294
+ 312:Core/Src/adc.c ****     /**ADC2 GPIO Configuration
+ 829              		.loc 1 312 5 view .LVU295
+ 830 013a DA6C     		ldr	r2, [r3, #76]
+ 831 013c 42F00202 		orr	r2, r2, #2
+ 832 0140 DA64     		str	r2, [r3, #76]
+ 312:Core/Src/adc.c ****     /**ADC2 GPIO Configuration
+ 833              		.loc 1 312 5 view .LVU296
+ 834 0142 DB6C     		ldr	r3, [r3, #76]
+ 835 0144 03F00203 		and	r3, r3, #2
+ 836 0148 0593     		str	r3, [sp, #20]
+ 312:Core/Src/adc.c ****     /**ADC2 GPIO Configuration
+ 837              		.loc 1 312 5 view .LVU297
+ 838 014a 059B     		ldr	r3, [sp, #20]
+ 839              	.LBE6:
+ 312:Core/Src/adc.c ****     /**ADC2 GPIO Configuration
+ 840              		.loc 1 312 5 view .LVU298
+ 318:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 841              		.loc 1 318 5 view .LVU299
+ 318:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 842              		.loc 1 318 25 is_stmt 0 view .LVU300
+ 843 014c 0325     		movs	r5, #3
+ 844 014e 1795     		str	r5, [sp, #92]
+ 319:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 845              		.loc 1 319 5 is_stmt 1 view .LVU301
+ 319:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 846              		.loc 1 319 26 is_stmt 0 view .LVU302
+ 847 0150 1895     		str	r5, [sp, #96]
+ 320:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 848              		.loc 1 320 5 is_stmt 1 view .LVU303
+ 320:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 849              		.loc 1 320 26 is_stmt 0 view .LVU304
+ 850 0152 0024     		movs	r4, #0
+ 851              	.LVL40:
+ 320:Core/Src/adc.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 852              		.loc 1 320 26 view .LVU305
+ 853 0154 1994     		str	r4, [sp, #100]
+ 321:Core/Src/adc.c **** 
+ 854              		.loc 1 321 5 is_stmt 1 view .LVU306
+ 855 0156 17A9     		add	r1, sp, #92
+ 856 0158 4FF09040 		mov	r0, #1207959552
+ 857 015c FFF7FEFF 		bl	HAL_GPIO_Init
+ 858              	.LVL41:
+ 323:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 859              		.loc 1 323 5 view .LVU307
+ 323:Core/Src/adc.c ****     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+ 860              		.loc 1 323 25 is_stmt 0 view .LVU308
+ 861 0160 0423     		movs	r3, #4
+ 862 0162 1793     		str	r3, [sp, #92]
+ 324:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 24
+
+
+ 863              		.loc 1 324 5 is_stmt 1 view .LVU309
+ 324:Core/Src/adc.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 864              		.loc 1 324 26 is_stmt 0 view .LVU310
+ 865 0164 1895     		str	r5, [sp, #96]
+ 325:Core/Src/adc.c ****     HAL_GPIO_Init(CURRENT_C_GPIO_Port, &GPIO_InitStruct);
+ 866              		.loc 1 325 5 is_stmt 1 view .LVU311
+ 325:Core/Src/adc.c ****     HAL_GPIO_Init(CURRENT_C_GPIO_Port, &GPIO_InitStruct);
+ 867              		.loc 1 325 26 is_stmt 0 view .LVU312
+ 868 0166 1994     		str	r4, [sp, #100]
+ 326:Core/Src/adc.c **** 
+ 869              		.loc 1 326 5 is_stmt 1 view .LVU313
+ 870 0168 17A9     		add	r1, sp, #92
+ 871 016a 1048     		ldr	r0, .L49+12
+ 872 016c FFF7FEFF 		bl	HAL_GPIO_Init
+ 873              	.LVL42:
+ 329:Core/Src/adc.c ****     HAL_NVIC_EnableIRQ(ADC1_2_IRQn);
+ 874              		.loc 1 329 5 view .LVU314
+ 875 0170 2246     		mov	r2, r4
+ 876 0172 0521     		movs	r1, #5
+ 877 0174 1220     		movs	r0, #18
+ 878 0176 FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 879              	.LVL43:
+ 330:Core/Src/adc.c ****   /* USER CODE BEGIN ADC2_MspInit 1 */
+ 880              		.loc 1 330 5 view .LVU315
+ 881 017a 1220     		movs	r0, #18
+ 882 017c FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 883              	.LVL44:
+ 884              		.loc 1 335 1 is_stmt 0 view .LVU316
+ 885 0180 52E7     		b	.L33
+ 886              	.LVL45:
+ 887              	.L47:
+ 302:Core/Src/adc.c ****     }
+ 888              		.loc 1 302 7 is_stmt 1 view .LVU317
+ 889 0182 FFF7FEFF 		bl	Error_Handler
+ 890              	.LVL46:
+ 891 0186 C8E7     		b	.L39
+ 892              	.L48:
+ 308:Core/Src/adc.c ****     }
+ 893              		.loc 1 308 7 view .LVU318
+ 894              	.LBB7:
+ 308:Core/Src/adc.c ****     }
+ 895              		.loc 1 308 7 view .LVU319
+ 308:Core/Src/adc.c ****     }
+ 896              		.loc 1 308 7 view .LVU320
+ 897 0188 074B     		ldr	r3, .L49+8
+ 898 018a DA6C     		ldr	r2, [r3, #76]
+ 899 018c 42F40052 		orr	r2, r2, #8192
+ 900 0190 DA64     		str	r2, [r3, #76]
+ 308:Core/Src/adc.c ****     }
+ 901              		.loc 1 308 7 view .LVU321
+ 902 0192 DB6C     		ldr	r3, [r3, #76]
+ 903 0194 03F40053 		and	r3, r3, #8192
+ 904 0198 0393     		str	r3, [sp, #12]
+ 308:Core/Src/adc.c ****     }
+ 905              		.loc 1 308 7 view .LVU322
+ 906 019a 039B     		ldr	r3, [sp, #12]
+ 907 019c C3E7     		b	.L40
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 25
+
+
+ 908              	.L50:
+ 909 019e 00BF     		.align	2
+ 910              	.L49:
+ 911 01a0 00010050 		.word	1342177536
+ 912 01a4 00000000 		.word	HAL_RCC_ADC12_CLK_ENABLED
+ 913 01a8 00100240 		.word	1073876992
+ 914 01ac 00040048 		.word	1207960576
+ 915 01b0 00000000 		.word	hdma_adc1
+ 916 01b4 08000240 		.word	1073872904
+ 917              	.LBE7:
+ 918              		.cfi_endproc
+ 919              	.LFE331:
+ 921              		.section	.text.HAL_ADC_MspDeInit,"ax",%progbits
+ 922              		.align	1
+ 923              		.global	HAL_ADC_MspDeInit
+ 924              		.syntax unified
+ 925              		.thumb
+ 926              		.thumb_func
+ 928              	HAL_ADC_MspDeInit:
+ 929              	.LVL47:
+ 930              	.LFB332:
+ 336:Core/Src/adc.c **** 
+ 337:Core/Src/adc.c **** void HAL_ADC_MspDeInit(ADC_HandleTypeDef* adcHandle)
+ 338:Core/Src/adc.c **** {
+ 931              		.loc 1 338 1 view -0
+ 932              		.cfi_startproc
+ 933              		@ args = 0, pretend = 0, frame = 0
+ 934              		@ frame_needed = 0, uses_anonymous_args = 0
+ 935              		.loc 1 338 1 is_stmt 0 view .LVU324
+ 936 0000 10B5     		push	{r4, lr}
+ 937              	.LCFI12:
+ 938              		.cfi_def_cfa_offset 8
+ 939              		.cfi_offset 4, -8
+ 940              		.cfi_offset 14, -4
+ 339:Core/Src/adc.c **** 
+ 340:Core/Src/adc.c ****   if(adcHandle->Instance==ADC1)
+ 941              		.loc 1 340 3 is_stmt 1 view .LVU325
+ 942              		.loc 1 340 15 is_stmt 0 view .LVU326
+ 943 0002 0368     		ldr	r3, [r0]
+ 944              		.loc 1 340 5 view .LVU327
+ 945 0004 B3F1A04F 		cmp	r3, #1342177280
+ 946 0008 03D0     		beq	.L57
+ 341:Core/Src/adc.c ****   {
+ 342:Core/Src/adc.c ****   /* USER CODE BEGIN ADC1_MspDeInit 0 */
+ 343:Core/Src/adc.c **** 
+ 344:Core/Src/adc.c ****   /* USER CODE END ADC1_MspDeInit 0 */
+ 345:Core/Src/adc.c ****     /* Peripheral clock disable */
+ 346:Core/Src/adc.c ****     HAL_RCC_ADC12_CLK_ENABLED--;
+ 347:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==0){
+ 348:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_DISABLE();
+ 349:Core/Src/adc.c ****     }
+ 350:Core/Src/adc.c **** 
+ 351:Core/Src/adc.c ****     /**ADC1 GPIO Configuration
+ 352:Core/Src/adc.c ****     PA2     ------> ADC1_IN3
+ 353:Core/Src/adc.c ****     PA3     ------> ADC1_IN4
+ 354:Core/Src/adc.c ****     PB0     ------> ADC1_IN15
+ 355:Core/Src/adc.c ****     PB1     ------> ADC1_IN12
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 26
+
+
+ 356:Core/Src/adc.c ****     PB14     ------> ADC1_IN5
+ 357:Core/Src/adc.c ****     */
+ 358:Core/Src/adc.c ****     HAL_GPIO_DeInit(GPIOA, ADC1_CURRENT_BUS_Pin|ADC1_NTC_MOTOR_Pin);
+ 359:Core/Src/adc.c **** 
+ 360:Core/Src/adc.c ****     HAL_GPIO_DeInit(GPIOB, ADC1_5V_Pin|ADC1_POWER_Pin|ADC1_NTC_MOS_Pin);
+ 361:Core/Src/adc.c **** 
+ 362:Core/Src/adc.c ****     /* ADC1 DMA DeInit */
+ 363:Core/Src/adc.c ****     HAL_DMA_DeInit(adcHandle->DMA_Handle);
+ 364:Core/Src/adc.c **** 
+ 365:Core/Src/adc.c ****     /* ADC1 interrupt Deinit */
+ 366:Core/Src/adc.c ****   /* USER CODE BEGIN ADC1:ADC1_2_IRQn disable */
+ 367:Core/Src/adc.c ****     /**
+ 368:Core/Src/adc.c ****     * Uncomment the line below to disable the "ADC1_2_IRQn" interrupt
+ 369:Core/Src/adc.c ****     * Be aware, disabling shared interrupt may affect other IPs
+ 370:Core/Src/adc.c ****     */
+ 371:Core/Src/adc.c ****     /* HAL_NVIC_DisableIRQ(ADC1_2_IRQn); */
+ 372:Core/Src/adc.c ****   /* USER CODE END ADC1:ADC1_2_IRQn disable */
+ 373:Core/Src/adc.c **** 
+ 374:Core/Src/adc.c ****   /* USER CODE BEGIN ADC1_MspDeInit 1 */
+ 375:Core/Src/adc.c **** 
+ 376:Core/Src/adc.c ****   /* USER CODE END ADC1_MspDeInit 1 */
+ 377:Core/Src/adc.c ****   }
+ 378:Core/Src/adc.c ****   else if(adcHandle->Instance==ADC2)
+ 947              		.loc 1 378 8 is_stmt 1 view .LVU328
+ 948              		.loc 1 378 10 is_stmt 0 view .LVU329
+ 949 000a 184A     		ldr	r2, .L59
+ 950 000c 9342     		cmp	r3, r2
+ 951 000e 19D0     		beq	.L58
+ 952              	.LVL48:
+ 953              	.L51:
+ 379:Core/Src/adc.c ****   {
+ 380:Core/Src/adc.c ****   /* USER CODE BEGIN ADC2_MspDeInit 0 */
+ 381:Core/Src/adc.c **** 
+ 382:Core/Src/adc.c ****   /* USER CODE END ADC2_MspDeInit 0 */
+ 383:Core/Src/adc.c ****     /* Peripheral clock disable */
+ 384:Core/Src/adc.c ****     HAL_RCC_ADC12_CLK_ENABLED--;
+ 385:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==0){
+ 386:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_DISABLE();
+ 387:Core/Src/adc.c ****     }
+ 388:Core/Src/adc.c **** 
+ 389:Core/Src/adc.c ****     /**ADC2 GPIO Configuration
+ 390:Core/Src/adc.c ****     PA0     ------> ADC2_IN1
+ 391:Core/Src/adc.c ****     PA1     ------> ADC2_IN2
+ 392:Core/Src/adc.c ****     PB2     ------> ADC2_IN12
+ 393:Core/Src/adc.c ****     */
+ 394:Core/Src/adc.c ****     HAL_GPIO_DeInit(GPIOA, CURRENT_A_Pin|CURRENT_B_Pin);
+ 395:Core/Src/adc.c **** 
+ 396:Core/Src/adc.c ****     HAL_GPIO_DeInit(CURRENT_C_GPIO_Port, CURRENT_C_Pin);
+ 397:Core/Src/adc.c **** 
+ 398:Core/Src/adc.c ****     /* ADC2 interrupt Deinit */
+ 399:Core/Src/adc.c ****   /* USER CODE BEGIN ADC2:ADC1_2_IRQn disable */
+ 400:Core/Src/adc.c ****     /**
+ 401:Core/Src/adc.c ****     * Uncomment the line below to disable the "ADC1_2_IRQn" interrupt
+ 402:Core/Src/adc.c ****     * Be aware, disabling shared interrupt may affect other IPs
+ 403:Core/Src/adc.c ****     */
+ 404:Core/Src/adc.c ****     /* HAL_NVIC_DisableIRQ(ADC1_2_IRQn); */
+ 405:Core/Src/adc.c ****   /* USER CODE END ADC2:ADC1_2_IRQn disable */
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 27
+
+
+ 406:Core/Src/adc.c **** 
+ 407:Core/Src/adc.c ****   /* USER CODE BEGIN ADC2_MspDeInit 1 */
+ 408:Core/Src/adc.c **** 
+ 409:Core/Src/adc.c ****   /* USER CODE END ADC2_MspDeInit 1 */
+ 410:Core/Src/adc.c ****   }
+ 411:Core/Src/adc.c **** }
+ 954              		.loc 1 411 1 view .LVU330
+ 955 0010 10BD     		pop	{r4, pc}
+ 956              	.LVL49:
+ 957              	.L57:
+ 958              		.loc 1 411 1 view .LVU331
+ 959 0012 0446     		mov	r4, r0
+ 346:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==0){
+ 960              		.loc 1 346 5 is_stmt 1 view .LVU332
+ 346:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==0){
+ 961              		.loc 1 346 30 is_stmt 0 view .LVU333
+ 962 0014 164A     		ldr	r2, .L59+4
+ 963 0016 1368     		ldr	r3, [r2]
+ 964 0018 013B     		subs	r3, r3, #1
+ 965 001a 1360     		str	r3, [r2]
+ 347:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_DISABLE();
+ 966              		.loc 1 347 5 is_stmt 1 view .LVU334
+ 347:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_DISABLE();
+ 967              		.loc 1 347 7 is_stmt 0 view .LVU335
+ 968 001c 23B9     		cbnz	r3, .L53
+ 348:Core/Src/adc.c ****     }
+ 969              		.loc 1 348 7 is_stmt 1 view .LVU336
+ 970 001e 154A     		ldr	r2, .L59+8
+ 971 0020 D36C     		ldr	r3, [r2, #76]
+ 972 0022 23F40053 		bic	r3, r3, #8192
+ 973 0026 D364     		str	r3, [r2, #76]
+ 974              	.L53:
+ 358:Core/Src/adc.c **** 
+ 975              		.loc 1 358 5 view .LVU337
+ 976 0028 0C21     		movs	r1, #12
+ 977 002a 4FF09040 		mov	r0, #1207959552
+ 978              	.LVL50:
+ 358:Core/Src/adc.c **** 
+ 979              		.loc 1 358 5 is_stmt 0 view .LVU338
+ 980 002e FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 981              	.LVL51:
+ 360:Core/Src/adc.c **** 
+ 982              		.loc 1 360 5 is_stmt 1 view .LVU339
+ 983 0032 44F20301 		movw	r1, #16387
+ 984 0036 1048     		ldr	r0, .L59+12
+ 985 0038 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 986              	.LVL52:
+ 363:Core/Src/adc.c **** 
+ 987              		.loc 1 363 5 view .LVU340
+ 988 003c 606D     		ldr	r0, [r4, #84]
+ 989 003e FFF7FEFF 		bl	HAL_DMA_DeInit
+ 990              	.LVL53:
+ 991 0042 E5E7     		b	.L51
+ 992              	.LVL54:
+ 993              	.L58:
+ 384:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==0){
+ 994              		.loc 1 384 5 view .LVU341
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 28
+
+
+ 384:Core/Src/adc.c ****     if(HAL_RCC_ADC12_CLK_ENABLED==0){
+ 995              		.loc 1 384 30 is_stmt 0 view .LVU342
+ 996 0044 0A4A     		ldr	r2, .L59+4
+ 997 0046 1368     		ldr	r3, [r2]
+ 998 0048 013B     		subs	r3, r3, #1
+ 999 004a 1360     		str	r3, [r2]
+ 385:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_DISABLE();
+ 1000              		.loc 1 385 5 is_stmt 1 view .LVU343
+ 385:Core/Src/adc.c ****       __HAL_RCC_ADC12_CLK_DISABLE();
+ 1001              		.loc 1 385 7 is_stmt 0 view .LVU344
+ 1002 004c 23B9     		cbnz	r3, .L55
+ 386:Core/Src/adc.c ****     }
+ 1003              		.loc 1 386 7 is_stmt 1 view .LVU345
+ 1004 004e 094A     		ldr	r2, .L59+8
+ 1005 0050 D36C     		ldr	r3, [r2, #76]
+ 1006 0052 23F40053 		bic	r3, r3, #8192
+ 1007 0056 D364     		str	r3, [r2, #76]
+ 1008              	.L55:
+ 394:Core/Src/adc.c **** 
+ 1009              		.loc 1 394 5 view .LVU346
+ 1010 0058 0321     		movs	r1, #3
+ 1011 005a 4FF09040 		mov	r0, #1207959552
+ 1012              	.LVL55:
+ 394:Core/Src/adc.c **** 
+ 1013              		.loc 1 394 5 is_stmt 0 view .LVU347
+ 1014 005e FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 1015              	.LVL56:
+ 396:Core/Src/adc.c **** 
+ 1016              		.loc 1 396 5 is_stmt 1 view .LVU348
+ 1017 0062 0421     		movs	r1, #4
+ 1018 0064 0448     		ldr	r0, .L59+12
+ 1019 0066 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 1020              	.LVL57:
+ 1021              		.loc 1 411 1 is_stmt 0 view .LVU349
+ 1022 006a D1E7     		b	.L51
+ 1023              	.L60:
+ 1024              		.align	2
+ 1025              	.L59:
+ 1026 006c 00010050 		.word	1342177536
+ 1027 0070 00000000 		.word	HAL_RCC_ADC12_CLK_ENABLED
+ 1028 0074 00100240 		.word	1073876992
+ 1029 0078 00040048 		.word	1207960576
+ 1030              		.cfi_endproc
+ 1031              	.LFE332:
+ 1033              		.section	.bss.HAL_RCC_ADC12_CLK_ENABLED,"aw",%nobits
+ 1034              		.align	2
+ 1037              	HAL_RCC_ADC12_CLK_ENABLED:
+ 1038 0000 00000000 		.space	4
+ 1039              		.global	hdma_adc1
+ 1040              		.section	.bss.hdma_adc1,"aw",%nobits
+ 1041              		.align	2
+ 1044              	hdma_adc1:
+ 1045 0000 00000000 		.space	96
+ 1045      00000000 
+ 1045      00000000 
+ 1045      00000000 
+ 1045      00000000 
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 29
+
+
+ 1046              		.global	hadc2
+ 1047              		.section	.bss.hadc2,"aw",%nobits
+ 1048              		.align	2
+ 1051              	hadc2:
+ 1052 0000 00000000 		.space	108
+ 1052      00000000 
+ 1052      00000000 
+ 1052      00000000 
+ 1052      00000000 
+ 1053              		.global	hadc1
+ 1054              		.section	.bss.hadc1,"aw",%nobits
+ 1055              		.align	2
+ 1058              	hadc1:
+ 1059 0000 00000000 		.space	108
+ 1059      00000000 
+ 1059      00000000 
+ 1059      00000000 
+ 1059      00000000 
+ 1060              		.text
+ 1061              	.Letext0:
+ 1062              		.file 2 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g431xx.h"
+ 1063              		.file 3 "C:/MyFile/environment/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 1064              		.file 4 "C:/MyFile/environment/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 1065              		.file 5 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g4xx.h"
+ 1066              		.file 6 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h"
+ 1067              		.file 7 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc_ex.h"
+ 1068              		.file 8 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h"
+ 1069              		.file 9 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h"
+ 1070              		.file 10 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_adc.h"
+ 1071              		.file 11 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_adc_ex.h"
+ 1072              		.file 12 "Core/Inc/adc.h"
+ 1073              		.file 13 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cortex.h"
+ 1074              		.file 14 "Core/Inc/main.h"
+ 1075              		.file 15 "<built-in>"
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s 			page 30
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 adc.c
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:21     .text.MX_ADC1_Init:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:27     .text.MX_ADC1_Init:00000000 MX_ADC1_Init
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:309    .text.MX_ADC1_Init:00000128 $d
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:1058   .bss.hadc1:00000000 hadc1
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:321    .text.MX_ADC2_Init:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:327    .text.MX_ADC2_Init:00000000 MX_ADC2_Init
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:527    .text.MX_ADC2_Init:000000cc $d
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:1051   .bss.hadc2:00000000 hadc2
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:536    .text.HAL_ADC_MspInit:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:542    .text.HAL_ADC_MspInit:00000000 HAL_ADC_MspInit
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:911    .text.HAL_ADC_MspInit:000001a0 $d
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:1037   .bss.HAL_RCC_ADC12_CLK_ENABLED:00000000 HAL_RCC_ADC12_CLK_ENABLED
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:1044   .bss.hdma_adc1:00000000 hdma_adc1
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:922    .text.HAL_ADC_MspDeInit:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:928    .text.HAL_ADC_MspDeInit:00000000 HAL_ADC_MspDeInit
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:1026   .text.HAL_ADC_MspDeInit:0000006c $d
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:1034   .bss.HAL_RCC_ADC12_CLK_ENABLED:00000000 $d
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:1041   .bss.hdma_adc1:00000000 $d
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:1048   .bss.hadc2:00000000 $d
+C:\Users\arisery\AppData\Local\Temp\ccUGWVfl.s:1055   .bss.hadc1:00000000 $d
+
+UNDEFINED SYMBOLS
+memset
+HAL_ADC_Init
+HAL_ADCEx_MultiModeConfigChannel
+HAL_ADC_ConfigChannel
+Error_Handler
+HAL_ADCEx_InjectedConfigChannel
+HAL_RCCEx_PeriphCLKConfig
+HAL_GPIO_Init
+HAL_DMA_Init
+HAL_NVIC_SetPriority
+HAL_NVIC_EnableIRQ
+HAL_GPIO_DeInit
+HAL_DMA_DeInit

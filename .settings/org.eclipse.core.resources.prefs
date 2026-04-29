@@ -1,5 +1,4 @@
 eclipse.preferences.version=1
-encoding//APP/can=gb2312
-encoding//APP/motor=gb2312
+encoding//APP/CAN=gb2312
 encoding//APP/motor/general_def.h=UTF-8
 encoding/<project>=UTF-8

@@ -11,52 +11,52 @@
 
 
 /**
- * @brief �ջ�����,�����Ҫ����ջ�,��ʹ�û�����
- *        ������Ҫ�ٶȻ��͵�����: CURRENT_LOOP | SPEED_LOOP
+ * @brief 闭环类型,如果需要多个闭环,则使用或运算
+ *        例如需要速度环和电流环: CURRENT_LOOP | SPEED_LOOP
  *
  *  typedef struct
  *  {
- *    uint8_t current_loop : 1; // �����ջ�
- *    uint8_t speed_loop : 1;   // �ٶȱջ�
- *    uint8_t pos_loop : 1;     // λ�ñջ�
+ *    uint8_t current_loop : 1; // 电流闭环
+ *    uint8_t speed_loop : 1;   // 速度闭环
+ *    uint8_t pos_loop : 1;     // 位置闭环
  *  } CONTROL_MODE;
  *
- *  ����ʹ��λ������Ҳ�ܷ���
+ *  可以使用位域来做也很方便
  *
- *  �����g431��ô��֧�ֶ�����������
+ *  他哥的g431怎么不支持二进制字面量
  * typedef enum
  * {
- *     CONTROL_OPEN_LOOP = 0b0000,    // �ٶȿ���
- *     CONTROL_CURRENT_LOOP = 0b0001, // �����ջ�
- *     CONTROL_SPEED_LOOP = 0b0010,   // �ٶȱջ�
- *     CONTROL_POS_LOOP = 0b0100,     // λ�ñջ�
+ *     CONTROL_OPEN_LOOP = 0b0000,    // 速度开环
+ *     CONTROL_CURRENT_LOOP = 0b0001, // 电流闭环
+ *     CONTROL_SPEED_LOOP = 0b0010,   // 速度闭环
+ *     CONTROL_POS_LOOP = 0b0100,     // 位置闭环
  *
- *     // ���ģʽ
- *     CONTROL_CURRENT_SPEED_LOOP = 0b0011,     // �����ջ����ٶȱջ�
- *     CONTROL_CURRENT_POS_LOOP = 0b0101,       // �����ջ���λ�ñջ�
- *     CONTROL_SPEED_POS_LOOP = 0b0110,         // �ٶȱջ���λ�ñջ�
- *     CONTROL_CURRENT_SPEED_POS_LOOP = 0b0111, // �����ջ����ٶȱջ���λ�ñջ�
+ *     // 组合模式
+ *     CONTROL_CURRENT_SPEED_LOOP = 0b0011,     // 电流闭环和速度闭环
+ *     CONTROL_CURRENT_POS_LOOP = 0b0101,       // 电流闭环和位置闭环
+ *     CONTROL_SPEED_POS_LOOP = 0b0110,         // 速度闭环和位置闭环
+ *     CONTROL_CURRENT_SPEED_POS_LOOP = 0b0111, // 电流闭环、速度闭环和位置闭环
  * } CONTROL_MODE;
  */
 typedef enum
 {
-    CONTROL_MODE_OPEN = 0,          // �ٶȿ���
-    CONTROL_MODE_TORQUE = 1,        // ���ؿ���ģʽ
-    CONTROL_MODE_VELOCITY = 2,      // �ٶȿ���ģʽ
-    CONTROL_MODE_POSITION = 3,      // λ�ÿ���ģʽ
-    CONTROL_MODE_VELOCITY_RAMP = 4, // �ٶ��ݶȿ���ģʽ
-    CONTROL_MODE_POSITION_RAMP = 5, // λ���ݶȿ���ģʽ
+    CONTROL_MODE_OPEN = 0,          // 速度开环
+    CONTROL_MODE_TORQUE = 1,        // 力矩控制模式
+    CONTROL_MODE_VELOCITY = 2,      // 速度控制模式
+    CONTROL_MODE_POSITION = 3,      // 位置控制模式
+    CONTROL_MODE_VELOCITY_RAMP = 4, // 速度梯度控制模式
+    CONTROL_MODE_POSITION_RAMP = 5, // 位置梯度控制模式
 } CONTROL_MODE;
 
 /**
- * @brief У׼״̬ģʽ
+ * @brief 校准状态模式
  */
 typedef enum
 {
-    SUB_STATE_IDLE = 0,  // ������״̬
-    CURRENT_CALIBRATING, // ����У׼״̬
-    RSLS_CALIBRATING,    // �����б�����У׼״̬
-    FLUX_CALIBRATING,    // ����У׼״̬
+    SUB_STATE_IDLE = 0,  // 检测空闲状态
+    CURRENT_CALIBRATING, // 电流校准状态
+    RSLS_CALIBRATING,    // 电阻电感编码器校准状态
+    FLUX_CALIBRATING,    // 磁链校准状态
 } SUB_STATE;
 
 typedef enum
@@ -79,47 +79,63 @@ typedef enum
 } CS_STATE;
 
 /**
- * @brief ���״̬ģʽ
+ * @brief 电机状态模式
  */
 typedef enum
 {
-    STATE_MODE_IDLE = 0,  // ����ģʽ
-    STATE_MODE_DETECTING, // ���ģʽ
-    STATE_MODE_RUNNING,   // ����ģʽ
-    STATE_MODE_GUARD,     // �ػ�ģʽ
+    STATE_MODE_IDLE = 0,  // 空闲模式
+    STATE_MODE_DETECTING, // 检测模式
+    STATE_MODE_RUNNING,   // 运行模式
+    STATE_MODE_GUARD,     // 守护模式
 } STATE_MODE;
 
+
+typedef enum {
+	MODE_IDLE = 0,// 空闲模式
+	MODE_CALI = 1,// 校准模式
+	MODE_RUNNING = 2,// 运行模式
+
+}FOC_MODE;
+typedef enum {
+
+	FOC_OPENLOOP=0,
+	FOC_CURRENT=1,
+	FOC_VECILOTY=2,
+	FOC_POSITION=3,
+    FOC_IDLE=4,
+}RUNNING_MODE;
 /**
- * @brief ����״̬ģʽ
+ * @brief 故障状态模式
  */
 typedef enum
 {
-    FAULT_STATE_NORMAL = 0,       // ����
-    FAULT_STATE_OVER_CURRENT,     // ����
-    FAULT_STATE_OVER_VOLTAGE,     // ��ѹ
-    FAULT_STATE_UNDER_VOLTAGE,    // Ƿѹ
-    FAULT_STATE_OVER_TEMPERATURE, // ����
-    FAULT_STATE_SPEEDING,         // ����
+    FAULT_STATE_NORMAL = 0,       // 正常
+    FAULT_STATE_OVER_CURRENT,     // 过流
+    FAULT_STATE_OVER_VOLTAGE,     // 过压
+    FAULT_STATE_UNDER_VOLTAGE,    // 欠压
+    FAULT_STATE_OVER_TEMPERATURE, // 过温
+    FAULT_STATE_SPEEDING,         // 超速
 } FAULT_STATE;
 
+
 /**
- * @brief ����������Ͷ���
+ * @brief 电机数据类型定义
  */
 typedef struct
 {
-    FOC_DATA *foc;         // �������
-    ENCODER_DATA *encoder; // ����������
-    CURRENT_DATA *current; // ��������
+    FOC_DATA *foc;         // 电机数据
+    ENCODER_DATA *encoder; // 编码器数据
+    CURRENT_DATA *current; // 电流数据
 } MOTOR_COMPIONENTS;
 
 /**
- * @brief ����������Ͷ���
+ * @brief 电机参数类型定义
  */
 typedef struct
 {
-    float Rs;   // �����
-    float Ls;   // ����
-    float flux; // ����
+    float Rs;   // 相电阻
+    float Ls;   // 相电感
+    float flux; // 磁链
 } MOTOR_PARAMETERS;
 
 typedef struct
@@ -139,51 +155,54 @@ typedef struct
     float current_ctrl_i_gain;  // (Auto)
     int current_ctrl_bandwidth; // [rad/s] Current loop bandwidth 100~2000
 
-    float input_position; // ����λ��
-    float input_velocity; // �����ٶ�
-    float input_torque;   // ��������
-    float input_current;  // �������
+    float input_position; // 输入位置
+    float input_velocity; // 输入速度
+    float input_torque;   // 输入力矩
+    float input_current;  // 输入电流
 
-    float pos_setpoint;    // λ���趨ֵ
-    float vel_setpoint;    // �ٶ��趨ֵ
-    float torque_setpoint; // �����趨ֵ
+    float pos_setpoint;    // 位置设定值
+    float vel_setpoint;    // 速度设定值
+    float torque_setpoint; // 力矩设定值
 
-    volatile bool input_updated; // ����λ�ø��±�־
+    volatile bool input_updated; // 输入位置更新标志
 } MOTOR_CONTROLLER;
 
 /**
- * @brief ���״̬���Ͷ���
+ * @brief 电机状态类型定义
  */
 typedef struct
 {
-    STATE_MODE State_Mode;     // ����״̬
-    CONTROL_MODE Control_Mode; // �ջ�����
-    SUB_STATE Sub_State;       // ���ģʽ
-    CS_STATE Cs_State;         // �������
-    FAULT_STATE Fault_State;   // ����״̬
+    STATE_MODE State_Mode;     // 运行状态
+    CONTROL_MODE Control_Mode; // 闭环类型
+    SUB_STATE Sub_State;       // 检测模式
+    CS_STATE Cs_State;         // 检测流程
+    FAULT_STATE Fault_State;   // 故障状态
+
+    FOC_MODE Main_Mode;         //主状态
+    RUNNING_MODE Running_Mode;  // 运行模式
 } MOTOR_STATE;
 
 typedef struct
 {
-    MOTOR_COMPIONENTS components; // ������
-    MOTOR_STATE state;            // ���״̬
-    MOTOR_PARAMETERS parameters;  // �������
-    MOTOR_CONTROLLER Controller;  // �������
+    MOTOR_COMPIONENTS components; // 电机组件
+    MOTOR_STATE state;            // 电机状态
+    MOTOR_PARAMETERS parameters;  // 电机参数
+    MOTOR_CONTROLLER Controller;  // 电机控制器
 
-    PID_t IqPID;  // ���Ƶ�����IQ��PID������
-    PID_t IdPID;  // ���Ƶ�����ID��PID������
-    PID_t VelPID; // ���Ƶ���ٶȵ�PID������
-    PID_t PosPID; // ���Ƶ��λ�õ�PID������
+    PID_t *IqPID;  // 控制电流环IQ的PID控制器
+    PID_t *IdPID;  // 控制电流环ID的PID控制器
+    PID_t *VelPID; // 控制电机速度的PID控制器
+    PID_t *PosPID; // 控制电机位置的PID控制器
 } MOTOR_DATA;
 
 extern MOTOR_DATA motor_data;
-void Init_Motor_No_Calib(MOTOR_DATA *motor);      // ��У׼
-void Init_Motor_Calib(MOTOR_DATA *motor);         // У׼
-void GetMotorADC1PhaseCurrent(MOTOR_DATA *motor); // ��ȡ����
-void TempResultTask(MOTOR_DATA *motor);           // �¶Ȼ�ȡ����
-void MotorStateTask(MOTOR_DATA *motor);           // FOC��������
-void MotorGuardTask(MOTOR_DATA *motor);           // FOC�ػ�����
-void OpenControlMode(MOTOR_DATA *motor, float target_velocity);
+void Init_Motor_No_Calib(MOTOR_DATA *motor);      // 不校准
+void Init_Motor_Calib(MOTOR_DATA *motor);         // 校准
+void GetMotorADC1PhaseCurrent(MOTOR_DATA *motor); // 获取电流
+void TempResultTask(MOTOR_DATA *motor);           // 温度获取任务
+void MotorStateTask(MOTOR_DATA *motor);           // FOC运行任务
+void MotorGuardTask(MOTOR_DATA *motor);           // FOC守护任务
+void OpenControlMode(MOTOR_DATA *motor, float target_velocity,float cal_period);
 #endif                                            // FOCMOTOR_H
 
 

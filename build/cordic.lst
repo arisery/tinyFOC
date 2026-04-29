@@ -1,0 +1,295 @@
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"cordic.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/cordic.c"
+  20              		.section	.text.MX_CORDIC_Init,"ax",%progbits
+  21              		.align	1
+  22              		.global	MX_CORDIC_Init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	MX_CORDIC_Init:
+  28              	.LFB329:
+   1:Core/Src/cordic.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/cordic.c **** /**
+   3:Core/Src/cordic.c ****   ******************************************************************************
+   4:Core/Src/cordic.c ****   * @file    cordic.c
+   5:Core/Src/cordic.c ****   * @brief   This file provides code for the configuration
+   6:Core/Src/cordic.c ****   *          of the CORDIC instances.
+   7:Core/Src/cordic.c ****   ******************************************************************************
+   8:Core/Src/cordic.c ****   * @attention
+   9:Core/Src/cordic.c ****   *
+  10:Core/Src/cordic.c ****   * Copyright (c) 2025 STMicroelectronics.
+  11:Core/Src/cordic.c ****   * All rights reserved.
+  12:Core/Src/cordic.c ****   *
+  13:Core/Src/cordic.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  14:Core/Src/cordic.c ****   * in the root directory of this software component.
+  15:Core/Src/cordic.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  16:Core/Src/cordic.c ****   *
+  17:Core/Src/cordic.c ****   ******************************************************************************
+  18:Core/Src/cordic.c ****   */
+  19:Core/Src/cordic.c **** /* USER CODE END Header */
+  20:Core/Src/cordic.c **** /* Includes ------------------------------------------------------------------*/
+  21:Core/Src/cordic.c **** #include "cordic.h"
+  22:Core/Src/cordic.c **** 
+  23:Core/Src/cordic.c **** /* USER CODE BEGIN 0 */
+  24:Core/Src/cordic.c **** 
+  25:Core/Src/cordic.c **** /* USER CODE END 0 */
+  26:Core/Src/cordic.c **** 
+  27:Core/Src/cordic.c **** CORDIC_HandleTypeDef hcordic;
+  28:Core/Src/cordic.c **** 
+  29:Core/Src/cordic.c **** /* CORDIC init function */
+  30:Core/Src/cordic.c **** void MX_CORDIC_Init(void)
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s 			page 2
+
+
+  31:Core/Src/cordic.c **** {
+  29              		.loc 1 31 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 08B5     		push	{r3, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 3, -8
+  37              		.cfi_offset 14, -4
+  32:Core/Src/cordic.c **** 
+  33:Core/Src/cordic.c ****   /* USER CODE BEGIN CORDIC_Init 0 */
+  34:Core/Src/cordic.c **** 
+  35:Core/Src/cordic.c ****   /* USER CODE END CORDIC_Init 0 */
+  36:Core/Src/cordic.c **** 
+  37:Core/Src/cordic.c ****   /* USER CODE BEGIN CORDIC_Init 1 */
+  38:Core/Src/cordic.c **** 
+  39:Core/Src/cordic.c ****   /* USER CODE END CORDIC_Init 1 */
+  40:Core/Src/cordic.c ****   hcordic.Instance = CORDIC;
+  38              		.loc 1 40 3 view .LVU1
+  39              		.loc 1 40 20 is_stmt 0 view .LVU2
+  40 0002 0548     		ldr	r0, .L5
+  41 0004 054B     		ldr	r3, .L5+4
+  42 0006 0360     		str	r3, [r0]
+  41:Core/Src/cordic.c ****   if (HAL_CORDIC_Init(&hcordic) != HAL_OK)
+  43              		.loc 1 41 3 is_stmt 1 view .LVU3
+  44              		.loc 1 41 7 is_stmt 0 view .LVU4
+  45 0008 FFF7FEFF 		bl	HAL_CORDIC_Init
+  46              	.LVL0:
+  47              		.loc 1 41 6 discriminator 1 view .LVU5
+  48 000c 00B9     		cbnz	r0, .L4
+  49              	.L1:
+  42:Core/Src/cordic.c ****   {
+  43:Core/Src/cordic.c ****     Error_Handler();
+  44:Core/Src/cordic.c ****   }
+  45:Core/Src/cordic.c ****   /* USER CODE BEGIN CORDIC_Init 2 */
+  46:Core/Src/cordic.c **** 
+  47:Core/Src/cordic.c ****   /* USER CODE END CORDIC_Init 2 */
+  48:Core/Src/cordic.c **** 
+  49:Core/Src/cordic.c **** }
+  50              		.loc 1 49 1 view .LVU6
+  51 000e 08BD     		pop	{r3, pc}
+  52              	.L4:
+  43:Core/Src/cordic.c ****   }
+  53              		.loc 1 43 5 is_stmt 1 view .LVU7
+  54 0010 FFF7FEFF 		bl	Error_Handler
+  55              	.LVL1:
+  56              		.loc 1 49 1 is_stmt 0 view .LVU8
+  57 0014 FBE7     		b	.L1
+  58              	.L6:
+  59 0016 00BF     		.align	2
+  60              	.L5:
+  61 0018 00000000 		.word	hcordic
+  62 001c 000C0240 		.word	1073875968
+  63              		.cfi_endproc
+  64              	.LFE329:
+  66              		.section	.text.HAL_CORDIC_MspInit,"ax",%progbits
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s 			page 3
+
+
+  67              		.align	1
+  68              		.global	HAL_CORDIC_MspInit
+  69              		.syntax unified
+  70              		.thumb
+  71              		.thumb_func
+  73              	HAL_CORDIC_MspInit:
+  74              	.LVL2:
+  75              	.LFB330:
+  50:Core/Src/cordic.c **** 
+  51:Core/Src/cordic.c **** void HAL_CORDIC_MspInit(CORDIC_HandleTypeDef* cordicHandle)
+  52:Core/Src/cordic.c **** {
+  76              		.loc 1 52 1 is_stmt 1 view -0
+  77              		.cfi_startproc
+  78              		@ args = 0, pretend = 0, frame = 8
+  79              		@ frame_needed = 0, uses_anonymous_args = 0
+  80              		@ link register save eliminated.
+  53:Core/Src/cordic.c **** 
+  54:Core/Src/cordic.c ****   if(cordicHandle->Instance==CORDIC)
+  81              		.loc 1 54 3 view .LVU10
+  82              		.loc 1 54 18 is_stmt 0 view .LVU11
+  83 0000 0268     		ldr	r2, [r0]
+  84              		.loc 1 54 5 view .LVU12
+  85 0002 094B     		ldr	r3, .L14
+  86 0004 9A42     		cmp	r2, r3
+  87 0006 00D0     		beq	.L13
+  88 0008 7047     		bx	lr
+  89              	.L13:
+  52:Core/Src/cordic.c **** 
+  90              		.loc 1 52 1 view .LVU13
+  91 000a 82B0     		sub	sp, sp, #8
+  92              	.LCFI1:
+  93              		.cfi_def_cfa_offset 8
+  55:Core/Src/cordic.c ****   {
+  56:Core/Src/cordic.c ****   /* USER CODE BEGIN CORDIC_MspInit 0 */
+  57:Core/Src/cordic.c **** 
+  58:Core/Src/cordic.c ****   /* USER CODE END CORDIC_MspInit 0 */
+  59:Core/Src/cordic.c ****     /* CORDIC clock enable */
+  60:Core/Src/cordic.c ****     __HAL_RCC_CORDIC_CLK_ENABLE();
+  94              		.loc 1 60 5 is_stmt 1 view .LVU14
+  95              	.LBB2:
+  96              		.loc 1 60 5 view .LVU15
+  97              		.loc 1 60 5 view .LVU16
+  98 000c 03F58063 		add	r3, r3, #1024
+  99 0010 9A6C     		ldr	r2, [r3, #72]
+ 100 0012 42F00802 		orr	r2, r2, #8
+ 101 0016 9A64     		str	r2, [r3, #72]
+ 102              		.loc 1 60 5 view .LVU17
+ 103 0018 9B6C     		ldr	r3, [r3, #72]
+ 104 001a 03F00803 		and	r3, r3, #8
+ 105 001e 0193     		str	r3, [sp, #4]
+ 106              		.loc 1 60 5 view .LVU18
+ 107 0020 019B     		ldr	r3, [sp, #4]
+ 108              	.LBE2:
+ 109              		.loc 1 60 5 discriminator 1 view .LVU19
+  61:Core/Src/cordic.c ****   /* USER CODE BEGIN CORDIC_MspInit 1 */
+  62:Core/Src/cordic.c **** 
+  63:Core/Src/cordic.c ****   /* USER CODE END CORDIC_MspInit 1 */
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s 			page 4
+
+
+  64:Core/Src/cordic.c ****   }
+  65:Core/Src/cordic.c **** }
+ 110              		.loc 1 65 1 is_stmt 0 view .LVU20
+ 111 0022 02B0     		add	sp, sp, #8
+ 112              	.LCFI2:
+ 113              		.cfi_def_cfa_offset 0
+ 114              		@ sp needed
+ 115 0024 7047     		bx	lr
+ 116              	.L15:
+ 117 0026 00BF     		.align	2
+ 118              	.L14:
+ 119 0028 000C0240 		.word	1073875968
+ 120              		.cfi_endproc
+ 121              	.LFE330:
+ 123              		.section	.text.HAL_CORDIC_MspDeInit,"ax",%progbits
+ 124              		.align	1
+ 125              		.global	HAL_CORDIC_MspDeInit
+ 126              		.syntax unified
+ 127              		.thumb
+ 128              		.thumb_func
+ 130              	HAL_CORDIC_MspDeInit:
+ 131              	.LVL3:
+ 132              	.LFB331:
+  66:Core/Src/cordic.c **** 
+  67:Core/Src/cordic.c **** void HAL_CORDIC_MspDeInit(CORDIC_HandleTypeDef* cordicHandle)
+  68:Core/Src/cordic.c **** {
+ 133              		.loc 1 68 1 is_stmt 1 view -0
+ 134              		.cfi_startproc
+ 135              		@ args = 0, pretend = 0, frame = 0
+ 136              		@ frame_needed = 0, uses_anonymous_args = 0
+ 137              		@ link register save eliminated.
+  69:Core/Src/cordic.c **** 
+  70:Core/Src/cordic.c ****   if(cordicHandle->Instance==CORDIC)
+ 138              		.loc 1 70 3 view .LVU22
+ 139              		.loc 1 70 18 is_stmt 0 view .LVU23
+ 140 0000 0268     		ldr	r2, [r0]
+ 141              		.loc 1 70 5 view .LVU24
+ 142 0002 054B     		ldr	r3, .L19
+ 143 0004 9A42     		cmp	r2, r3
+ 144 0006 00D0     		beq	.L18
+ 145              	.L16:
+  71:Core/Src/cordic.c ****   {
+  72:Core/Src/cordic.c ****   /* USER CODE BEGIN CORDIC_MspDeInit 0 */
+  73:Core/Src/cordic.c **** 
+  74:Core/Src/cordic.c ****   /* USER CODE END CORDIC_MspDeInit 0 */
+  75:Core/Src/cordic.c ****     /* Peripheral clock disable */
+  76:Core/Src/cordic.c ****     __HAL_RCC_CORDIC_CLK_DISABLE();
+  77:Core/Src/cordic.c ****   /* USER CODE BEGIN CORDIC_MspDeInit 1 */
+  78:Core/Src/cordic.c **** 
+  79:Core/Src/cordic.c ****   /* USER CODE END CORDIC_MspDeInit 1 */
+  80:Core/Src/cordic.c ****   }
+  81:Core/Src/cordic.c **** }
+ 146              		.loc 1 81 1 view .LVU25
+ 147 0008 7047     		bx	lr
+ 148              	.L18:
+  76:Core/Src/cordic.c ****   /* USER CODE BEGIN CORDIC_MspDeInit 1 */
+ 149              		.loc 1 76 5 is_stmt 1 view .LVU26
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s 			page 5
+
+
+ 150 000a 044A     		ldr	r2, .L19+4
+ 151 000c 936C     		ldr	r3, [r2, #72]
+ 152 000e 23F00803 		bic	r3, r3, #8
+ 153 0012 9364     		str	r3, [r2, #72]
+ 154              		.loc 1 81 1 is_stmt 0 view .LVU27
+ 155 0014 F8E7     		b	.L16
+ 156              	.L20:
+ 157 0016 00BF     		.align	2
+ 158              	.L19:
+ 159 0018 000C0240 		.word	1073875968
+ 160 001c 00100240 		.word	1073876992
+ 161              		.cfi_endproc
+ 162              	.LFE331:
+ 164              		.global	hcordic
+ 165              		.section	.bss.hcordic,"aw",%nobits
+ 166              		.align	2
+ 169              	hcordic:
+ 170 0000 00000000 		.space	40
+ 170      00000000 
+ 170      00000000 
+ 170      00000000 
+ 170      00000000 
+ 171              		.text
+ 172              	.Letext0:
+ 173              		.file 2 "C:/MyFile/environment/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 174              		.file 3 "C:/MyFile/environment/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 175              		.file 4 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g431xx.h"
+ 176              		.file 5 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h"
+ 177              		.file 6 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h"
+ 178              		.file 7 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cordic.h"
+ 179              		.file 8 "Core/Inc/cordic.h"
+ 180              		.file 9 "Core/Inc/main.h"
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 cordic.c
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:21     .text.MX_CORDIC_Init:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:27     .text.MX_CORDIC_Init:00000000 MX_CORDIC_Init
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:61     .text.MX_CORDIC_Init:00000018 $d
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:169    .bss.hcordic:00000000 hcordic
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:67     .text.HAL_CORDIC_MspInit:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:73     .text.HAL_CORDIC_MspInit:00000000 HAL_CORDIC_MspInit
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:119    .text.HAL_CORDIC_MspInit:00000028 $d
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:124    .text.HAL_CORDIC_MspDeInit:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:130    .text.HAL_CORDIC_MspDeInit:00000000 HAL_CORDIC_MspDeInit
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:159    .text.HAL_CORDIC_MspDeInit:00000018 $d
+C:\Users\arisery\AppData\Local\Temp\cck6JCfw.s:166    .bss.hcordic:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_CORDIC_Init
+Error_Handler

@@ -7,7 +7,9 @@
 
 
 #include "simulation_IIC.h"
-#include "main.h"
+#include "stm32g4xx_hal_gpio.h"
+#include "stm32g4xx_hal_spi.h"
+#include "tinyprintf.h"
 #define BOOL unsigned char
 #define SCL_PORT     GPIOA
 #define SDA_PORT     GPIOA
@@ -243,7 +245,7 @@ uint8_t I2C_WriteReg(uint8_t addr,uint8_t reg, uint8_t WriteData)
 	{
 
 		iic_stop();
-		tfp_printf("IIC:1\r\n");
+//		tfp_printf("IIC:1\r\n");
 		return 0;
 	}
 
@@ -252,7 +254,7 @@ uint8_t I2C_WriteReg(uint8_t addr,uint8_t reg, uint8_t WriteData)
 	if (!f_ack)
 	{
 		iic_stop();
-		tfp_printf("IIC:2\r\n");
+//		tfp_printf("IIC:2\r\n");
 		return 0;
 	}
 
@@ -261,7 +263,7 @@ uint8_t I2C_WriteReg(uint8_t addr,uint8_t reg, uint8_t WriteData)
 	if (!f_ack)
 	{
 		iic_stop();
-		tfp_printf("IIC:3\r\n");
+//		tfp_printf("IIC:3\r\n");
 		return 0;
 	}
 	iic_stop();

@@ -11,7 +11,7 @@
 #include "stdbool.h"
 
 #include "stdint.h"
-
+#include "encoder.h"
 /*@user setting
  *
  *
@@ -324,6 +324,9 @@ enum BitFieldReg_t
 	REG_T25O_T250,
 	REG_T25O_RESERVED1,
 };
+void TLE5012B_Init();
+void TLE5012B_GPIO_Init();
+void TLE5012B_DeInit();
 enum slaveNum responseSlave();
 uint16_t fetch_Safety(uint16_t reg);
 uint8_t getBitField(BitField_t bitField, uint16_t *bitFValue);

@@ -1,0 +1,479 @@
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"app_freertos.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/app_freertos.c"
+  20              		.section	.text.StartDefaultTask,"ax",%progbits
+  21              		.align	1
+  22              		.global	StartDefaultTask
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	StartDefaultTask:
+  28              	.LFB335:
+   1:Core/Src/app_freertos.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/app_freertos.c **** /**
+   3:Core/Src/app_freertos.c ****   ******************************************************************************
+   4:Core/Src/app_freertos.c ****   * File Name          : app_freertos.c
+   5:Core/Src/app_freertos.c ****   * Description        : Code for freertos applications
+   6:Core/Src/app_freertos.c ****   ******************************************************************************
+   7:Core/Src/app_freertos.c ****   * @attention
+   8:Core/Src/app_freertos.c ****   *
+   9:Core/Src/app_freertos.c ****   * Copyright (c) 2025 STMicroelectronics.
+  10:Core/Src/app_freertos.c ****   * All rights reserved.
+  11:Core/Src/app_freertos.c ****   *
+  12:Core/Src/app_freertos.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  13:Core/Src/app_freertos.c ****   * in the root directory of this software component.
+  14:Core/Src/app_freertos.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  15:Core/Src/app_freertos.c ****   *
+  16:Core/Src/app_freertos.c ****   ******************************************************************************
+  17:Core/Src/app_freertos.c ****   */
+  18:Core/Src/app_freertos.c **** /* USER CODE END Header */
+  19:Core/Src/app_freertos.c **** 
+  20:Core/Src/app_freertos.c **** /* Includes ------------------------------------------------------------------*/
+  21:Core/Src/app_freertos.c **** #include "FreeRTOS.h"
+  22:Core/Src/app_freertos.c **** #include "task.h"
+  23:Core/Src/app_freertos.c **** #include "main.h"
+  24:Core/Src/app_freertos.c **** #include "cmsis_os.h"
+  25:Core/Src/app_freertos.c **** 
+  26:Core/Src/app_freertos.c **** /* Private includes ----------------------------------------------------------*/
+  27:Core/Src/app_freertos.c **** /* USER CODE BEGIN Includes */
+  28:Core/Src/app_freertos.c **** 
+  29:Core/Src/app_freertos.c **** /* USER CODE END Includes */
+  30:Core/Src/app_freertos.c **** 
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s 			page 2
+
+
+  31:Core/Src/app_freertos.c **** /* Private typedef -----------------------------------------------------------*/
+  32:Core/Src/app_freertos.c **** /* USER CODE BEGIN PTD */
+  33:Core/Src/app_freertos.c **** 
+  34:Core/Src/app_freertos.c **** /* USER CODE END PTD */
+  35:Core/Src/app_freertos.c **** 
+  36:Core/Src/app_freertos.c **** /* Private define ------------------------------------------------------------*/
+  37:Core/Src/app_freertos.c **** /* USER CODE BEGIN PD */
+  38:Core/Src/app_freertos.c **** 
+  39:Core/Src/app_freertos.c **** /* USER CODE END PD */
+  40:Core/Src/app_freertos.c **** 
+  41:Core/Src/app_freertos.c **** /* Private macro -------------------------------------------------------------*/
+  42:Core/Src/app_freertos.c **** /* USER CODE BEGIN PM */
+  43:Core/Src/app_freertos.c **** 
+  44:Core/Src/app_freertos.c **** /* USER CODE END PM */
+  45:Core/Src/app_freertos.c **** 
+  46:Core/Src/app_freertos.c **** /* Private variables ---------------------------------------------------------*/
+  47:Core/Src/app_freertos.c **** /* USER CODE BEGIN Variables */
+  48:Core/Src/app_freertos.c **** 
+  49:Core/Src/app_freertos.c **** /* USER CODE END Variables */
+  50:Core/Src/app_freertos.c **** osThreadId defaultTaskHandle;
+  51:Core/Src/app_freertos.c **** osThreadId UserHandle;
+  52:Core/Src/app_freertos.c **** osThreadId EncoderHandle;
+  53:Core/Src/app_freertos.c **** 
+  54:Core/Src/app_freertos.c **** /* Private function prototypes -----------------------------------------------*/
+  55:Core/Src/app_freertos.c **** /* USER CODE BEGIN FunctionPrototypes */
+  56:Core/Src/app_freertos.c **** 
+  57:Core/Src/app_freertos.c **** /* USER CODE END FunctionPrototypes */
+  58:Core/Src/app_freertos.c **** 
+  59:Core/Src/app_freertos.c **** void StartDefaultTask(void const * argument);
+  60:Core/Src/app_freertos.c **** void UserTask(void const * argument);
+  61:Core/Src/app_freertos.c **** void EncoderTask(void const * argument);
+  62:Core/Src/app_freertos.c **** 
+  63:Core/Src/app_freertos.c **** void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
+  64:Core/Src/app_freertos.c **** 
+  65:Core/Src/app_freertos.c **** /**
+  66:Core/Src/app_freertos.c ****   * @brief  FreeRTOS initialization
+  67:Core/Src/app_freertos.c ****   * @param  None
+  68:Core/Src/app_freertos.c ****   * @retval None
+  69:Core/Src/app_freertos.c ****   */
+  70:Core/Src/app_freertos.c **** void MX_FREERTOS_Init(void) {
+  71:Core/Src/app_freertos.c ****   /* USER CODE BEGIN Init */
+  72:Core/Src/app_freertos.c **** 
+  73:Core/Src/app_freertos.c ****   /* USER CODE END Init */
+  74:Core/Src/app_freertos.c **** 
+  75:Core/Src/app_freertos.c ****   /* USER CODE BEGIN RTOS_MUTEX */
+  76:Core/Src/app_freertos.c ****   /* add mutexes, ... */
+  77:Core/Src/app_freertos.c ****   /* USER CODE END RTOS_MUTEX */
+  78:Core/Src/app_freertos.c **** 
+  79:Core/Src/app_freertos.c ****   /* USER CODE BEGIN RTOS_SEMAPHORES */
+  80:Core/Src/app_freertos.c ****   /* add semaphores, ... */
+  81:Core/Src/app_freertos.c ****   /* USER CODE END RTOS_SEMAPHORES */
+  82:Core/Src/app_freertos.c **** 
+  83:Core/Src/app_freertos.c ****   /* USER CODE BEGIN RTOS_TIMERS */
+  84:Core/Src/app_freertos.c ****   /* start timers, add new ones, ... */
+  85:Core/Src/app_freertos.c ****   /* USER CODE END RTOS_TIMERS */
+  86:Core/Src/app_freertos.c **** 
+  87:Core/Src/app_freertos.c ****   /* USER CODE BEGIN RTOS_QUEUES */
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s 			page 3
+
+
+  88:Core/Src/app_freertos.c ****   /* add queues, ... */
+  89:Core/Src/app_freertos.c ****   /* USER CODE END RTOS_QUEUES */
+  90:Core/Src/app_freertos.c **** 
+  91:Core/Src/app_freertos.c ****   /* Create the thread(s) */
+  92:Core/Src/app_freertos.c ****   /* definition and creation of defaultTask */
+  93:Core/Src/app_freertos.c ****   osThreadDef(defaultTask, StartDefaultTask, osPriorityNormal, 0, 256);
+  94:Core/Src/app_freertos.c ****   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
+  95:Core/Src/app_freertos.c **** 
+  96:Core/Src/app_freertos.c ****   /* definition and creation of User */
+  97:Core/Src/app_freertos.c ****   osThreadDef(User, UserTask, osPriorityHigh, 0, 768);
+  98:Core/Src/app_freertos.c ****   UserHandle = osThreadCreate(osThread(User), NULL);
+  99:Core/Src/app_freertos.c **** 
+ 100:Core/Src/app_freertos.c ****   /* definition and creation of Encoder */
+ 101:Core/Src/app_freertos.c ****   osThreadDef(Encoder, EncoderTask, osPriorityNormal, 0, 512);
+ 102:Core/Src/app_freertos.c ****   EncoderHandle = osThreadCreate(osThread(Encoder), NULL);
+ 103:Core/Src/app_freertos.c **** 
+ 104:Core/Src/app_freertos.c ****   /* USER CODE BEGIN RTOS_THREADS */
+ 105:Core/Src/app_freertos.c ****   /* add threads, ... */
+ 106:Core/Src/app_freertos.c ****   /* USER CODE END RTOS_THREADS */
+ 107:Core/Src/app_freertos.c **** 
+ 108:Core/Src/app_freertos.c **** }
+ 109:Core/Src/app_freertos.c **** 
+ 110:Core/Src/app_freertos.c **** /* USER CODE BEGIN Header_StartDefaultTask */
+ 111:Core/Src/app_freertos.c **** /**
+ 112:Core/Src/app_freertos.c ****   * @brief  Function implementing the defaultTask thread.
+ 113:Core/Src/app_freertos.c ****   * @param  argument: Not used
+ 114:Core/Src/app_freertos.c ****   * @retval None
+ 115:Core/Src/app_freertos.c ****   */
+ 116:Core/Src/app_freertos.c **** /* USER CODE END Header_StartDefaultTask */
+ 117:Core/Src/app_freertos.c **** void StartDefaultTask(void const * argument)
+ 118:Core/Src/app_freertos.c **** {
+  29              		.loc 1 118 1 view -0
+  30              		.cfi_startproc
+  31              		@ Volatile: function does not return.
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              	.LVL0:
+  35              		.loc 1 118 1 is_stmt 0 view .LVU1
+  36 0000 08B5     		push	{r3, lr}
+  37              	.LCFI0:
+  38              		.cfi_def_cfa_offset 8
+  39              		.cfi_offset 3, -8
+  40              		.cfi_offset 14, -4
+  41              	.LVL1:
+  42              	.L2:
+ 119:Core/Src/app_freertos.c ****   /* USER CODE BEGIN StartDefaultTask */
+ 120:Core/Src/app_freertos.c ****   /* Infinite loop */
+ 121:Core/Src/app_freertos.c ****   for(;;)
+  43              		.loc 1 121 3 is_stmt 1 view .LVU2
+ 122:Core/Src/app_freertos.c ****   {
+ 123:Core/Src/app_freertos.c ****     osDelay(1);
+  44              		.loc 1 123 5 discriminator 1 view .LVU3
+  45 0002 0120     		movs	r0, #1
+  46 0004 FFF7FEFF 		bl	osDelay
+  47              	.LVL2:
+ 121:Core/Src/app_freertos.c ****   {
+  48              		.loc 1 121 3 view .LVU4
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s 			page 4
+
+
+  49 0008 FBE7     		b	.L2
+  50              		.cfi_endproc
+  51              	.LFE335:
+  53              		.section	.text.UserTask,"ax",%progbits
+  54              		.align	1
+  55              		.weak	UserTask
+  56              		.syntax unified
+  57              		.thumb
+  58              		.thumb_func
+  60              	UserTask:
+  61              	.LFB336:
+ 124:Core/Src/app_freertos.c ****   }
+ 125:Core/Src/app_freertos.c ****   /* USER CODE END StartDefaultTask */
+ 126:Core/Src/app_freertos.c **** }
+ 127:Core/Src/app_freertos.c **** 
+ 128:Core/Src/app_freertos.c **** /* USER CODE BEGIN Header_UserTask */
+ 129:Core/Src/app_freertos.c **** /**
+ 130:Core/Src/app_freertos.c **** * @brief Function implementing the User thread.
+ 131:Core/Src/app_freertos.c **** * @param argument: Not used
+ 132:Core/Src/app_freertos.c **** * @retval None
+ 133:Core/Src/app_freertos.c **** */
+ 134:Core/Src/app_freertos.c **** /* USER CODE END Header_UserTask */
+ 135:Core/Src/app_freertos.c **** __weak void UserTask(void const * argument)
+ 136:Core/Src/app_freertos.c **** {
+  62              		.loc 1 136 1 view -0
+  63              		.cfi_startproc
+  64              		@ args = 0, pretend = 0, frame = 0
+  65              		@ frame_needed = 0, uses_anonymous_args = 0
+  66              	.LVL3:
+  67              		.loc 1 136 1 is_stmt 0 view .LVU6
+  68 0000 08B5     		push	{r3, lr}
+  69              	.LCFI1:
+  70              		.cfi_def_cfa_offset 8
+  71              		.cfi_offset 3, -8
+  72              		.cfi_offset 14, -4
+  73              	.LVL4:
+  74              	.L5:
+ 137:Core/Src/app_freertos.c ****   /* USER CODE BEGIN UserTask */
+ 138:Core/Src/app_freertos.c ****   /* Infinite loop */
+ 139:Core/Src/app_freertos.c ****   for(;;)
+  75              		.loc 1 139 3 is_stmt 1 view .LVU7
+ 140:Core/Src/app_freertos.c ****   {
+ 141:Core/Src/app_freertos.c ****     osDelay(1);
+  76              		.loc 1 141 5 discriminator 1 view .LVU8
+  77 0002 0120     		movs	r0, #1
+  78 0004 FFF7FEFF 		bl	osDelay
+  79              	.LVL5:
+ 139:Core/Src/app_freertos.c ****   {
+  80              		.loc 1 139 3 view .LVU9
+  81 0008 FBE7     		b	.L5
+  82              		.cfi_endproc
+  83              	.LFE336:
+  85              		.section	.text.EncoderTask,"ax",%progbits
+  86              		.align	1
+  87              		.weak	EncoderTask
+  88              		.syntax unified
+  89              		.thumb
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s 			page 5
+
+
+  90              		.thumb_func
+  92              	EncoderTask:
+  93              	.LFB337:
+ 142:Core/Src/app_freertos.c ****   }
+ 143:Core/Src/app_freertos.c ****   /* USER CODE END UserTask */
+ 144:Core/Src/app_freertos.c **** }
+ 145:Core/Src/app_freertos.c **** 
+ 146:Core/Src/app_freertos.c **** /* USER CODE BEGIN Header_EncoderTask */
+ 147:Core/Src/app_freertos.c **** /**
+ 148:Core/Src/app_freertos.c **** * @brief Function implementing the Encoder thread.
+ 149:Core/Src/app_freertos.c **** * @param argument: Not used
+ 150:Core/Src/app_freertos.c **** * @retval None
+ 151:Core/Src/app_freertos.c **** */
+ 152:Core/Src/app_freertos.c **** /* USER CODE END Header_EncoderTask */
+ 153:Core/Src/app_freertos.c **** __weak void EncoderTask(void const * argument)
+ 154:Core/Src/app_freertos.c **** {
+  94              		.loc 1 154 1 view -0
+  95              		.cfi_startproc
+  96              		@ args = 0, pretend = 0, frame = 0
+  97              		@ frame_needed = 0, uses_anonymous_args = 0
+  98              	.LVL6:
+  99              		.loc 1 154 1 is_stmt 0 view .LVU11
+ 100 0000 08B5     		push	{r3, lr}
+ 101              	.LCFI2:
+ 102              		.cfi_def_cfa_offset 8
+ 103              		.cfi_offset 3, -8
+ 104              		.cfi_offset 14, -4
+ 105              	.LVL7:
+ 106              	.L8:
+ 155:Core/Src/app_freertos.c ****   /* USER CODE BEGIN EncoderTask */
+ 156:Core/Src/app_freertos.c ****   /* Infinite loop */
+ 157:Core/Src/app_freertos.c ****   for(;;)
+ 107              		.loc 1 157 3 is_stmt 1 view .LVU12
+ 158:Core/Src/app_freertos.c ****   {
+ 159:Core/Src/app_freertos.c ****     osDelay(1);
+ 108              		.loc 1 159 5 discriminator 1 view .LVU13
+ 109 0002 0120     		movs	r0, #1
+ 110 0004 FFF7FEFF 		bl	osDelay
+ 111              	.LVL8:
+ 157:Core/Src/app_freertos.c ****   {
+ 112              		.loc 1 157 3 view .LVU14
+ 113 0008 FBE7     		b	.L8
+ 114              		.cfi_endproc
+ 115              	.LFE337:
+ 117              		.section	.text.MX_FREERTOS_Init,"ax",%progbits
+ 118              		.align	1
+ 119              		.global	MX_FREERTOS_Init
+ 120              		.syntax unified
+ 121              		.thumb
+ 122              		.thumb_func
+ 124              	MX_FREERTOS_Init:
+ 125              	.LFB334:
+  70:Core/Src/app_freertos.c ****   /* USER CODE BEGIN Init */
+ 126              		.loc 1 70 29 view -0
+ 127              		.cfi_startproc
+ 128              		@ args = 0, pretend = 0, frame = 64
+ 129              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s 			page 6
+
+
+ 130 0000 10B5     		push	{r4, lr}
+ 131              	.LCFI3:
+ 132              		.cfi_def_cfa_offset 8
+ 133              		.cfi_offset 4, -8
+ 134              		.cfi_offset 14, -4
+ 135 0002 90B0     		sub	sp, sp, #64
+ 136              	.LCFI4:
+ 137              		.cfi_def_cfa_offset 72
+  93:Core/Src/app_freertos.c ****   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
+ 138              		.loc 1 93 3 view .LVU16
+ 139 0004 1B4C     		ldr	r4, .L12
+ 140 0006 0DF12C0C 		add	ip, sp, #44
+ 141 000a A646     		mov	lr, r4
+ 142 000c BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 143 0010 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 144 0014 DEF80030 		ldr	r3, [lr]
+ 145 0018 CCF80030 		str	r3, [ip]
+  94:Core/Src/app_freertos.c **** 
+ 146              		.loc 1 94 3 view .LVU17
+  94:Core/Src/app_freertos.c **** 
+ 147              		.loc 1 94 23 is_stmt 0 view .LVU18
+ 148 001c 0021     		movs	r1, #0
+ 149 001e 0BA8     		add	r0, sp, #44
+ 150 0020 FFF7FEFF 		bl	osThreadCreate
+ 151              	.LVL9:
+  94:Core/Src/app_freertos.c **** 
+ 152              		.loc 1 94 21 discriminator 1 view .LVU19
+ 153 0024 144B     		ldr	r3, .L12+4
+ 154 0026 1860     		str	r0, [r3]
+  97:Core/Src/app_freertos.c ****   UserHandle = osThreadCreate(osThread(User), NULL);
+ 155              		.loc 1 97 3 is_stmt 1 view .LVU20
+ 156 0028 0DF1180C 		add	ip, sp, #24
+ 157 002c 04F1140E 		add	lr, r4, #20
+ 158 0030 BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 159 0034 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 160 0038 DEF80030 		ldr	r3, [lr]
+ 161 003c CCF80030 		str	r3, [ip]
+  98:Core/Src/app_freertos.c **** 
+ 162              		.loc 1 98 3 view .LVU21
+  98:Core/Src/app_freertos.c **** 
+ 163              		.loc 1 98 16 is_stmt 0 view .LVU22
+ 164 0040 0021     		movs	r1, #0
+ 165 0042 06A8     		add	r0, sp, #24
+ 166 0044 FFF7FEFF 		bl	osThreadCreate
+ 167              	.LVL10:
+  98:Core/Src/app_freertos.c **** 
+ 168              		.loc 1 98 14 discriminator 1 view .LVU23
+ 169 0048 0C4B     		ldr	r3, .L12+8
+ 170 004a 1860     		str	r0, [r3]
+ 101:Core/Src/app_freertos.c ****   EncoderHandle = osThreadCreate(osThread(Encoder), NULL);
+ 171              		.loc 1 101 3 is_stmt 1 view .LVU24
+ 172 004c 0DF1040E 		add	lr, sp, #4
+ 173 0050 04F1280C 		add	ip, r4, #40
+ 174 0054 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 175 0058 AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
+ 176 005c DCF80030 		ldr	r3, [ip]
+ 177 0060 CEF80030 		str	r3, [lr]
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s 			page 7
+
+
+ 102:Core/Src/app_freertos.c **** 
+ 178              		.loc 1 102 3 view .LVU25
+ 102:Core/Src/app_freertos.c **** 
+ 179              		.loc 1 102 19 is_stmt 0 view .LVU26
+ 180 0064 0021     		movs	r1, #0
+ 181 0066 01A8     		add	r0, sp, #4
+ 182 0068 FFF7FEFF 		bl	osThreadCreate
+ 183              	.LVL11:
+ 102:Core/Src/app_freertos.c **** 
+ 184              		.loc 1 102 17 discriminator 1 view .LVU27
+ 185 006c 044B     		ldr	r3, .L12+12
+ 186 006e 1860     		str	r0, [r3]
+ 108:Core/Src/app_freertos.c **** 
+ 187              		.loc 1 108 1 view .LVU28
+ 188 0070 10B0     		add	sp, sp, #64
+ 189              	.LCFI5:
+ 190              		.cfi_def_cfa_offset 8
+ 191              		@ sp needed
+ 192 0072 10BD     		pop	{r4, pc}
+ 193              	.L13:
+ 194              		.align	2
+ 195              	.L12:
+ 196 0074 00000000 		.word	.LANCHOR0
+ 197 0078 00000000 		.word	defaultTaskHandle
+ 198 007c 00000000 		.word	UserHandle
+ 199 0080 00000000 		.word	EncoderHandle
+ 200              		.cfi_endproc
+ 201              	.LFE334:
+ 203              		.section	.rodata.str1.4,"aMS",%progbits,1
+ 204              		.align	2
+ 205              	.LC4:
+ 206 0000 456E636F 		.ascii	"Encoder\000"
+ 206      64657200 
+ 207              		.align	2
+ 208              	.LC2:
+ 209 0008 55736572 		.ascii	"User\000"
+ 209      00
+ 210 000d 000000   		.align	2
+ 211              	.LC0:
+ 212 0010 64656661 		.ascii	"defaultTask\000"
+ 212      756C7454 
+ 212      61736B00 
+ 213              		.global	EncoderHandle
+ 214              		.section	.bss.EncoderHandle,"aw",%nobits
+ 215              		.align	2
+ 218              	EncoderHandle:
+ 219 0000 00000000 		.space	4
+ 220              		.global	UserHandle
+ 221              		.section	.bss.UserHandle,"aw",%nobits
+ 222              		.align	2
+ 225              	UserHandle:
+ 226 0000 00000000 		.space	4
+ 227              		.global	defaultTaskHandle
+ 228              		.section	.bss.defaultTaskHandle,"aw",%nobits
+ 229              		.align	2
+ 232              	defaultTaskHandle:
+ 233 0000 00000000 		.space	4
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s 			page 8
+
+
+ 234              		.section	.rodata
+ 235              		.align	2
+ 236              		.set	.LANCHOR0,. + 0
+ 237              	.LC6:
+ 238 0000 10000000 		.word	.LC0
+ 239 0004 00000000 		.word	StartDefaultTask
+ 240 0008 0000     		.short	0
+ 241 000a 0000     		.space	2
+ 242 000c 00000000 		.word	0
+ 243 0010 00010000 		.word	256
+ 244              	.LC7:
+ 245 0014 08000000 		.word	.LC2
+ 246 0018 00000000 		.word	UserTask
+ 247 001c 0200     		.short	2
+ 248 001e 0000     		.space	2
+ 249 0020 00000000 		.word	0
+ 250 0024 00030000 		.word	768
+ 251              	.LC8:
+ 252 0028 00000000 		.word	.LC4
+ 253 002c 00000000 		.word	EncoderTask
+ 254 0030 0000     		.short	0
+ 255 0032 0000     		.space	2
+ 256 0034 00000000 		.word	0
+ 257 0038 00020000 		.word	512
+ 258              		.text
+ 259              	.Letext0:
+ 260              		.file 2 "C:/MyFile/environment/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 261              		.file 3 "C:/MyFile/environment/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 262              		.file 4 "Middlewares/Third_Party/FreeRTOS/Source/include/task.h"
+ 263              		.file 5 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ARM GAS  C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 app_freertos.c
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:21     .text.StartDefaultTask:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:27     .text.StartDefaultTask:00000000 StartDefaultTask
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:54     .text.UserTask:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:60     .text.UserTask:00000000 UserTask
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:86     .text.EncoderTask:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:92     .text.EncoderTask:00000000 EncoderTask
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:118    .text.MX_FREERTOS_Init:00000000 $t
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:124    .text.MX_FREERTOS_Init:00000000 MX_FREERTOS_Init
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:196    .text.MX_FREERTOS_Init:00000074 $d
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:232    .bss.defaultTaskHandle:00000000 defaultTaskHandle
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:225    .bss.UserHandle:00000000 UserHandle
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:218    .bss.EncoderHandle:00000000 EncoderHandle
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:204    .rodata.str1.4:00000000 $d
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:215    .bss.EncoderHandle:00000000 $d
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:222    .bss.UserHandle:00000000 $d
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:229    .bss.defaultTaskHandle:00000000 $d
+C:\Users\arisery\AppData\Local\Temp\cctXP2fi.s:235    .rodata:00000000 $d
+
+UNDEFINED SYMBOLS
+osDelay
+osThreadCreate

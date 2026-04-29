@@ -6,7 +6,7 @@
 #include "arm_math.h"
 
 
-// µç»úÀàĞÍ
+// ç”µæœºç±»å‹
 #define MOTOR_PM3510 1
 #define MOTOR_DJI2312 0
 
@@ -15,50 +15,35 @@
 #define lb 0
 #define rb 1
 
-#define N_BASE 3.0f               // 3Sµç³Ø
-#define BATVEL (4.0f * N_BASE)    // µç³ØµçÑ¹
-#define INVBATVEL (1.0f / BATVEL) // µç³ØµçÑ¹µÄµ¹Êı
+#define N_BASE 3.0f               // 3Sç”µæ± 
+#define BATVEL (4.0f * N_BASE)    // ç”µæ± ç”µå‹
+#define INVBATVEL (1.0f / BATVEL) // ç”µæ± ç”µå‹çš„å€’æ•°
 
-#define PRE_CALIBRATED 0 // µÚÒ»´ÎÔËĞĞÊ±ÏÈÉèÖÃ0£¬ÉÏµçºóĞ£×¼µç»ú£¬»ñÈ¡ÁËÏÂÃæµÄ²ÎÊıºóĞ´ÔÚÏÂÃæ£»ÉèÖÃÎª1£¬ÔòÖ±½ÓÊ¹ÓÃÏÂÃæµÄ²ÎÊı
-
-#if MOTOR_DJI2312 // µç»úÀàĞÍ
+#define PRE_CALIBRATED 0 // ç¬¬ä¸€æ¬¡è¿è¡Œæ—¶å…ˆè®¾ï¿½?ï¼Œä¸Šç”µåæ ¡å‡†ç”µæœºï¼Œè·å–äº†ä¸‹é¢çš„å‚æ•°åå†™åœ¨ä¸‹é¢ï¼›è®¾ç½®ä¸º1ï¼Œåˆ™ç›´æ¥ä½¿ç”¨ä¸‹é¢çš„å‚ï¿½?
+#if MOTOR_DJI2312 // ç”µæœºç±»å‹
 #if PRE_CALIBRATED
-#define MPTOR_P 7u              // µç»ú¼«¶ÔÊı
-#define MOTOR_RS 0.135551453f   // Ïàµç×è
-#define MOTOR_LS 2.4615214e-05f // Ïàµç¸Ğ
-#define MOTOR_FLUX 0.0f         // ´ÅÁ´
-#define MOTOR_OFFSET 3997       // µç»úÆ«ÒÆÁ¿
-#define MOTOR_DIRECTION CCW     // µç»ú·½Ïò
+#define MPTOR_P 7u              // ç”µæœºæå¯¹ï¿½?#define MOTOR_RS 0.135551453f   // ç›¸ç”µï¿½?#define MOTOR_LS 2.4615214e-05f // ç›¸ç”µï¿½?#define MOTOR_FLUX 0.0f         // ç£é“¾
+#define MOTOR_OFFSET 3997       // ç”µæœºåç§»ï¿½?#define MOTOR_DIRECTION CCW     // ç”µæœºæ–¹å‘
 #else
-#define MPTOR_P 0u              // µç»ú¼«¶ÔÊı
-#define MOTOR_RS 0.0f           // Ïàµç×è
-#define MOTOR_LS 0.0f           // Ïàµç¸Ğ
-#define MOTOR_FLUX 0.0f         // ´ÅÁ´
-#define MOTOR_OFFSET 0.0f       // µç»úÆ«ÒÆÁ¿
-#define MOTOR_DIRECTION UNKNOWN // µç»ú·½Ïò
+#define MPTOR_P 0u              // ç”µæœºæå¯¹ï¿½?#define MOTOR_RS 0.0f           // ç›¸ç”µï¿½?#define MOTOR_LS 0.0f           // ç›¸ç”µï¿½?#define MOTOR_FLUX 0.0f         // ç£é“¾
+#define MOTOR_OFFSET 0.0f       // ç”µæœºåç§»ï¿½?#define MOTOR_DIRECTION UNKNOWN // ç”µæœºæ–¹å‘
 #endif
 
-// µç»ú²ÎÊıÏà¹Ø¶¨Òå £¨Ìİ¶È¼Ó¼õËÙ²»ÄÜÌ«´ó£¬²»È»²¨ĞÎÔÚ¼õËÙÊ±»á³öÏÖ¶ÏÑÂÊ½ÏÂµø£¬Î»ÒÆ²½Êı¶Ì¿´²»³öÀ´£¬À­´óºóºÜÃ÷ÏÔ£¡£¡£¡£©
-#define MOTOR_INERTIA 0.0001f               // ×ª¶¯¹ßÁ¿ [A/(turn/s^2)]£¬º¬ÒåÎªµç»úÖáÒÔ1×ªÃ¿ÃëµÄ¼ÓËÙ¶ÈÔË×ªÊ±ĞèÒªÌá¹©µÄÓÃÓÚ¼ÓËÙÏûºÄµÄµçÁ÷£¬ĞèÒª¸ù¾İµç»úÖáÖØÁ¿ºÍËù´ø¸ºÔØÀ´½øĞĞµ÷ÊÔ¡£
-#define MOTOR_CURRENT_RAMP_RATE 0.001f      // µçÁ÷ÅÀÉıÁ¦¾Ø [Nm/s]
-#define MOTOR_VEL_RAMP_RATE 160.0f          // ×ªËÙÅÀÉıËÙ¶È [(turn/s)/s]
-#define MOTOR_TRAJ_VEL 160.0f               // ÌİĞÎ¹ì¼£¿ØÖÆÄ£Ê½ÏÂ×î´ó×ªËÙ [turn/s] (Éè¶¨ÖµÓ¦µ±Ğ¡ÓÚ»òµÈÓÚ MOTOR_VEL_LIMIT)
-#define MOTOR_TRAJ_ACCEL 40.0f              // ÌİĞÎ¹ì¼£¿ØÖÆÄ£Ê½ÏÂ¼ÓËÙ¶È [(turn/s)/s]
-#define MOTOR_TRAJ_DECEL 40.0f              // ÌİĞÎ¹ì¼£¿ØÖÆÄ£Ê½ÏÂ¼õËÙ¶È [(turn/s)/s]
-#define MOTOR_TORQUE_CONST 0.0f             // ×ª¾Ø³£Êı [Nm/A]
-#define MOTOR_TORQUE_LIMIT 0.0f             // ×ª¾ØÏŞÖÆÖµ [Nm] (¸ÃÖµÏŞÖÆµÄÊÇÊµ¼ÊÔËĞĞÖĞµç»úµÄ×ª¾Ø torque) Ò»°ãÉèÖÃÎªµç»ú×î´óÔÊĞí×ª¾Ø
-#define MOTOR_VEL_LIMIT 168.0f              // ×ªËÙÏŞÖÆÖµ [turn/s] (turn/s = ×î´ó×ªËÙrpm / 60) Ò»°ãÉèÖÃÎªµç»ú×î´óÔÊĞí×ªËÙ
-#define MOTOR_VOLTAGE_LIMIT 12.0f           // µç»úµçÑ¹ÏŞÖÆÖµ [V]
-#define MOTOR_CURRENT_LIMIT 6.0f            // µç»úµçÁ÷ÏŞÖÆÖµ [A] (¸ÃÖµÏŞÖÆµÄÊÇÊµ¼ÊÔËĞĞÖĞµç»úµÄÏàµçÁ÷ foc->i_q_filt) Ò»°ãÉèÖÃÎªµç»ú×î´óÔÊĞíµçÁ÷
-#define MOTOR_CURRENT_CTRL_P_GAIN 0.0f      // µçÁ÷»·ÔöÒæ£¬ÔÚĞ£×¼¹ı³ÌÖĞ×Ô¶¯¼ÆËãµÃ³ö£¬Ò²¿É×ÔĞĞÉèÖÃ (Auto)
-#define MOTOR_CURRENT_CTRL_I_GAIN 0.0f      // µçÁ÷»·»ı·ÖÔöÒæ£¬ÔÚĞ£×¼¹ı³ÌÖĞ×Ô¶¯¼ÆËãµÃ³ö£¬Ò²¿É×ÔĞĞÉèÖÃ (Auto)
-#define MOTOR_CURRENT_CTRL_BANDWIDTH 230.0f // µçÁ÷»·´ø¿í[rad/s]£¬·¶Î§ (2~60000)
-#define MOTOR_INPUT_CURRENT 5.0f            // Ä¿±êµçÁ÷
-#define MOTOR_INPUT_TORQUE 0.0f             // Ä¿±êÁ¦¾Ø
-#define MOTOR_INPUT_VELOCITY 0.0f           // Ä¿±ê×ªËÙ
-#define MOTOR_INPUT_POSITION 0.0f           // Ä¿±êÎ»ÖÃ
+// ç”µæœºå‚æ•°ç›¸å…³å®šä¹‰ ï¼ˆæ¢¯åº¦åŠ å‡é€Ÿä¸èƒ½å¤ªå¤§ï¼Œä¸ç„¶æ³¢å½¢åœ¨å‡é€Ÿæ—¶ä¼šå‡ºç°æ–­å´–å¼ä¸‹è·Œï¼Œä½ç§»æ­¥æ•°çŸ­çœ‹ä¸å‡ºæ¥ï¼Œæ‹‰å¤§åå¾ˆæ˜æ˜¾ï¼ï¼ï¼ï¿½?#define MOTOR_INERTIA 0.0001f               // è½¬åŠ¨æƒ¯é‡ [A/(turn/s^2)]ï¼Œå«ä¹‰ä¸ºç”µæœºè½´ä»¥1è½¬æ¯ç§’çš„åŠ é€Ÿåº¦è¿è½¬æ—¶éœ€è¦æä¾›çš„ç”¨äºåŠ é€Ÿæ¶ˆè€—çš„ç”µæµï¼Œéœ€è¦æ ¹æ®ç”µæœºè½´é‡é‡å’Œæ‰€å¸¦è´Ÿè½½æ¥è¿›è¡Œè°ƒè¯•ï¿½?#define MOTOR_CURRENT_RAMP_RATE 0.001f      // ç”µæµçˆ¬å‡åŠ›çŸ© [Nm/s]
+#define MOTOR_VEL_RAMP_RATE 160.0f          // è½¬é€Ÿçˆ¬å‡é€Ÿåº¦ [(turn/s)/s]
+#define MOTOR_TRAJ_VEL 160.0f               // æ¢¯å½¢è½¨è¿¹æ§åˆ¶æ¨¡å¼ä¸‹æœ€å¤§è½¬ï¿½?[turn/s] (è®¾å®šå€¼åº”å½“å°äºæˆ–ç­‰äº MOTOR_VEL_LIMIT)
+#define MOTOR_TRAJ_ACCEL 40.0f              // æ¢¯å½¢è½¨è¿¹æ§åˆ¶æ¨¡å¼ä¸‹åŠ é€Ÿåº¦ [(turn/s)/s]
+#define MOTOR_TRAJ_DECEL 40.0f              // æ¢¯å½¢è½¨è¿¹æ§åˆ¶æ¨¡å¼ä¸‹å‡é€Ÿåº¦ [(turn/s)/s]
+#define MOTOR_TORQUE_CONST 0.0f             // è½¬çŸ©å¸¸æ•° [Nm/A]
+#define MOTOR_TORQUE_LIMIT 0.0f             // è½¬çŸ©é™åˆ¶ï¿½?[Nm] (è¯¥å€¼é™åˆ¶çš„æ˜¯å®é™…è¿è¡Œä¸­ç”µæœºçš„è½¬ï¿½?torque) ä¸€èˆ¬è®¾ç½®ä¸ºç”µæœºæœ€å¤§å…è®¸è½¬ï¿½?#define MOTOR_VEL_LIMIT 168.0f              // è½¬é€Ÿé™åˆ¶ï¿½?[turn/s] (turn/s = æœ€å¤§è½¬é€Ÿrpm / 60) ä¸€èˆ¬è®¾ç½®ä¸ºç”µæœºæœ€å¤§å…è®¸è½¬ï¿½?#define MOTOR_VOLTAGE_LIMIT 12.0f           // ç”µæœºç”µå‹é™åˆ¶ï¿½?[V]
+#define MOTOR_CURRENT_LIMIT 6.0f            // ç”µæœºç”µæµé™åˆ¶ï¿½?[A] (è¯¥å€¼é™åˆ¶çš„æ˜¯å®é™…è¿è¡Œä¸­ç”µæœºçš„ç›¸ç”µæµ foc->i_q_filt) ä¸€èˆ¬è®¾ç½®ä¸ºç”µæœºæœ€å¤§å…è®¸ç”µï¿½?#define MOTOR_CURRENT_CTRL_P_GAIN 0.0f      // ç”µæµç¯å¢ç›Šï¼Œåœ¨æ ¡å‡†è¿‡ç¨‹ä¸­è‡ªåŠ¨è®¡ç®—å¾—å‡ºï¼Œä¹Ÿå¯è‡ªè¡Œè®¾ï¿½?(Auto)
+#define MOTOR_CURRENT_CTRL_I_GAIN 0.0f      // ç”µæµç¯ç§¯åˆ†å¢ç›Šï¼Œåœ¨æ ¡å‡†è¿‡ç¨‹ä¸­è‡ªåŠ¨è®¡ç®—å¾—å‡ºï¼Œä¹Ÿå¯è‡ªè¡Œè®¾ï¿½?(Auto)
+#define MOTOR_CURRENT_CTRL_BANDWIDTH 230.0f // ç”µæµç¯å¸¦å®½[rad/s]ï¼ŒèŒƒï¿½?(2~60000)
+#define MOTOR_INPUT_CURRENT 5.0f            // ç›®æ ‡ç”µæµ
+#define MOTOR_INPUT_TORQUE 0.0f             // ç›®æ ‡åŠ›çŸ©
+#define MOTOR_INPUT_VELOCITY 0.0f           // ç›®æ ‡è½¬ï¿½?#define MOTOR_INPUT_POSITION 0.0f           // ç›®æ ‡ä½ç½®
 
-// PID²ÎÊı
+// PIDå‚æ•°
 #define MOTOR_IQ_PID_KP 0.0f
 #define MOTOR_IQ_PID_KI 0.0f
 #define MOTOR_IQ_PID_KD 0.0f
@@ -66,17 +51,13 @@
 #define MOTOR_ID_PID_KI 0.0f
 #define MOTOR_ID_PID_KD 0.0f
 #define MOTOR_VEL_PID_KP 0.40f
-#define MOTOR_VEL_PID_KI 0.0040f // ²»¿ÉÌ«´ó£¬·ñÔò»áµ¼ÖÂµç»ú¼¤ÁÒ¶¶¶¯£¬ÒÔºóÏë×öÎŞ¸ĞÊ±ÇĞ»»¾Í²»Ë³³©ÁË
+#define MOTOR_VEL_PID_KI 0.0040f // ä¸å¯å¤ªå¤§ï¼Œå¦åˆ™ä¼šå¯¼è‡´ç”µæœºæ¿€çƒˆæŠ–åŠ¨ï¼Œä»¥åæƒ³åšæ— æ„Ÿæ—¶åˆ‡æ¢å°±ä¸é¡ºç•…äº†
 #define MOTOR_VEL_PID_KD 0.0f
-#define MOTOR_POS_PID_KP 165.0f // ¿ÉÒÔ¿´»ØÕıÊ±ËÙ¶ÈÊÇ·ñ¿ì×¼ºİ
-#define MOTOR_POS_PID_KI 0.0f
+#define MOTOR_POS_PID_KP 165.0f // å¯ä»¥çœ‹å›æ­£æ—¶é€Ÿåº¦æ˜¯å¦å¿«å‡†ï¿½?#define MOTOR_POS_PID_KI 0.0f
 #define MOTOR_POS_PID_KD 0.0f
 
-/*µ¥µçÁ÷»·Ê±£º      ÏŞ·ùÖµÃ»ÓĞÊ²Ã´Ô¼Êøµ«ÊÇ²»ÄÜ´óÓÚÄ¸ÏßµçÑ¹/¸ùºÅ3£¬·ñÔò»áµ¼ÖÂµçÁ÷»·Êä³ö³¬ÏŞ
-**µçÁ÷ËÙ¶È»·Ê±£º    ÒòÎªÒªÏÈ¾­¹ıËÙ¶È»·£¬È»ºóÔÙ°ÑËÙ¶È»·µÄÖµ´«¸øµçÁ÷»·£¬ËùÒÔµçÁ÷»·µÄÏŞ·ùÎªÄ¸ÏßµçÑ¹/¸ùºÅ3£¬ËÙ¶È»·µÄÏŞ·ùÎª×î´óµçÁ÷Öµ
-**µçÁ÷ËÙ¶ÈÎ»ÖÃ»·Ê±£º°ÑÎ»ÖÃ»·µÄÏŞ·ùÉèÎªµç»ú×î´ó×ªËÙ¼´¿É£¬µçÁ÷»·µÄÏŞ·ùÎªÄ¸ÏßµçÑ¹/¸ùºÅ3£¬ËÙ¶È»·µÄÏŞ·ùÎª×î´óµçÁ÷Öµ
-**
-**Î»ÖÃ»·µÄÏŞ·ù²»¿É¹ı´ó£¬²»È»»áÓĞºÜ´óµÄ¹ı³äÒ»ÏÂ×Ó¾Í±¨¾¯¸æÁË£¡£¡£¡
+/*å•ç”µæµç¯æ—¶ï¼š      é™å¹…å€¼æ²¡æœ‰ä»€ä¹ˆçº¦æŸä½†æ˜¯ä¸èƒ½å¤§äºæ¯çº¿ç”µï¿½?æ ¹å·3ï¼Œå¦åˆ™ä¼šå¯¼è‡´ç”µæµç¯è¾“å‡ºè¶…ï¿½?**ç”µæµé€Ÿåº¦ç¯æ—¶ï¿½?   å› ä¸ºè¦å…ˆç»è¿‡é€Ÿåº¦ç¯ï¼Œç„¶åå†æŠŠé€Ÿåº¦ç¯çš„å€¼ä¼ ç»™ç”µæµç¯ï¼Œæ‰€ä»¥ç”µæµç¯çš„é™å¹…ä¸ºæ¯çº¿ç”µå‹/æ ¹å·3ï¼Œé€Ÿåº¦ç¯çš„é™å¹…ä¸ºæœ€å¤§ç”µæµï¿½?**ç”µæµé€Ÿåº¦ä½ç½®ç¯æ—¶ï¼šæŠŠä½ç½®ç¯çš„é™å¹…è®¾ä¸ºç”µæœºæœ€å¤§è½¬é€Ÿå³å¯ï¼Œç”µæµç¯çš„é™å¹…ä¸ºæ¯çº¿ç”µï¿½?æ ¹å·3ï¼Œé€Ÿåº¦ç¯çš„é™å¹…ä¸ºæœ€å¤§ç”µæµï¿½?**
+**ä½ç½®ç¯çš„é™å¹…ä¸å¯è¿‡å¤§ï¼Œä¸ç„¶ä¼šæœ‰å¾ˆå¤§çš„è¿‡å……ä¸€ä¸‹å­å°±æŠ¥è­¦å‘Šäº†ï¼ï¼ï¼
 */
 #define CURRENT_PID_MAX_OUT ((BATVEL) / _SQRT3)
 #define IQ_PID_MAX_OUT CURRENT_PID_MAX_OUT
@@ -89,70 +70,45 @@
 #define POS_PID_MAX_IOUT (MOTOR_VEL_LIMIT / 1.3f)
 #endif
 
-#if MOTOR_PM3510 // µç»úÀàĞÍ
+#if MOTOR_PM3510 // ç”µæœºç±»å‹
 #if PRE_CALIBRATED
 #if lf
-#define MPTOR_P 11u              // µç»ú¼«¶ÔÊı
-#define MOTOR_RS 1.73649645f     // Ïàµç×è
-#define MOTOR_LS 0.000637838093f // Ïàµç¸Ğ
-#define MOTOR_FLUX 0.0f          // ´ÅÁ´
-#define MOTOR_OFFSET 2552        // µç»úÆ«ÒÆÁ¿
-#define MOTOR_DIRECTION CW       // µç»ú·½Ïò
+#define MPTOR_P 11u              // ç”µæœºæå¯¹ï¿½?#define MOTOR_RS 1.73649645f     // ç›¸ç”µï¿½?#define MOTOR_LS 0.000637838093f // ç›¸ç”µï¿½?#define MOTOR_FLUX 0.0f          // ç£é“¾
+#define MOTOR_OFFSET 2552        // ç”µæœºåç§»ï¿½?#define MOTOR_DIRECTION CW       // ç”µæœºæ–¹å‘
 #endif
 #if rf
-#define MPTOR_P 11u              // µç»ú¼«¶ÔÊı
-#define MOTOR_RS 1.74725103f     // Ïàµç×è
-#define MOTOR_LS 0.000649235852f // Ïàµç¸Ğ
-#define MOTOR_FLUX 0.0f          // ´ÅÁ´
-#define MOTOR_OFFSET 14868       // µç»úÆ«ÒÆÁ¿
-#define MOTOR_DIRECTION CCW      // µç»ú·½Ïò
+#define MPTOR_P 11u              // ç”µæœºæå¯¹ï¿½?#define MOTOR_RS 1.74725103f     // ç›¸ç”µï¿½?#define MOTOR_LS 0.000649235852f // ç›¸ç”µï¿½?#define MOTOR_FLUX 0.0f          // ç£é“¾
+#define MOTOR_OFFSET 14868       // ç”µæœºåç§»ï¿½?#define MOTOR_DIRECTION CCW      // ç”µæœºæ–¹å‘
 #endif
 #if lb
-#define MPTOR_P 11u              // µç»ú¼«¶ÔÊı
-#define MOTOR_RS 1.72242999f     // Ïàµç×è
-#define MOTOR_LS 0.000622660271f // Ïàµç¸Ğ
-#define MOTOR_FLUX 0.0f          // ´ÅÁ´
-#define MOTOR_OFFSET 15772       // µç»úÆ«ÒÆÁ¿
-#define MOTOR_DIRECTION CW       // µç»ú·½Ïò
+#define MPTOR_P 11u              // ç”µæœºæå¯¹ï¿½?#define MOTOR_RS 1.72242999f     // ç›¸ç”µï¿½?#define MOTOR_LS 0.000622660271f // ç›¸ç”µï¿½?#define MOTOR_FLUX 0.0f          // ç£é“¾
+#define MOTOR_OFFSET 15772       // ç”µæœºåç§»ï¿½?#define MOTOR_DIRECTION CW       // ç”µæœºæ–¹å‘
 #endif
 #if rb
-#define MPTOR_P 11u              // µç»ú¼«¶ÔÊı
-#define MOTOR_RS 1.73619509f     // Ïàµç×è
-#define MOTOR_LS 0.000621680229f // Ïàµç¸Ğ
-#define MOTOR_FLUX 0.0f          // ´ÅÁ´
-#define MOTOR_OFFSET 8001        // µç»úÆ«ÒÆÁ¿
-#define MOTOR_DIRECTION CCW      // µç»ú·½Ïò
+#define MPTOR_P 11u              // ç”µæœºæå¯¹ï¿½?#define MOTOR_RS 1.73619509f     // ç›¸ç”µï¿½?#define MOTOR_LS 0.000621680229f // ç›¸ç”µï¿½?#define MOTOR_FLUX 0.0f          // ç£é“¾
+#define MOTOR_OFFSET 8001        // ç”µæœºåç§»ï¿½?#define MOTOR_DIRECTION CCW      // ç”µæœºæ–¹å‘
 #endif
 #else
-#define MPTOR_P 11u              // µç»ú¼«¶ÔÊı
-#define MOTOR_RS 0.0f           // Ïàµç×è
-#define MOTOR_LS 0.0f           // Ïàµç¸Ğ
-#define MOTOR_FLUX 0.0f         // ´ÅÁ´
-#define MOTOR_OFFSET 969//160       // µç»úÆ«ÒÆÁ¿
-#define MOTOR_DIRECTION UNKNOWN // µç»ú·½Ïò
+#define MPTOR_P 11u              // ç”µæœºæå¯¹ï¿½?#define MOTOR_RS 0.0f           // ç›¸ç”µï¿½?#define MOTOR_LS 0.0f           // ç›¸ç”µï¿½?#define MOTOR_FLUX 0.0f         // ç£é“¾
+#define MOTOR_OFFSET 969//160       // ç”µæœºåç§»ï¿½?#define MOTOR_DIRECTION UNKNOWN // ç”µæœºæ–¹å‘
 #endif
 
-// µç»ú²ÎÊıÏà¹Ø¶¨Òå
-#define MOTOR_INERTIA 0.0001f                                         // ×ª¶¯¹ßÁ¿ [A/(turn/s^2)]£¬º¬ÒåÎªµç»úÖáÒÔ1×ªÃ¿ÃëµÄ¼ÓËÙ¶ÈÔË×ªÊ±ĞèÒªÌá¹©µÄÓÃÓÚ¼ÓËÙÏûºÄµÄµçÁ÷£¬ĞèÒª¸ù¾İµç»úÖáÖØÁ¿ºÍËù´ø¸ºÔØÀ´½øĞĞµ÷ÊÔ¡£
-#define MOTOR_CURRENT_RAMP_RATE 0.001f                                // µçÁ÷ÅÀÉıÁ¦¾Ø [Nm/s]
-#define MOTOR_VEL_RAMP_RATE 15.0f                                     // ×ªËÙÅÀÉıËÙ¶È [(turn/s)/s]
-#define MOTOR_TRAJ_VEL 15.0f                                          // ÌİĞÎ¹ì¼£¿ØÖÆÄ£Ê½ÏÂ×î´ó×ªËÙ [turn/s] (Éè¶¨ÖµÓ¦µ±Ğ¡ÓÚ»òµÈÓÚ MOTOR_VEL_LIMIT)
-#define MOTOR_TRAJ_ACCEL 5.0f                                         // ÌİĞÎ¹ì¼£¿ØÖÆÄ£Ê½ÏÂ¼ÓËÙ¶È [(turn/s)/s]
-#define MOTOR_TRAJ_DECEL 5.0f                                         // ÌİĞÎ¹ì¼£¿ØÖÆÄ£Ê½ÏÂ¼õËÙ¶È [(turn/s)/s]
-#define MOTOR_TORQUE_CONST 0.2f                                       // ×ª¾Ø³£Êı [Nm/A]
-#define MOTOR_TORQUE_LIMIT 0.11f                                      // ×ª¾ØÏŞÖÆÖµ [Nm] (¸ÃÖµÏŞÖÆµÄÊÇÊµ¼ÊÔËĞĞÖĞµç»úµÄ×ª¾Ø torque) Ò»°ãÉèÖÃÎªµç»ú×î´óÔÊĞí×ª¾Ø
-#define MOTOR_VEL_LIMIT 15.75f                                        // ×ªËÙÏŞÖÆÖµ [turn/s] (turn/s = ×î´ó×ªËÙrpm / 60) Ò»°ãÉèÖÃÎªµç»ú×î´óÔÊĞí×ªËÙ
-#define MOTOR_VOLTAGE_LIMIT 12.0f                                     // µç»úµçÑ¹ÏŞÖÆÖµ [V]
-#define MOTOR_CURRENT_LIMIT (MOTOR_TORQUE_CONST / MOTOR_TORQUE_LIMIT) // µç»úµçÁ÷ÏŞÖÆÖµ [A] (¸ÃÖµÏŞÖÆµÄÊÇÊµ¼ÊÔËĞĞÖĞµç»úµÄÏàµçÁ÷ foc->i_q_filt) Ò»°ãÉèÖÃÎªµç»ú×î´óÔÊĞíµçÁ÷
-#define MOTOR_CURRENT_CTRL_P_GAIN 0.0f                                // µçÁ÷»·ÔöÒæ£¬ÔÚĞ£×¼¹ı³ÌÖĞ×Ô¶¯¼ÆËãµÃ³ö£¬Ò²¿É×ÔĞĞÉèÖÃ (Auto)
-#define MOTOR_CURRENT_CTRL_I_GAIN 0.0f                                // µçÁ÷»·»ı·ÖÔöÒæ£¬ÔÚĞ£×¼¹ı³ÌÖĞ×Ô¶¯¼ÆËãµÃ³ö£¬Ò²¿É×ÔĞĞÉèÖÃ (Auto)
-#define MOTOR_CURRENT_CTRL_BANDWIDTH 230.0f                           // µçÁ÷»·´ø¿í[rad/s]£¬·¶Î§ (2~60000)
-#define MOTOR_INPUT_CURRENT 0.4f                                      // Ä¿±êµçÁ÷
-#define MOTOR_INPUT_TORQUE 0.08f                                      // Ä¿±êÁ¦¾Ø
-#define MOTOR_INPUT_VELOCITY 0.0f                                     // Ä¿±ê×ªËÙ
-#define MOTOR_INPUT_POSITION 0.0f                                     // Ä¿±êÎ»ÖÃ
+// ç”µæœºå‚æ•°ç›¸å…³å®šä¹‰
+#define MOTOR_INERTIA 0.0001f                                         // è½¬åŠ¨æƒ¯é‡ [A/(turn/s^2)]ï¼Œå«ä¹‰ä¸ºç”µæœºè½´ä»¥1è½¬æ¯ç§’çš„åŠ é€Ÿåº¦è¿è½¬æ—¶éœ€è¦æä¾›çš„ç”¨äºåŠ é€Ÿæ¶ˆè€—çš„ç”µæµï¼Œéœ€è¦æ ¹æ®ç”µæœºè½´é‡é‡å’Œæ‰€å¸¦è´Ÿè½½æ¥è¿›è¡Œè°ƒè¯•ï¿½?#define MOTOR_CURRENT_RAMP_RATE 0.001f                                // ç”µæµçˆ¬å‡åŠ›çŸ© [Nm/s]
+#define MOTOR_VEL_RAMP_RATE 15.0f                                     // è½¬é€Ÿçˆ¬å‡é€Ÿåº¦ [(turn/s)/s]
+#define MOTOR_TRAJ_VEL 15.0f                                          // æ¢¯å½¢è½¨è¿¹æ§åˆ¶æ¨¡å¼ä¸‹æœ€å¤§è½¬ï¿½?[turn/s] (è®¾å®šå€¼åº”å½“å°äºæˆ–ç­‰äº MOTOR_VEL_LIMIT)
+#define MOTOR_TRAJ_ACCEL 5.0f                                         // æ¢¯å½¢è½¨è¿¹æ§åˆ¶æ¨¡å¼ä¸‹åŠ é€Ÿåº¦ [(turn/s)/s]
+#define MOTOR_TRAJ_DECEL 5.0f                                         // æ¢¯å½¢è½¨è¿¹æ§åˆ¶æ¨¡å¼ä¸‹å‡é€Ÿåº¦ [(turn/s)/s]
+#define MOTOR_TORQUE_CONST 0.2f                                       // è½¬çŸ©å¸¸æ•° [Nm/A]
+#define MOTOR_TORQUE_LIMIT 0.11f                                      // è½¬çŸ©é™åˆ¶ï¿½?[Nm] (è¯¥å€¼é™åˆ¶çš„æ˜¯å®é™…è¿è¡Œä¸­ç”µæœºçš„è½¬ï¿½?torque) ä¸€èˆ¬è®¾ç½®ä¸ºç”µæœºæœ€å¤§å…è®¸è½¬ï¿½?#define MOTOR_VEL_LIMIT 15.75f                                        // è½¬é€Ÿé™åˆ¶ï¿½?[turn/s] (turn/s = æœ€å¤§è½¬é€Ÿrpm / 60) ä¸€èˆ¬è®¾ç½®ä¸ºç”µæœºæœ€å¤§å…è®¸è½¬ï¿½?#define MOTOR_VOLTAGE_LIMIT 12.0f                                     // ç”µæœºç”µå‹é™åˆ¶ï¿½?[V]
+#define MOTOR_CURRENT_LIMIT (MOTOR_TORQUE_CONST / MOTOR_TORQUE_LIMIT) // ç”µæœºç”µæµé™åˆ¶ï¿½?[A] (è¯¥å€¼é™åˆ¶çš„æ˜¯å®é™…è¿è¡Œä¸­ç”µæœºçš„ç›¸ç”µæµ foc->i_q_filt) ä¸€èˆ¬è®¾ç½®ä¸ºç”µæœºæœ€å¤§å…è®¸ç”µï¿½?#define MOTOR_CURRENT_CTRL_P_GAIN 0.0f                                // ç”µæµç¯å¢ç›Šï¼Œåœ¨æ ¡å‡†è¿‡ç¨‹ä¸­è‡ªåŠ¨è®¡ç®—å¾—å‡ºï¼Œä¹Ÿå¯è‡ªè¡Œè®¾ï¿½?(Auto)
+#define MOTOR_CURRENT_CTRL_I_GAIN 0.0f                                // ç”µæµç¯ç§¯åˆ†å¢ç›Šï¼Œåœ¨æ ¡å‡†è¿‡ç¨‹ä¸­è‡ªåŠ¨è®¡ç®—å¾—å‡ºï¼Œä¹Ÿå¯è‡ªè¡Œè®¾ï¿½?(Auto)
+#define MOTOR_CURRENT_CTRL_BANDWIDTH 230.0f                           // ç”µæµç¯å¸¦å®½[rad/s]ï¼ŒèŒƒï¿½?(2~60000)
+#define MOTOR_INPUT_CURRENT 0.4f                                      // ç›®æ ‡ç”µæµ
+#define MOTOR_INPUT_TORQUE 0.08f                                      // ç›®æ ‡åŠ›çŸ©
+#define MOTOR_INPUT_VELOCITY 0.0f                                     // ç›®æ ‡è½¬ï¿½?#define MOTOR_INPUT_POSITION 0.0f                                     // ç›®æ ‡ä½ç½®
 
-// PID²ÎÊı
+// PIDå‚æ•°
 #define MOTOR_IQ_PID_KP 0.0f
 #define MOTOR_IQ_PID_KI 0.0f
 #define MOTOR_IQ_PID_KD 0.0f
@@ -160,10 +116,9 @@
 #define MOTOR_ID_PID_KI 0.0f
 #define MOTOR_ID_PID_KD 0.0f
 #define MOTOR_VEL_PID_KP 0.12f
-#define MOTOR_VEL_PID_KI 0.0001f // ²»¿ÉÌ«´ó£¬·ñÔò»áµ¼ÖÂµç»ú¼¤ÁÒ¶¶¶¯£¬ÒÔºóÏë×öÎŞ¸ĞÊ±ÇĞ»»¾Í²»Ë³³©ÁË
+#define MOTOR_VEL_PID_KI 0.0001f // ä¸å¯å¤ªå¤§ï¼Œå¦åˆ™ä¼šå¯¼è‡´ç”µæœºæ¿€çƒˆæŠ–åŠ¨ï¼Œä»¥åæƒ³åšæ— æ„Ÿæ—¶åˆ‡æ¢å°±ä¸é¡ºç•…äº†
 #define MOTOR_VEL_PID_KD 0.0f
-#define MOTOR_POS_PID_KP 120.0f // ¿ÉÒÔ¿´»ØÕıÊ±ËÙ¶ÈÊÇ·ñ¿ì×¼ºİ
-#define MOTOR_POS_PID_KI 0.0f
+#define MOTOR_POS_PID_KP 120.0f // å¯ä»¥çœ‹å›æ­£æ—¶é€Ÿåº¦æ˜¯å¦å¿«å‡†ï¿½?#define MOTOR_POS_PID_KI 0.0f
 #define MOTOR_POS_PID_KD 0.0f
 
 #define CURRENT_PID_MAX_OUT ((BATVEL) / _SQRT3)
@@ -179,51 +134,37 @@
 #endif
 
 // Calib
-#define CURRENT_MAX_CALIB 0.5f // Ğ£×¼×î´óµçÁ÷ÏŞÖÆ (Èç¹ûµç»úĞ£×¼µÄÊ±ºò¶Ù´ì¸ĞÑÏÖØ»òÕß¶¯Ò»°ë¾Í²»¶¯ÁË£¬¾ÍĞèÒªµ÷´óÕâ¸öÖµ)
-#define VOLTAGE_MAX_CALIB 3.0f // Ğ£×¼×î´óµçÑ¹ÏŞÖÆ(Èç¹ûµç»úĞ£×¼µÄÊ±ºò£¬µç»úÃ»ÓĞ·¢³ö¡°ßÙ¡±µÄÉùÒô(¾ÍÏñÆÕÍ¨µçµ÷Æô¶¯µÄÉùÒôÒ»Ñù)£¬¾ÍĞèÒªµ÷´óÕâ¸öÖµ)
+#define CURRENT_MAX_CALIB 0.5f // æ ¡å‡†æœ€å¤§ç”µæµé™ï¿½?(å¦‚æœç”µæœºæ ¡å‡†çš„æ—¶å€™é¡¿æŒ«æ„Ÿä¸¥é‡æˆ–è€…åŠ¨ä¸€åŠå°±ä¸åŠ¨äº†ï¼Œå°±éœ€è¦è°ƒå¤§è¿™ä¸ªï¿½?
+#define VOLTAGE_MAX_CALIB 3.0f // æ ¡å‡†æœ€å¤§ç”µå‹é™ï¿½?å¦‚æœç”µæœºæ ¡å‡†çš„æ—¶å€™ï¼Œç”µæœºæ²¡æœ‰å‘å‡ºâ€œå“”â€çš„å£°éŸ³(å°±åƒæ™®é€šç”µè°ƒå¯åŠ¨çš„å£°éŸ³ä¸€ï¿½?ï¼Œå°±éœ€è¦è°ƒå¤§è¿™ä¸ªï¿½?
 
-#define OFFSET_LUT_NUM 128               // Æ«ÒÆÁ¿LUTÊı
-#define COGGING_MAP_NUM 3000             // ÉÈÇøÊı
-#define CALB_SPEED M_2PI                 // µç»ú×ªËÙ
-#define MOTOR_POLE_PAIRS_MAX 20          // ×î´ó¼ì²â¼«¶ÔÊı£¨¿ÉÒÔÔö¼Óµ«ÊÇÒª×¢Òâ¶ÑµÄ´óĞ¡·ÖÅä£©
-#define SAMPLES_PER_PPAIR OFFSET_LUT_NUM // ¼«¶ÔÊı²ÉÑùÊı
+#define OFFSET_LUT_NUM 128               // åç§»é‡LUTï¿½?#define COGGING_MAP_NUM 3000             // æ‰‡åŒºï¿½?#define CALB_SPEED M_2PI                 // ç”µæœºè½¬ï¿½?#define MOTOR_POLE_PAIRS_MAX 20          // æœ€å¤§æ£€æµ‹æå¯¹æ•°ï¼ˆå¯ä»¥å¢åŠ ä½†æ˜¯è¦æ³¨æ„å †çš„å¤§å°åˆ†é…ï¿½?#define SAMPLES_PER_PPAIR OFFSET_LUT_NUM // æå¯¹æ•°é‡‡æ ·æ•°
 
 // Control
-#define BATVEL_MAX_LIMIT (BATVEL * 1.2f)         // µç³Ø¹ıÑ¹±¨´íãĞÖµ
-#define BATVEL_MIN_LIMIT (BATVEL / 1.5f)         // µç³ØµÍÑ¹±¨´íãĞÖµ
-#define SPEED_MAX_LIMIT (MOTOR_VEL_LIMIT * 1.2f) // ³¬ËÙÏŞÖÆ
-#define TEMP_MAX_LIMIT 65.0f                     // ºìÎÂÏŞÖÆ
+#define BATVEL_MAX_LIMIT (BATVEL * 1.2f)         // ç”µæ± è¿‡å‹æŠ¥é”™é˜ˆï¿½?#define BATVEL_MIN_LIMIT (BATVEL / 1.5f)         // ç”µæ± ä½å‹æŠ¥é”™é˜ˆï¿½?#define SPEED_MAX_LIMIT (MOTOR_VEL_LIMIT * 1.2f) // è¶…é€Ÿé™ï¿½?#define TEMP_MAX_LIMIT 65.0f                     // çº¢æ¸©é™åˆ¶
 
-// »ù´¡ÅäÖÃ
-#define TIMER1_CLK_MHz 170                                                                                         // ¶¨Ê±Æ÷Ê±ÖÓÆµÂÊ
-#define PWM_FREQUENCY 40000                                                                                        // PWMÆµÂÊ40KHz
-#define PWM_MEASURE_PERIOD (float)(1.0f / (float)PWM_FREQUENCY)                                                    // PWMÖÜÆÚ
-#define CURRENT_MEASURE_HZ 1000                                                                           // µçÁ÷ÆµÂÊ
-#define CURRENT_MEASURE_PERIOD (float)(1.0f / (float)CURRENT_MEASURE_HZ)                                           // µçÁ÷ÖÜÆÚ
-#define PWM_PERIOD_CYCLES (uint16_t)((TIMER1_CLK_MHz * (uint32_t)1000000u / ((uint32_t)(PWM_FREQUENCY))) & 0xFFFE) // ¶¨Ê±Æ÷1µÄÖÜÆÚÊı
+// åŸºç¡€é…ç½®
+#define TIMER1_CLK_MHz 170                                                                                         // å®šæ—¶å™¨æ—¶é’Ÿé¢‘ï¿½?#define PWM_FREQUENCY 40000                                                                                        // PWMé¢‘ç‡40KHz
+#define PWM_MEASURE_PERIOD (float)(1.0f / (float)PWM_FREQUENCY)                                                    // PWMå‘¨æœŸ
+#define CURRENT_MEASURE_HZ 1000                                                                           // ç”µæµé¢‘ç‡
+#define CURRENT_MEASURE_PERIOD (float)(1.0f / (float)CURRENT_MEASURE_HZ)                                           // ç”µæµå‘¨æœŸ
+#define PWM_PERIOD_CYCLES (uint16_t)((TIMER1_CLK_MHz * (uint32_t)1000000u / ((uint32_t)(PWM_FREQUENCY))) & 0xFFFE) // å®šæ—¶ï¿½?çš„å‘¨æœŸæ•°
 #define PWM_ARR (uint16_t)(PWM_PERIOD_CYCLES / 2u)                                                                 // 3500
-#define VEL_POS_HZ 5000                                                                                            // ËÙ¶ÈÎ»ÖÃ»·ÆµÂÊ
-#define VEL_POS_PERIOD (float)(1.0f / (float)VEL_POS_HZ)                                                           // ËÙ¶ÈÎ»ÖÃ»·ÖÜÆÚ
-#define CURRENT_CALIBRATION_DURATION 8192                                                                         // µçÁ÷Ğ£×¼Ê±¼ä
-#define DEADTIME_COMP 20u                                                                                          // ËÀÇøÊ±¼ä²¹³¥
-#define TS 1.0f                                                                                                    // ²ÉÑùÖÜÆÚ (½«Õ¼¿Õ±ÈÏŞÖÆÔÚ0-1Ö®¼ä)
+#define VEL_POS_HZ 5000                                                                                            // é€Ÿåº¦ä½ç½®ç¯é¢‘ï¿½?#define VEL_POS_PERIOD (float)(1.0f / (float)VEL_POS_HZ)                                                           // é€Ÿåº¦ä½ç½®ç¯å‘¨ï¿½?#define CURRENT_CALIBRATION_DURATION 8192                                                                         // ç”µæµæ ¡å‡†æ—¶é—´
+#define DEADTIME_COMP 20u                                                                                          // æ­»åŒºæ—¶é—´è¡¥å¿
+#define TS 1.0f                                                                                                    // é‡‡æ ·å‘¨æœŸ (å°†å ç©ºæ¯”é™åˆ¶ï¿½?-1ä¹‹é—´)
 
-// Ó²¼şÅäÖÃ
-#define V_REG 1.65f                                                             // ADC²Î¿¼µçÑ¹
-#define CURRENT_SHUNT_RES 0.003f                                                 // µçÁ÷²ÉÑùµç×è
-#define CURRENT_AMP_GAIN 40.0f                                                  // µçÁ÷·Å´ó±¶Êı
-#define VIN_R1 1000.0f                                                          // µçÑ¹²ÉÑù·ÖÑ¹µç×è
-#define VIN_R2 10000.0f                                                         // µçÑ¹²ÉÑù·ÖÑ¹µç×è
-#define FAC_CURRENT ((3.3f / 4095.0f) / (CURRENT_SHUNT_RES * CURRENT_AMP_GAIN)) // µçÁ÷·Å´ó±¶Êı
-#define VOLTAGE_TO_ADC_FACTOR (((VIN_R2 + VIN_R1) / VIN_R1) * (3.3f / 4095.0f)) // µçÑ¹·Å´ó±¶Êı
+// ç¡¬ä»¶é…ç½®
+#define V_REG 1.65f                                                             // ADCå‚è€ƒç”µï¿½?#define CURRENT_SHUNT_RES 0.003f                                                 // ç”µæµé‡‡æ ·ç”µé˜»
+#define CURRENT_AMP_GAIN 40.0f                                                  // ç”µæµæ”¾å¤§å€æ•°
+#define VIN_R1 1000.0f                                                          // ç”µå‹é‡‡æ ·åˆ†å‹ç”µé˜»
+#define VIN_R2 10000.0f                                                         // ç”µå‹é‡‡æ ·åˆ†å‹ç”µé˜»
+#define FAC_CURRENT ((3.3f / 4095.0f) / (CURRENT_SHUNT_RES * CURRENT_AMP_GAIN)) // ç”µæµæ”¾å¤§å€æ•°
+#define VOLTAGE_TO_ADC_FACTOR (((VIN_R2 + VIN_R1) / VIN_R1) * (3.3f / 4095.0f)) // ç”µå‹æ”¾å¤§å€æ•°
 
-// ÉèÖÃPWMÕ¼¿Õ±Èºê¶¨Òå
-#define set_dtc_a(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, value) // ÉèÖÃAÏàPWMÕ¼¿Õ±È
-#define set_dtc_b(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, value) // ÉèÖÃBÏàPWMÕ¼¿Õ±È
-#define set_dtc_c(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, value) // ÉèÖÃCÏàPWMÕ¼¿Õ±È
-
+// è®¾ç½®PWMå ç©ºæ¯”å®å®šä¹‰
+#define set_dtc_a(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, value) // è®¾ç½®Aç›¸PWMå ç©ºï¿½?#define set_dtc_b(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, value) // è®¾ç½®Bç›¸PWMå ç©ºï¿½?#define set_dtc_c(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, value) // è®¾ç½®Cç›¸PWMå ç©ºï¿½?
 #pragma pack(1)
-// ÉÈÇøÃ¶¾Ù
+// æ‰‡åŒºæšä¸¾
 typedef enum
 {
     SECTOR_1 = 1,
@@ -236,9 +177,9 @@ typedef enum
 
 typedef struct
 {
-    float vbus;     // Ä¸ÏßµçÑ¹
-    float inv_vbus; // Ä¸ÏßµçÑ¹µ¹Êı£¬ÓÃÓÚ¼ÆËãµçÁ÷ºÍµçÑ¹
-    float theta;    // ½Ç¶È
+    float vbus;     // æ¯çº¿ç”µå‹
+    float inv_vbus; // æ¯çº¿ç”µå‹å€’æ•°ï¼Œç”¨äºè®¡ç®—ç”µæµå’Œç”µå‹
+    float theta;    // è§’åº¦
     float i_q_filt, i_d_filt, i_bus, i_bus_filt, power_filt;
 
     float i_q_temp,i_d_temp;
@@ -246,62 +187,72 @@ typedef struct
     float current_ctrl_integral_d, current_ctrl_integral_q; // Current error integrals
     float current_ctrl_p_gain;                              // (Auto)
     float current_ctrl_i_gain;                              // (Auto)
-    // ÉÈÇøĞÅÏ¢£¨ÓÃÓÚSVPWM£©
-    int sector; // µ±Ç°ÉÈÇø£¬ÓÃÓÚSVPWMµ÷ÖÆ
+   float i_a; // A ï¿½ï¿½ï¿½ï¿½ï¿½
+    float i_b; // B ï¿½ï¿½ï¿½ï¿½ï¿½
+    float i_c; // C ï¿½ï¿½ï¿½ï¿½ï¿½
 
-    // ×ø±êÏµµçÑ¹¡¢µçÁ÷·ÖÁ¿
-    float i_a; // A ÏàµçÁ÷
-    float i_b; // B ÏàµçÁ÷
-    float i_c; // C ÏàµçÁ÷
+    float v_a; // A ï¿½ï¿½ï¿½Ñ¹
+    float v_b; // B ï¿½ï¿½ï¿½Ñ¹
+    float v_c; // C ï¿½ï¿½ï¿½Ñ¹
 
-    float v_a; // A ÏàµçÑ¹
-    float v_b; // B ÏàµçÑ¹
-    float v_c; // C ÏàµçÑ¹
+    float i_d; // D ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½FOCï¿½Ğµï¿½Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    float i_q; // Q ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½FOCï¿½ĞµÄ½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
-    float i_d; // D ×ø±êÏµµçÁ÷£¨FOCÖĞµÄÖ±ÖáµçÁ÷£©
-    float i_q; // Q ×ø±êÏµµçÁ÷£¨FOCÖĞµÄ½»ÖáµçÁ÷£©
+    float v_d; // D ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½Ñ¹ï¿½ï¿½FOCï¿½Ğµï¿½Ö±ï¿½ï¿½ï¿½Ñ¹ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Å¤ï¿½ï¿½
+    float v_q; // Q ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½Ñ¹ï¿½ï¿½FOCï¿½ĞµÄ½ï¿½ï¿½ï¿½ï¿½Ñ¹ï¿½ï¿½ ï¿½ï¿½ï¿½Å¿ï¿½ï¿½ï¿½
 
-    float v_d; // D ×ø±êÏµµçÑ¹£¨FOCÖĞµÄÖ±ÖáµçÑ¹£© ¿ØÖÆÅ¤¾Ø
-    float v_q; // Q ×ø±êÏµµçÑ¹£¨FOCÖĞµÄ½»ÖáµçÑ¹£© Èõ´Å¿ØÖÆ
+    float i_alpha; // Alpha ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Clarkeï¿½ä»»ï¿½ï¿½Äµï¿½ï¿½ï¿½ï¿½ï¿½
+    float i_beta;  // Beta  ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Clarkeï¿½ä»»ï¿½ï¿½Äµï¿½ï¿½ï¿½ï¿½ï¿½
 
-    float i_alpha; // Alpha ×ø±êÏµµçÁ÷£¨Clarke±ä»»ºóµÄµçÁ÷£©
-    float i_beta;  // Beta  ×ø±êÏµµçÁ÷£¨Clarke±ä»»ºóµÄµçÁ÷£©
+    float v_alpha; // Alpha ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½Clarkeï¿½ä»»ï¿½ï¿½Äµï¿½Ñ¹ï¿½ï¿½
+    float v_beta;  // Beta  ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½Clarkeï¿½ä»»ï¿½ï¿½Äµï¿½Ñ¹ï¿½ï¿½
 
-    float v_alpha; // Alpha ×ø±êÏµµçÑ¹£¨ÄæClarke±ä»»ºóµÄµçÑ¹£©
-    float v_beta;  // Beta  ×ø±êÏµµçÑ¹£¨ÄæClarke±ä»»ºóµÄµçÑ¹£©
+    float dtc_a; // A ï¿½ï¿½ PWM Õ¼ï¿½Õ±ï¿½
+    float dtc_b; // B ï¿½ï¿½ PWM Õ¼ï¿½Õ±ï¿½
+    float dtc_c; // C ï¿½ï¿½ PWM Õ¼ï¿½Õ±ï¿½
 
-    float dtc_a; // A Ïà PWM Õ¼¿Õ±È
-    float dtc_b; // B Ïà PWM Õ¼¿Õ±È
-    float dtc_c; // C Ïà PWM Õ¼¿Õ±È
+    float vd_set; // d ï¿½ï¿½ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½
+    float vq_set; // q ï¿½ï¿½ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½
+    float id_set; // d ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    float iq_set; // q ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
-    float vd_set; // d ÖáµçÑ¹ÉèÖÃ
-    float vq_set; // q ÖáµçÑ¹ÉèÖÃ
-    float id_set; // d ÖáµçÁ÷ÉèÖÃ
-    float iq_set; // q ÖáµçÁ÷ÉèÖÃ
-
-    float sin_val; // µç½Ç¶ÈµÄÕıÏÒÖµ£¬ÓÃÓÚFOC¼ÆËã
-    float cos_val; // µç½Ç¶ÈµÄÓàÏÒÖµ£¬ÓÃÓÚFOC¼ÆËã
+    float sin_val; // ï¿½ï¿½Ç¶Èµï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½FOCï¿½ï¿½ï¿½ï¿½
+    float cos_val; // ï¿½ï¿½Ç¶Èµï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½FOCï¿½ï¿½ï¿½ï¿½
 } FOC_DATA;
 #pragma pack()
 
 extern FOC_DATA foc_data;
 
-// º¯ÊıÉùÃ÷²¿·Ö
-void FOC_reset(FOC_DATA *foc);                                                             // ÖØÖÃFOCÊı¾İ
-void Foc_Pwm_LowSides(void);                                                               // Æô¶¯FOC µ«Õ¼¿Õ±ÈÎªÁã
-void Foc_Pwm_Start(void);                                                                  // Æô¶¯FOC PWM
-void Foc_Pwm_Stop(void);                                                                   // Í£Ö¹FOC PWM
-void SetPwm(FOC_DATA *foc);                                                                // ÉèÖÃPWMÕ¼¿Õ±È
-void Sin_Cos_Val(FOC_DATA *foc);                                                           // ¼ÆËãÕıÏÒºÍÓàÏÒÖµ
-void Clarke(FOC_DATA *foc);                                                                // Clarke±ä»»
-void Park(FOC_DATA *foc);                                                                  // Park±ä»»
-void Inv_clarke(FOC_DATA *foc);                                                            // ÄæClarke±ä»»
-void Inv_Park(FOC_DATA *foc);                                                              // ÄæPark±ä»»
-void Svpwm_Midpoint(FOC_DATA *foc);                                                        // SVPWMµ÷ÖÆ
-void Svpwm_Sector(FOC_DATA *foc);                                                          // SVPWMÉÈÇøÑ¡Ôñ
-void commonFOCOperations(FOC_DATA *foc);                                                   // Í¨ÓÃFOC²Ù×÷
-void commonInverseFOCOperations(FOC_DATA *foc);                                            // Í¨ÓÃÄæFOC²Ù×÷
-void setPhaseVoltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase);              // ÉèÖÃÏàµçÑ¹ºÍÏàµçÁ÷
-void FOC_voltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase);                  // µçÑ¹¿ØÖÆ
-void FOC_current(FOC_DATA *foc, float Id_set, float Iq_set, float phase, float phase_vel); // µçÁ÷¿ØÖÆ
-#endif                                                                                     // BLDCMotor_H
+typedef enum
+{
+    PHASE_MAP_ABC = 0,
+    PHASE_MAP_ACB,
+    PHASE_MAP_BAC,
+    PHASE_MAP_BCA,
+    PHASE_MAP_CAB,
+    PHASE_MAP_CBA,
+    PHASE_MAP_COUNT
+} PHASE_MAP_ORDER;
+
+// Function declarations
+void FOC_reset(FOC_DATA *foc);
+void Foc_Pwm_LowSides(void);
+void Foc_Pwm_Start(void);
+void Foc_Pwm_Stop(void);
+void BLDC_SetPhaseMap(PHASE_MAP_ORDER map);
+PHASE_MAP_ORDER BLDC_GetPhaseMap(void);
+const char *BLDC_GetPhaseMapName(PHASE_MAP_ORDER map);
+void SetPwm(FOC_DATA *foc);
+void Sin_Cos_Val(FOC_DATA *foc);
+void Clarke(FOC_DATA *foc);
+void Park(FOC_DATA *foc);
+void Inv_clarke(FOC_DATA *foc);
+void Inv_Park(FOC_DATA *foc);
+void Svpwm_Midpoint(FOC_DATA *foc);
+void Svpwm_Sector(FOC_DATA *foc);
+void commonFOCOperations(FOC_DATA *foc);
+void commonInverseFOCOperations(FOC_DATA *foc);
+void setPhaseVoltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase);
+void FOC_voltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase);
+void FOC_current(FOC_DATA *foc, float Id_set, float Iq_set, float phase, float phase_vel);
+#endif // BLDCMotor_H

@@ -10,17 +10,48 @@
 
 #include "main.h"
 
-// 常量定义
+
+
+//位置传感器类型
+#define Sensor_AS5600 1
+#define Sensor_TLE5012B 2
+#define Sensor_MT6701 3
+#define Sensor_MA600 4
+/************************************** */
+// 电机类型
+#define MOTOR_gimbal 1  //普通云台电机
+#define MOTOR_T_MOTOR_U8 2  //T_motor U8电机
+/************************************** */
+#define EncoderSensor Sensor_MA600
+#define MOTOR_TYPE  MOTOR_gimbal
+/************************************** */
+
+// 电机极对数--根据电机类型确定
+#if MOTOR_TYPE == MOTOR_gimbal
+#define MOTOR_POLEPAIR 7//11
+#elif MOTOR_TYPE == MOTOR_T_MOTOR_U8
 #define MOTOR_POLEPAIR 11
+#endif
+/************************************** */
+// 编码器单圈分辨率
+#if EncoderSensor == Sensor_AS5600
+#define ENCODER_CPR  16384u
+#elif EncoderSensor == Sensor_TLE5012B
+#define ENCODER_CPR  32768u
+#elif EncoderSensor == Sensor_MT6701
+#define ENCODER_CPR  16384u
+#elif EncoderSensor == Sensor_MA600
+#define ENCODER_CPR 65535//TLE5012B_32768//MT6701 16384u     // 编码器分辨率u
+#endif
+/*************************************** */
 #define ENCODER_PLL_BANDWIDTH 2000.0f
-#define ENCODER_CPR 32768//16384u     // 编码器分辨率u
-#define ENCODER_CPR_F 16384.0f // 编码器分辨率f
+#define ENCODER_CPR_F 65535.0f//16384.0f // 编码器分辨率f
 #define ENCODER_CPR_DIV (ENCODER_CPR >> 1)
 #define MAX_ANGLE 360.0f      // 360度为一圈
 #define MAX_ANGLE_HALF 180.0f // 180度
 #define RAW_ENCODER_TO_ANGLE (360.0f/ENCODER_CPR)
-#define ELE_ENCODER_TO_ANGLE (11*RAW_ENCODER_TO_ANGLE)//0.24169922f
-#define ELE_REVOLUTION_VALUE (ENCODER_CPR/11)
+#define ELE_ENCODER_TO_ANGLE (MOTOR_POLEPAIR*RAW_ENCODER_TO_ANGLE)//0.24169922f
+#define ELE_REVOLUTION_VALUE (ENCODER_CPR/MOTOR_POLEPAIR)
 
 #define CONST_DEGREE_TO_RPM 1/60.0f
 #define CONST_DEGREE_TO_RAD (2*PI/360.0f)
@@ -37,9 +68,9 @@ typedef enum
 typedef struct
 {
     SPI_HandleTypeDef *hspi;
-    GPIO_TypeDef *CS_Port;
-    uint16_t CS_Pin;
-
+    uint8_t (*init)(void);
+    uint8_t (*deinit)(void);
+    uint16_t (*get_raw_angle)(void);
     uint32_t angle;
     uint8_t rx_err_count;
     uint8_t check_err_count;
@@ -89,7 +120,7 @@ typedef struct
  * @param angle 要归一化的角度
  */
 float normalize_angle(float angle);
-
+void Encoder_Error_Handler(void);
 
 extern ENCODER_DATA encoder_data;
 extern uint8_t angle[2];
