@@ -84,8 +84,9 @@ void vofa_sendframetail(void)
  ***********************************************************************/
 void Vofa_Packet(void)
 {
-	extern LOW_PASS_FILTER_Typedef I_a_filter,I_b_filter,I_c_filter,I_d_filter,I_q_filter;
+//	extern LOW_PASS_FILTER_Typedef I_a_filter,I_b_filter,I_c_filter,I_d_filter,I_q_filter;
 	extern PID_t PID_Position,PID_Velocity,PID_Iq,PID_Id;
+	extern float id_ref;
     //vofa_send_data(0,I_a_filter.output);
 	vofa_send_data(0,(float)encoder_data.raw);
     vofa_send_data(1, motor_data.components.foc->i_a);
@@ -102,7 +103,7 @@ void Vofa_Packet(void)
     vofa_send_data(4, 0);
     vofa_send_data(4, PID_Iq.out);
     vofa_send_data(4, PID_Id.out);
-
+    vofa_send_data(4, id_ref);
 //    vofa_send_data(5, motor_data.components.foc->iq_set);
 //    vofa_send_data(6, motor_data.components.foc->id_set);
 //    vofa_send_data(6, (float)motor_data.components.current->Ia_offset);

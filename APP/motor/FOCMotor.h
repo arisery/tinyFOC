@@ -11,116 +11,42 @@
 
 
 /**
- * @brief ±Õ»·ÀàÐÍ,Èç¹ûÐèÒª¶à¸ö±Õ»·,ÔòÊ¹ÓÃ»òÔËËã
- *        ÀýÈçÐèÒªËÙ¶È»·ºÍµçÁ÷»·: CURRENT_LOOP | SPEED_LOOP
- *
- *  typedef struct
- *  {
- *    uint8_t current_loop : 1; // µçÁ÷±Õ»·
- *    uint8_t speed_loop : 1;   // ËÙ¶È±Õ»·
- *    uint8_t pos_loop : 1;     // Î»ÖÃ±Õ»·
- *  } CONTROL_MODE;
- *
- *  ¿ÉÒÔÊ¹ÓÃÎ»ÓòÀ´×öÒ²ºÜ·½±ã
- *
- *  Ëû¸çµÄg431ÔõÃ´²»Ö§³Ö¶þ½øÖÆ×ÖÃæÁ¿
- * typedef enum
- * {
- *     CONTROL_OPEN_LOOP = 0b0000,    // ËÙ¶È¿ª»·
- *     CONTROL_CURRENT_LOOP = 0b0001, // µçÁ÷±Õ»·
- *     CONTROL_SPEED_LOOP = 0b0010,   // ËÙ¶È±Õ»·
- *     CONTROL_POS_LOOP = 0b0100,     // Î»ÖÃ±Õ»·
- *
- *     // ×éºÏÄ£Ê½
- *     CONTROL_CURRENT_SPEED_LOOP = 0b0011,     // µçÁ÷±Õ»·ºÍËÙ¶È±Õ»·
- *     CONTROL_CURRENT_POS_LOOP = 0b0101,       // µçÁ÷±Õ»·ºÍÎ»ÖÃ±Õ»·
- *     CONTROL_SPEED_POS_LOOP = 0b0110,         // ËÙ¶È±Õ»·ºÍÎ»ÖÃ±Õ»·
- *     CONTROL_CURRENT_SPEED_POS_LOOP = 0b0111, // µçÁ÷±Õ»·¡¢ËÙ¶È±Õ»·ºÍÎ»ÖÃ±Õ»·
- * } CONTROL_MODE;
+ * @brief ç”µæœºçŠ¶æ€æ¨¡å¼
  */
 typedef enum
 {
-    CONTROL_MODE_OPEN = 0,          // ËÙ¶È¿ª»·
-    CONTROL_MODE_TORQUE = 1,        // Á¦¾Ø¿ØÖÆÄ£Ê½
-    CONTROL_MODE_VELOCITY = 2,      // ËÙ¶È¿ØÖÆÄ£Ê½
-    CONTROL_MODE_POSITION = 3,      // Î»ÖÃ¿ØÖÆÄ£Ê½
-    CONTROL_MODE_VELOCITY_RAMP = 4, // ËÙ¶ÈÌÝ¶È¿ØÖÆÄ£Ê½
-    CONTROL_MODE_POSITION_RAMP = 5, // Î»ÖÃÌÝ¶È¿ØÖÆÄ£Ê½
-} CONTROL_MODE;
-
-/**
- * @brief Ð£×¼×´Ì¬Ä£Ê½
- */
-typedef enum
-{
-    SUB_STATE_IDLE = 0,  // ¼ì²â¿ÕÏÐ×´Ì¬
-    CURRENT_CALIBRATING, // µçÁ÷Ð£×¼×´Ì¬
-    RSLS_CALIBRATING,    // µç×èµç¸Ð±àÂëÆ÷Ð£×¼×´Ì¬
-    FLUX_CALIBRATING,    // ´ÅÁ´Ð£×¼×´Ì¬
-} SUB_STATE;
-
-typedef enum
-{
-    CS_STATE_IDLE = 0,
-    CS_MOTOR_R_START,
-    CS_MOTOR_R_LOOP,
-    CS_MOTOR_R_END,
-    CS_MOTOR_L_START,
-    CS_MOTOR_L_LOOP,
-    CS_MOTOR_L_END,
-    CS_DIR_PP_START,
-    CS_DIR_PP_LOOP,
-    CS_DIR_PP_END,
-    CS_ENCODER_START,
-    CS_ENCODER_CW_LOOP,
-    CS_ENCODER_CCW_LOOP,
-    CS_ENCODER_END,
-    CS_REPORT_OFFSET_LUT,
-} CS_STATE;
-
-/**
- * @brief µç»ú×´Ì¬Ä£Ê½
- */
-typedef enum
-{
-    STATE_MODE_IDLE = 0,  // ¿ÕÏÐÄ£Ê½
-    STATE_MODE_DETECTING, // ¼ì²âÄ£Ê½
-    STATE_MODE_RUNNING,   // ÔËÐÐÄ£Ê½
-    STATE_MODE_GUARD,     // ÊØ»¤Ä£Ê½
+    STATE_MODE_IDLE = 0,  // ç©ºé—²æ¨¡å¼
+    STATE_MODE_DETECTING, // æ£€æµ‹æ¨¡å¼
+    STATE_MODE_RUNNING,   // è¿è¡Œæ¨¡å¼
+    STATE_MODE_GUARD,     // å®ˆæŠ¤æ¨¡å¼
 } STATE_MODE;
 
-/**
- * @brief ¹ÊÕÏ×´Ì¬Ä£Ê½
- */
-typedef enum
-{
-    FAULT_STATE_NORMAL = 0,       // Õý³£
-    FAULT_STATE_OVER_CURRENT,     // ¹ýÁ÷
-    FAULT_STATE_OVER_VOLTAGE,     // ¹ýÑ¹
-    FAULT_STATE_UNDER_VOLTAGE,    // Ç·Ñ¹
-    FAULT_STATE_OVER_TEMPERATURE, // ¹ýÎÂ
-    FAULT_STATE_SPEEDING,         // ³¬ËÙ
-} FAULT_STATE;
+
+typedef enum {
+	MODE_IDLE = 0,// ç©ºé—²æ¨¡å¼
+	MODE_CALI = 1,// æ ¡å‡†æ¨¡å¼
+	MODE_RUNNING = 2,// è¿è¡Œæ¨¡å¼
+
+}FOC_MODE;
+typedef enum {
+
+	FOC_OPENLOOP=0,
+	FOC_CURRENT=1,
+	FOC_VECILOTY=2,
+	FOC_POSITION=3,
+    FOC_IDLE=4,
+}RUNNING_MODE;
 
 /**
- * @brief µç»úÊý¾ÝÀàÐÍ¶¨Òå
+ * @brief ç”µæœºæ•°æ®ç±»åž‹å®šä¹‰
  */
 typedef struct
 {
-    FOC_DATA *foc;         // µç»úÊý¾Ý
-    ENCODER_DATA *encoder; // ±àÂëÆ÷Êý¾Ý
-    CURRENT_DATA *current; // µçÁ÷Êý¾Ý
+    FOC_DATA *foc;         // ç”µæœºæ•°æ®
+    ENCODER_DATA *encoder; // ç¼–ç å™¨æ•°æ®
+    CURRENT_DATA *current; // ç”µæµæ•°æ®
 } MOTOR_COMPIONENTS;
 
-/**
- * @brief µç»ú²ÎÊýÀàÐÍ¶¨Òå
- */
-typedef struct
-{
-    float Rs;   // Ïàµç×è
-    float Ls;   // Ïàµç¸Ð
-    float flux; // ´ÅÁ´
-} MOTOR_PARAMETERS;
 
 typedef struct
 {
@@ -139,51 +65,51 @@ typedef struct
     float current_ctrl_i_gain;  // (Auto)
     int current_ctrl_bandwidth; // [rad/s] Current loop bandwidth 100~2000
 
-    float input_position; // ÊäÈëÎ»ÖÃ
-    float input_velocity; // ÊäÈëËÙ¶È
-    float input_torque;   // ÊäÈëÁ¦¾Ø
-    float input_current;  // ÊäÈëµçÁ÷
+    float input_position; // è¾“å…¥ä½ç½®
+    float input_velocity; // è¾“å…¥é€Ÿåº¦
+    float input_torque;   // è¾“å…¥åŠ›çŸ©
+    float input_current;  // è¾“å…¥ç”µæµ
 
-    float pos_setpoint;    // Î»ÖÃÉè¶¨Öµ
-    float vel_setpoint;    // ËÙ¶ÈÉè¶¨Öµ
-    float torque_setpoint; // Á¦¾ØÉè¶¨Öµ
+    float pos_setpoint;    // ä½ç½®è®¾å®šå€¼
+    float vel_setpoint;    // é€Ÿåº¦è®¾å®šå€¼
+    float torque_setpoint; // åŠ›çŸ©è®¾å®šå€¼
 
-    volatile bool input_updated; // ÊäÈëÎ»ÖÃ¸üÐÂ±êÖ¾
+    volatile bool input_updated; // è¾“å…¥ä½ç½®æ›´æ–°æ ‡å¿—
 } MOTOR_CONTROLLER;
 
 /**
- * @brief µç»ú×´Ì¬ÀàÐÍ¶¨Òå
+ * @brief ç”µæœºçŠ¶æ€ç±»åž‹å®šä¹‰
  */
 typedef struct
 {
-    STATE_MODE State_Mode;     // ÔËÐÐ×´Ì¬
-    CONTROL_MODE Control_Mode; // ±Õ»·ÀàÐÍ
-    SUB_STATE Sub_State;       // ¼ì²âÄ£Ê½
-    CS_STATE Cs_State;         // ¼ì²âÁ÷³Ì
-    FAULT_STATE Fault_State;   // ¹ÊÕÏ×´Ì¬
+    STATE_MODE State_Mode;     // è¿è¡ŒçŠ¶æ€
+
+
+    FOC_MODE Main_Mode;         //ä¸»çŠ¶æ€
+    RUNNING_MODE Running_Mode;  // è¿è¡Œæ¨¡å¼
 } MOTOR_STATE;
 
 typedef struct
 {
-    MOTOR_COMPIONENTS components; // µç»ú×é¼þ
-    MOTOR_STATE state;            // µç»ú×´Ì¬
-    MOTOR_PARAMETERS parameters;  // µç»ú²ÎÊý
-    MOTOR_CONTROLLER Controller;  // µç»ú¿ØÖÆ
+    MOTOR_COMPIONENTS components; // ç”µæœºç»„ä»¶
+    MOTOR_STATE state;            // ç”µæœºçŠ¶æ€
 
-    PID_t IqPID;  // ¿ØÖÆµçÁ÷»·IQµÄPID¿ØÖÆÆ÷
-    PID_t IdPID;  // ¿ØÖÆµçÁ÷»·IDµÄPID¿ØÖÆÆ÷
-    PID_t VelPID; // ¿ØÖÆµç»úËÙ¶ÈµÄPID¿ØÖÆÆ÷
-    PID_t PosPID; // ¿ØÖÆµç»úÎ»ÖÃµÄPID¿ØÖÆÆ÷
+    MOTOR_CONTROLLER Controller;  // ç”µæœºæŽ§åˆ¶å™¨
+
+    PID_t *IqPID;  // æŽ§åˆ¶ç”µæµçŽ¯IQçš„PIDæŽ§åˆ¶å™¨
+    PID_t *IdPID;  // æŽ§åˆ¶ç”µæµçŽ¯IDçš„PIDæŽ§åˆ¶å™¨
+    PID_t *VelPID; // æŽ§åˆ¶ç”µæœºé€Ÿåº¦çš„PIDæŽ§åˆ¶å™¨
+    PID_t *PosPID; // æŽ§åˆ¶ç”µæœºä½ç½®çš„PIDæŽ§åˆ¶å™¨
 } MOTOR_DATA;
 
 extern MOTOR_DATA motor_data;
-void Init_Motor_No_Calib(MOTOR_DATA *motor);      // ²»Ð£×¼
-void Init_Motor_Calib(MOTOR_DATA *motor);         // Ð£×¼
-void GetMotorADC1PhaseCurrent(MOTOR_DATA *motor); // »ñÈ¡µçÁ÷
-void TempResultTask(MOTOR_DATA *motor);           // ÎÂ¶È»ñÈ¡ÈÎÎñ
-void MotorStateTask(MOTOR_DATA *motor);           // FOCÔËÐÐÈÎÎñ
-void MotorGuardTask(MOTOR_DATA *motor);           // FOCÊØ»¤ÈÎÎñ
-void OpenControlMode(MOTOR_DATA *motor, float target_velocity);
+void Init_Motor_No_Calib(MOTOR_DATA *motor);      // ä¸æ ¡å‡†
+void Init_Motor_Calib(MOTOR_DATA *motor);         // æ ¡å‡†
+void GetMotorADC1PhaseCurrent(MOTOR_DATA *motor); // èŽ·å–ç”µæµ
+void TempResultTask(MOTOR_DATA *motor);           // æ¸©åº¦èŽ·å–ä»»åŠ¡
+void MotorStateTask(MOTOR_DATA *motor);           // FOCè¿è¡Œä»»åŠ¡
+void MotorGuardTask(MOTOR_DATA *motor);           // FOCå®ˆæŠ¤ä»»åŠ¡
+void OpenControlMode(MOTOR_DATA *motor, float target_velocity,float cal_period);
 #endif                                            // FOCMOTOR_H
 
 

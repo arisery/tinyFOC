@@ -1,99 +1,26 @@
 #include "FOCMotor.h"
 #include "trapTraj.h"
+float OpenLoop_Voltage=1.6f;
 
-MOTOR_DATA motor_data           = {
-    .components                 = {
-        .foc                    = &foc_data,
-        .encoder                = &encoder_data,
-        .current                = &current_data,
-    },
-    .state = {
-        .State_Mode             = STATE_MODE_IDLE,              // µç»úÔËĞĞ×´Ì¬
-        .Control_Mode           = CONTROL_MODE_VELOCITY_RAMP,   // µç»ú¿ØÖÆÄ£Ê½
-        .Sub_State              = SUB_STATE_IDLE,               // µç»úÖ÷Ğ£×¼×´Ì¬
-        .Cs_State               = CS_STATE_IDLE,                // µç»ú×ÓĞ£×¼×´Ì¬
-        .Fault_State            = FAULT_STATE_NORMAL,           // µç»ú¹ÊÕÏ×´Ì¬
-    },
-    .parameters = {
-        .Rs                     = MOTOR_RS,     // Ïàµç×è
-        .Ls                     = MOTOR_LS,     // Ïàµç¸Ğ
-        .flux                   = MOTOR_FLUX, // ´ÅÁ´
-    },
-    .Controller                 = {
-        .inertia                = MOTOR_INERTIA,                // ×ª¶¯¹ßÁ¿ [A/(turn/s^2)]£¬º¬ÒåÎªµç»úÖáÒÔ1×ªÃ¿ÃëµÄ¼ÓËÙ¶ÈÔË×ªÊ±ĞèÒªÌá¹©µÄÓÃÓÚ¼ÓËÙÏûºÄµÄµçÁ÷£¬ĞèÒª¸ù¾İµç»úÖáÖØÁ¿ºÍËù´ø¸ºÔØÀ´½øĞĞµ÷ÊÔ¡£
-        .torque_ramp_rate       = MOTOR_CURRENT_RAMP_RATE,      // µçÁ÷ÅÀÉıÁ¦¾Ø[Nm/s]
-        .vel_ramp_rate          = MOTOR_VEL_RAMP_RATE,          // ×ªËÙÅÀÉıËÙ¶È [(turn/s)/s]
-        .traj_vel               = MOTOR_TRAJ_VEL,               // ÌİĞÎ¹ì¼£¿ØÖÆÄ£Ê½ÏÂ×î´ó×ªËÙ [turn/s]
-        .traj_accel             = MOTOR_TRAJ_ACCEL,             // ÌİĞÎ¹ì¼£¿ØÖÆÄ£Ê½ÏÂ¼ÓËÙ¶È [(turn/s)/s]
-        .traj_decel             = MOTOR_TRAJ_DECEL,             // ÌİĞÎ¹ì¼£¿ØÖÆÄ£Ê½ÏÂ¼õËÙ¶È [(turn/s)/s]
-        .torque_const           = MOTOR_TORQUE_CONST,           // µç»ú×ª¾Ø³£Êı [Nm/A]
-        .torque_limit           = MOTOR_TORQUE_LIMIT,           // µç»ú×î´ó×ª¾Ø [Nm]
-        .vel_limit              = MOTOR_VEL_LIMIT,              // ×ªËÙÏŞÖÆÖµ [turn/s]
-        .voltage_limit          = MOTOR_VOLTAGE_LIMIT,          // µç»úµçÑ¹ÏŞÖÆÖµ [V]
-        .current_limit          = MOTOR_CURRENT_LIMIT,          // µç»úµçÁ÷ÏŞÖÆÖµ [A]
-        .current_ctrl_p_gain    = MOTOR_CURRENT_CTRL_P_GAIN,    // µçÁ÷»·ÔöÒæ£¬ÔÚĞ£×¼¹ı³ÌÖĞ×Ô¶¯¼ÆËãµÃ³ö£¬Ò²¿É×ÔĞĞÉèÖÃ (Auto)
-        .current_ctrl_i_gain    = MOTOR_CURRENT_CTRL_I_GAIN,    // µçÁ÷»·»ı·ÖÔöÒæ£¬ÔÚĞ£×¼¹ı³ÌÖĞ×Ô¶¯¼ÆËãµÃ³ö£¬Ò²¿É×ÔĞĞÉèÖÃ (Auto)
-        .current_ctrl_bandwidth = MOTOR_CURRENT_CTRL_BANDWIDTH, // µçÁ÷»·´ø¿í[rad/s]£¬·¶Î§ 100~2000
-        .input_current          = MOTOR_INPUT_CURRENT,          // Ä¿±êµçÁ÷
-        .input_torque           = MOTOR_INPUT_TORQUE,           // Ä¿±êÁ¦¾Ø
-        .input_velocity         = MOTOR_INPUT_VELOCITY,         // Ä¿±ê×ªËÙ
-        .input_position         = MOTOR_INPUT_POSITION,         // Ä¿±êÎ»ÖÃ
-        .input_updated          = true,                         // Î»ÖÃ»·Éè¶¨ÖµÊÇ·ñÒÑ¸üĞÂ
-    },
-    .IqPID                      = {
-        // µçÁ÷»·IQ²ÎÊı
-        .mode                   = PID_POSITION,
-        .Kp                     = MOTOR_IQ_PID_KP,
-        .Ki                     = MOTOR_IQ_PID_KI,
-        .Kd                     = MOTOR_IQ_PID_KD,
-        .max_out                = IQ_PID_MAX_OUT,   
-        .max_iout               = IQ_PID_MAX_IOUT,
-    },
-    .IdPID                      = {
-        // µçÁ÷»·ID²ÎÊı
-        .mode                   = PID_POSITION,
-        .Kp                     = MOTOR_ID_PID_KP,
-        .Ki                     = MOTOR_ID_PID_KI,
-        .Kd                     = MOTOR_ID_PID_KD,
-        .max_out                = ID_PID_MAX_OUT,
-        .max_iout               = ID_PID_MAX_IOUT,
-    },
-    .VelPID                     = {
-        // ×ªËÙ»·PID²ÎÊı
-        .mode                   = PID_POSITION,
-        .Kp                     = MOTOR_VEL_PID_KP,
-        .Ki                     = MOTOR_VEL_PID_KI,
-        .Kd                     = MOTOR_VEL_PID_KD,
-        .max_out                = VEL_PID_MAX_OUT,
-        .max_iout               = VEL_PID_MAX_IOUT,
-    },
-    .PosPID                     = {
-        // Î»ÖÃ»·PID²ÎÊı
-        .mode                   = PID_POSITION,
-        .Kp                     = MOTOR_POS_PID_KP,
-        .Ki                     = MOTOR_POS_PID_KI,
-        .Kd                     = MOTOR_POS_PID_KD,
-        .max_out                = POS_PID_MAX_OUT,
-        .max_iout               = POS_PID_MAX_IOUT,
-    },
-};
+extern PID_t PID_Position, PID_Velocity, PID_Current, PID_Iq, PID_Id;
+
 
 static int *p_error_arr         = NULL;
 
 /**
- * @brief ¶ÁÈ¡NTCÎÂ¶ÈÈÎÎñ
+ * @brief è¯»å–NTCæ¸©åº¦ä»»åŠ¡
  *
- * @param motor Ö¸Ïòµç»úÊı¾İ½á¹¹µÄÖ¸Õë
+ * @param motor æŒ‡å‘ç”µæœºæ•°æ®ç»“æ„çš„æŒ‡é’ˆ
  */
 void TempResultTask(MOTOR_DATA *motor)
 {
-    GetTempNtc(adc2_median_filter(adc2_ch12), &motor->components.current->Temp_Result);
+//    GetTempNtc(adc2_median_filter(adc2_ch12), &motor->components.current->Temp_Result);
 }
 
 /**
- * @brief ĞŞ¸ÄPIDÏŞ·ùÖµ
+ * @brief ä¿®æ”¹PIDé™å¹…å€¼
  *
- * @param motor Ö¸Ïòµç»úÊı¾İ½á¹¹µÄÖ¸Õë
+ * @param motor æŒ‡å‘ç”µæœºæ•°æ®ç»“æ„çš„æŒ‡é’ˆ
  */
 static void SetPIDLimit(MOTOR_DATA *motor,
                         float current_max_out,
@@ -102,49 +29,51 @@ static void SetPIDLimit(MOTOR_DATA *motor,
                         float vel_max_iout,
                         float pos_limit)
 {
-    motor->IdPID.max_out   = CURRENT_PID_MAX_OUT;
-    motor->IdPID.max_iout  = CURRENT_PID_MAX_OUT;
-    motor->IqPID.max_out   = current_max_out;
-    motor->IqPID.max_iout  = current_max_iout;
-    motor->VelPID.max_out  = vel_max_out;
-    motor->VelPID.max_iout = vel_max_iout;
-    motor->PosPID.max_out  = pos_limit;
-    motor->PosPID.max_iout = pos_limit;
+    motor->IdPID->max_out   = CURRENT_PID_MAX_OUT;
+    motor->IdPID->max_iout  = CURRENT_PID_MAX_OUT;
+    motor->IqPID->max_out   = current_max_out;
+    motor->IqPID->max_iout  = current_max_iout;
+    motor->VelPID->max_out  = vel_max_out;
+    motor->VelPID->max_iout = vel_max_iout;
+    motor->PosPID->max_out  = pos_limit;
+    motor->PosPID->max_iout = pos_limit;
 }
 
 /**
- * @brief ËÙ¶È¿ª»·¿ØÖÆÈÎÎñ
+ * @brief é€Ÿåº¦å¼€ç¯æ§åˆ¶ä»»åŠ¡
  *
- * ´Ëº¯ÊıÓÃÓÚÖ´ĞĞ¿ª»·¿ØÖÆÈÎÎñ£¬¸ù¾İÄ¿±êËÙ¶È¼ÆËãµç»úµÄµç½Ç¶È£¬²¢ÉèÖÃµçÁ÷Öµ¡£
+ * æ­¤å‡½æ•°ç”¨äºæ‰§è¡Œå¼€ç¯æ§åˆ¶ä»»åŠ¡ï¼Œæ ¹æ®ç›®æ ‡é€Ÿåº¦è®¡ç®—ç”µæœºçš„ç”µè§’åº¦ï¼Œå¹¶è®¾ç½®ç”µæµå€¼ã€‚
  *
- * @param motor Ö¸Ïòµç»úÊı¾İ½á¹¹µÄÖ¸Õë
+ * @param motor æŒ‡å‘ç”µæœºæ•°æ®ç»“æ„çš„æŒ‡é’ˆ
+ * @target_velocity ç›®æ ‡é€Ÿåº¦ï¼Œå¼§åº¦åˆ¶
+ * @cal_period è®¡ç®—å‘¨æœŸ
  */
-void OpenControlMode(MOTOR_DATA *motor, float target_velocity)
+void OpenControlMode(MOTOR_DATA *motor, float target_velocity,float cal_period)
 {
-    float Ts = 0.0001f;
-    if (Ts <= 0 || Ts > 0.5f)
+
+    if (cal_period <= 0 || cal_period > 0.5f)
     {
-    	 Ts = 1e-3f;
+    	cal_period = 1e-3f;
     }
 
 
-    motor->components.foc->theta = normalize_angle(motor->components.foc->theta + target_velocity * Ts); // ¹Ì¶¨½Ç¶È¡¢ÖÜÆÚ
+    motor->components.foc->theta = normalize_angle(motor->components.foc->theta + target_velocity * cal_period); // å›ºå®šè§’åº¦ã€å‘¨æœŸ
 
-    FOC_voltage(motor->components.foc, 0.0f, 2.0f, motor->components.foc->theta); // µçÑ¹¿ØÖÆ
+    FOC_voltage(motor->components.foc, 0.0f, OpenLoop_Voltage, motor->components.foc->theta); // ç”µå‹æ§åˆ¶
 }
 
 /**
- * @brief »ñÈ¡µç»úÏàµçÁ÷
+ * @brief è·å–ç”µæœºç›¸ç”µæµ
  *
- * ´Ëº¯Êı´Ó ADC ÖĞ¶ÁÈ¡µç»úµÄÏàµçÁ÷Öµ£¬²¢½«Æä´æ´¢ÔÚ foc_data ½á¹¹ÌåÖĞ¡£
- * ¸Ãº¯ÊıÍ¨³£ÔÚ¿ØÖÆÑ­»·ÖĞµ÷ÓÃ£¬ÒÔ»ñÈ¡ÊµÊ±µçÁ÷Êı¾İ¡£
+ * æ­¤å‡½æ•°ä» ADC ä¸­è¯»å–ç”µæœºçš„ç›¸ç”µæµå€¼ï¼Œå¹¶å°†å…¶å­˜å‚¨åœ¨ foc_data ç»“æ„ä½“ä¸­ã€‚
+ * è¯¥å‡½æ•°é€šå¸¸åœ¨æ§åˆ¶å¾ªç¯ä¸­è°ƒç”¨ï¼Œä»¥è·å–å®æ—¶ç”µæµæ•°æ®ã€‚
  *
- * @param motor Ö¸Ïò foc_data ½á¹¹ÌåµÄÖ¸Õë£¬¸Ã½á¹¹Ìå°üº¬µç»ú×´Ì¬ºÍ¿ØÖÆÊı¾İ¡£
+ * @param motor æŒ‡å‘ foc_data ç»“æ„ä½“çš„æŒ‡é’ˆï¼Œè¯¥ç»“æ„ä½“åŒ…å«ç”µæœºçŠ¶æ€å’Œæ§åˆ¶æ•°æ®ã€‚
  */
 void GetMotorADC1PhaseCurrent(MOTOR_DATA *motor)
 {
 	static uint16_t I_a=0,I_b=0,I_c=0,count=0;
-    // ÈıÏàµçÁ÷Æ«ÖÃ¡¢Ä¸ÏßµçÑ¹»»Ëã
+    // ä¸‰ç›¸ç”µæµåç½®ã€æ¯çº¿ç”µå‹æ¢ç®—
 	I_a+=motor->components.current->hadc->Instance->JDR3;
 	I_b+=motor->components.current->hadc->Instance->JDR2;
 	I_c+=motor->components.current->hadc->Instance->JDR1;
@@ -166,15 +95,15 @@ void GetMotorADC1PhaseCurrent(MOTOR_DATA *motor)
 }
 
 /**
- * @brief ¸üĞÂµçÁ÷¿ØÖÆÆ÷µÄÔöÒæ²ÎÊı
+ * @brief æ›´æ–°ç”µæµæ§åˆ¶å™¨çš„å¢ç›Šå‚æ•°
  *
- * µçÁ÷»·ÔöÒæ¼ÆËã
- * P£ºLs * £¨×î´ó×ªËÙ/60 * ¼«¶ÔÊı£©* 2 * 3.14
- * I£ºRs * £¨×î´ó×ªËÙ/60 * ¼«¶ÔÊı£©* 2 * 3.14 * µçÁ÷²ÉÑùÆµÂÊ
+ * ç”µæµç¯å¢ç›Šè®¡ç®—
+ * Pï¼šLs * ï¼ˆæœ€å¤§è½¬é€Ÿ/60 * æå¯¹æ•°ï¼‰* 2 * 3.14
+ * Iï¼šRs * ï¼ˆæœ€å¤§è½¬é€Ÿ/60 * æå¯¹æ•°ï¼‰* 2 * 3.14 * ç”µæµé‡‡æ ·é¢‘ç‡
  *
- * @param bandwidth µçÁ÷ÔöÒæ
+ * @param bandwidth ç”µæµå¢ç›Š
  */
-#define CURRENT_AUTO_CALIBRATION 1 // ÊÖ¶¯µ÷ÕûÔöÒæ»¹ÊÇ×Ô¶¯¼ÆËã
+#define CURRENT_AUTO_CALIBRATION 1 // æ‰‹åŠ¨è°ƒæ•´å¢ç›Šè¿˜æ˜¯è‡ªåŠ¨è®¡ç®—
 static void FOC_update_current_gain(MOTOR_DATA *motor)
 {
 #if CURRENT_AUTO_CALIBRATION
@@ -184,10 +113,10 @@ static void FOC_update_current_gain(MOTOR_DATA *motor)
     motor->Controller.current_ctrl_p_gain = motor->parameters.Ls * motor->Controller.current_ctrl_bandwidth * 1.0f;
     motor->Controller.current_ctrl_i_gain = motor->parameters.Rs * motor->Controller.current_ctrl_bandwidth * CURRENT_MEASURE_PERIOD;
 #endif
-    motor->IdPID.Kp = motor->Controller.current_ctrl_p_gain;
-    motor->IdPID.Ki = motor->Controller.current_ctrl_i_gain;
-    motor->IqPID.Kp = motor->Controller.current_ctrl_p_gain;
-    motor->IqPID.Ki = motor->Controller.current_ctrl_i_gain;
+    motor->IdPID->Kp = motor->Controller.current_ctrl_p_gain;
+    motor->IdPID->Ki = motor->Controller.current_ctrl_i_gain;
+    motor->IqPID->Kp = motor->Controller.current_ctrl_p_gain;
+    motor->IqPID->Ki = motor->Controller.current_ctrl_i_gain;
 }
 
 void Init_Motor_No_Calib(MOTOR_DATA *motor)
@@ -206,21 +135,21 @@ void Init_Motor_Calib(MOTOR_DATA *motor)
     }
 
     motor->components.encoder->calib_valid = false;
-    motor->state.Sub_State                 = RSLS_CALIBRATING; // ¸Ä±ä×Ó×´Ì¬
-    motor->state.Cs_State                  = CS_MOTOR_R_START; // ¸Ä±ä×Ó×´Ì¬
+    motor->state.Sub_State                 = RSLS_CALIBRATING; // æ”¹å˜å­çŠ¶æ€
+    motor->state.Cs_State                  = CS_MOTOR_R_START; // æ”¹å˜å­çŠ¶æ€
 }
 
 /**
- * @brief µçÁ÷½ÃÕı
+ * @brief ç”µæµçŸ«æ­£
  *
- * @param motor Ö¸Ïò°üº¬µç»ú×´Ì¬ºÍ¿ØÖÆÊı¾İµÄ½á¹¹ÌåÖ¸Õë
+ * @param motor æŒ‡å‘åŒ…å«ç”µæœºçŠ¶æ€å’Œæ§åˆ¶æ•°æ®çš„ç»“æ„ä½“æŒ‡é’ˆ
  */
 static void CurrentCalibration(MOTOR_DATA *motor)
 {
     static uint16_t loop_count = 0;
     loop_count++;
 
-    // ÀÛ¼ÓµçÁ÷Æ«ÒÆÖµ
+    // ç´¯åŠ ç”µæµåç§»å€¼
     motor->components.current->current_offset_sum_a += motor->components.current->hadc->Instance->JDR3;
     motor->components.current->current_offset_sum_b += motor->components.current->hadc->Instance->JDR2;
     motor->components.current->current_offset_sum_c += motor->components.current->hadc->Instance->JDR1;
@@ -229,17 +158,17 @@ static void CurrentCalibration(MOTOR_DATA *motor)
     {
         loop_count = 0;
 
-//#if PRE_CALIBRATED // ÊÇ·ñĞèÒªĞ£×¼
+//#if PRE_CALIBRATED // æ˜¯å¦éœ€è¦æ ¡å‡†
 //        Init_Motor_No_Calib(motor);
 //#else
 //        Init_Motor_Calib(motor);
 //#endif
-        // Ğ£×¼Íê³É£¬¸üĞÂµçÁ÷Æ«ÒÆÖµ
+        // æ ¡å‡†å®Œæˆï¼Œæ›´æ–°ç”µæµåç§»å€¼
         motor->components.current->Ia_offset = motor->components.current->current_offset_sum_a / CURRENT_CALIBRATION_DURATION;
         motor->components.current->Ib_offset = motor->components.current->current_offset_sum_b / CURRENT_CALIBRATION_DURATION;
         motor->components.current->Ic_offset = motor->components.current->current_offset_sum_c /CURRENT_CALIBRATION_DURATION;
 
-        // ÇåÁãÆ«ÒÆÁ¿ÀÛ¼ÓÆ÷
+        // æ¸…é›¶åç§»é‡ç´¯åŠ å™¨
         motor->components.current->current_offset_sum_a = 0;
         motor->components.current->current_offset_sum_b = 0;
         motor->components.current->current_offset_sum_c = 0;
@@ -247,9 +176,9 @@ static void CurrentCalibration(MOTOR_DATA *motor)
     }
 }
 /**
- * @brief Ğ£×¼µç»úµç×è¡¢µç¸Ğ
+ * @brief æ ¡å‡†ç”µæœºç”µé˜»ã€ç”µæ„Ÿ
  *
- * @param motor Ö¸Ïò°üº¬µç»ú×´Ì¬ºÍ¿ØÖÆÊı¾İµÄ½á¹¹ÌåÖ¸Õë
+ * @param motor æŒ‡å‘åŒ…å«ç”µæœºçŠ¶æ€å’Œæ§åˆ¶æ•°æ®çš„ç»“æ„ä½“æŒ‡é’ˆ
  */
 static void RSLSCalibration(MOTOR_DATA *motor)
 {
@@ -276,17 +205,17 @@ static void RSLSCalibration(MOTOR_DATA *motor)
 
     switch (motor->state.Cs_State)
     {
-    case CS_STATE_IDLE: // ¿ÕÏĞ×´Ì¬
+    case CS_STATE_IDLE: // ç©ºé—²çŠ¶æ€
         break;
 
-    case CS_MOTOR_R_START: // Éè¶¨Çå¿Õ²ÎÊı
+    case CS_MOTOR_R_START: // è®¾å®šæ¸…ç©ºå‚æ•°
         loop_count                     = 0;
         voltages[0]                    = 0.0f;
         motor->components.encoder->dir = CW;
         motor->state.Cs_State          = CS_MOTOR_R_LOOP;
         break;
 
-    case CS_MOTOR_R_LOOP: // Ğ£×¼µç×è
+    case CS_MOTOR_R_LOOP: // æ ¡å‡†ç”µé˜»
         voltages[0] += kI * CURRENT_MEASURE_PERIOD * (CURRENT_MAX_CALIB - motor->components.foc->i_a);
 
         // Test voltage along phase A
@@ -300,13 +229,13 @@ static void RSLSCalibration(MOTOR_DATA *motor)
 
         break;
 
-    case CS_MOTOR_R_END: // Ğ£×¼µç×èÍê³É
+    case CS_MOTOR_R_END: // æ ¡å‡†ç”µé˜»å®Œæˆ
         motor->parameters.Rs  = (voltages[0] / CURRENT_MAX_CALIB) * (2.0f / 3.0f);
         motor->state.Cs_State = CS_MOTOR_L_START;
 
         break;
 
-    case CS_MOTOR_L_START: // Éè¶¨Çå¿Õ²ÎÊı
+    case CS_MOTOR_L_START: // è®¾å®šæ¸…ç©ºå‚æ•°
         loop_count  = 0;
         Ialphas[0]  = 0.0f;
         Ialphas[1]  = 0.0f;
@@ -316,7 +245,7 @@ static void RSLSCalibration(MOTOR_DATA *motor)
         motor->state.Cs_State = CS_MOTOR_L_LOOP;
         break;
 
-    case CS_MOTOR_L_LOOP: // Ğ£×¼µç¸Ğ
+    case CS_MOTOR_L_LOOP: // æ ¡å‡†ç”µæ„Ÿ
     {
         int i       = loop_count & 1;
         Ialphas[i] += motor->components.foc->i_a;
@@ -332,11 +261,11 @@ static void RSLSCalibration(MOTOR_DATA *motor)
     }
     break;
 
-    case CS_MOTOR_L_END: // Ğ£×¼µç¸ĞÍê³É
+    case CS_MOTOR_L_END: // æ ¡å‡†ç”µæ„Ÿå®Œæˆ
     {
         float dI_by_dt        = (Ialphas[1] - Ialphas[0]) / (float)(CURRENT_MEASURE_PERIOD * num_L_cycles);
         float L               = VOLTAGE_MAX_CALIB / dI_by_dt;
-        motor->parameters.Ls  = fabsf(L * 2.0f / 3.0f); // FIXME »á³öÏÖ¸ºÊıµç¸ĞÁ¿
+        motor->parameters.Ls  = fabsf(L * 2.0f / 3.0f); // FIXME ä¼šå‡ºç°è´Ÿæ•°ç”µæ„Ÿé‡
         FOC_update_current_gain(motor);
 
         phase_set             = 0;
@@ -345,7 +274,7 @@ static void RSLSCalibration(MOTOR_DATA *motor)
     }
     break;
 
-    case CS_DIR_PP_START: // Éè¶¨Çå¿Õ²ÎÊı
+    case CS_DIR_PP_START: // è®¾å®šæ¸…ç©ºå‚æ•°
         FOC_voltage(motor->components.foc, (voltage * time / 2.0f), 0.0f, phase_set);
         if (time >= 2.0f)
         {
@@ -355,7 +284,7 @@ static void RSLSCalibration(MOTOR_DATA *motor)
         }
         break;
 
-    case CS_DIR_PP_LOOP: // Ğ£×¼·½ÏòºÍµç»ú¼«¶ÔÊı
+    case CS_DIR_PP_LOOP: // æ ¡å‡†æ–¹å‘å’Œç”µæœºæå¯¹æ•°
 
         phase_set += calib_phase_vel * CURRENT_MEASURE_PERIOD;
         FOC_voltage(motor->components.foc, voltage, 0.0f, phase_set);
@@ -365,7 +294,7 @@ static void RSLSCalibration(MOTOR_DATA *motor)
         }
         break;
 
-    case CS_DIR_PP_END: // Ğ£×¼·½ÏòºÍµç»ú¼«¶ÔÊıÍê³É
+    case CS_DIR_PP_END: // æ ¡å‡†æ–¹å‘å’Œç”µæœºæå¯¹æ•°å®Œæˆ
     {
         int32_t diff = motor->components.encoder->shadow_count_ - start_count;
 
@@ -391,7 +320,7 @@ static void RSLSCalibration(MOTOR_DATA *motor)
     }
     break;
 
-    case CS_ENCODER_START: // Éè¶¨Çå¿Õ²ÎÊı
+    case CS_ENCODER_START: // è®¾å®šæ¸…ç©ºå‚æ•°
         phase_set             = 0;
         loop_count            = 0;
         sample_count          = 0;
@@ -399,7 +328,7 @@ static void RSLSCalibration(MOTOR_DATA *motor)
         motor->state.Cs_State = CS_ENCODER_CW_LOOP;
         break;
 
-    case CS_ENCODER_CW_LOOP: // Ğ£×¼±àÂëÆ÷£¨Õı×ª£©
+    case CS_ENCODER_CW_LOOP: // æ ¡å‡†ç¼–ç å™¨ï¼ˆæ­£è½¬ï¼‰
         // Test voltage along phase A
         //        FOC_voltage(motor->components.foc, 0, voltage, M_3PI_2);
 
@@ -412,8 +341,8 @@ static void RSLSCalibration(MOTOR_DATA *motor)
         //            p_error_arr = NULL;
         //            motor->components.encoder->calib_valid = true;
         //            motor->state.Cs_State = CS_STATE_IDLE;
-        //            motor->state.Sub_State = SUB_STATE_IDLE;      // ¸Ä±ä×Ó×´Ì¬
-        //            motor->state.State_Mode = STATE_MODE_RUNNING; // ¸Ä±äÖ÷×´Ì¬
+        //            motor->state.Sub_State = SUB_STATE_IDLE;      // æ”¹å˜å­çŠ¶æ€
+        //            motor->state.State_Mode = STATE_MODE_RUNNING; // æ”¹å˜ä¸»çŠ¶æ€
         //        }
 
         if (sample_count < (motor->components.encoder->pole_pairs * SAMPLES_PER_PPAIR))
@@ -444,7 +373,7 @@ static void RSLSCalibration(MOTOR_DATA *motor)
         FOC_voltage(motor->components.foc, voltage, 0, phase_set);
         break;
 
-    case CS_ENCODER_CCW_LOOP: // Ğ£×¼±àÂëÆ÷£¨·´×ª£©
+    case CS_ENCODER_CCW_LOOP: // æ ¡å‡†ç¼–ç å™¨ï¼ˆåè½¬ï¼‰
         if (sample_count >= 0)
         {
             if (time > next_sample_time)
@@ -470,7 +399,7 @@ static void RSLSCalibration(MOTOR_DATA *motor)
         FOC_voltage(motor->components.foc, voltage, 0, phase_set);
         break;
 
-    case CS_ENCODER_END: // Ğ£×¼±àÂëÆ÷Íê³É
+    case CS_ENCODER_END: // æ ¡å‡†ç¼–ç å™¨å®Œæˆ
     {
         // Calculate average offset
         int64_t moving_avg = 0;
@@ -515,7 +444,7 @@ static void RSLSCalibration(MOTOR_DATA *motor)
     }
     break;
 
-    case CS_REPORT_OFFSET_LUT: // Êä³öĞ£×¼½á¹û
+    case CS_REPORT_OFFSET_LUT: // è¾“å‡ºæ ¡å‡†ç»“æœ
         if (sample_count < OFFSET_LUT_NUM)
         {
             if (time > next_sample_time)
@@ -532,10 +461,10 @@ static void RSLSCalibration(MOTOR_DATA *motor)
             motor->state.Sub_State                 = SUB_STATE_IDLE;    
             motor->state.State_Mode                = STATE_MODE_RUNNING; 
             motor->components.encoder->calib_valid = true;
-            PID_clear(&motor->IqPID);
-            PID_clear(&motor->IdPID);
-            PID_clear(&motor->VelPID);
-            PID_clear(&motor->PosPID);
+            PID_clear(motor->IqPID);
+            PID_clear(motor->IdPID);
+            PID_clear(motor->VelPID);
+            PID_clear(motor->PosPID);
         }
         break;
 
@@ -549,17 +478,17 @@ static void MotorInitializeTask(MOTOR_DATA *motor)
 {
     switch (motor->state.Sub_State)
     {
-    case SUB_STATE_IDLE:      // ¿ÕÏĞ×´Ì¬
+    case SUB_STATE_IDLE:      // ç©ºé—²çŠ¶æ€
 
         break;
-    case CURRENT_CALIBRATING: // µçÁ÷½ÃÕı
+    case CURRENT_CALIBRATING: // ç”µæµçŸ«æ­£
         CurrentCalibration(motor);
         break;
-    case RSLS_CALIBRATING:    // µç×èÓëµç¸Ğ½ÃÕı
+    case RSLS_CALIBRATING:    // ç”µé˜»ä¸ç”µæ„ŸçŸ«æ­£
         RSLSCalibration(motor);
         break;
-    case FLUX_CALIBRATING:    // ´ÅÁ´½ÃÕı
-        // ´ıÍêÉÆ
+    case FLUX_CALIBRATING:    // ç£é“¾çŸ«æ­£
+        // å¾…å®Œå–„
         break;
 
     default:
@@ -568,25 +497,25 @@ static void MotorInitializeTask(MOTOR_DATA *motor)
 }
 
 /**
- * @brief FOC¿ØÖÆÈÎÎñ
+ * @brief FOCæ§åˆ¶ä»»åŠ¡
  *
- * ´Ëº¯ÊıÓÃÓÚÖ´ĞĞFOC£¨Field Oriented Control£©¿ØÖÆÈÎÎñ¡£¸ù¾İ¿ØÖÆÄ£Ê½£¬Ñ¡ÔñÏàÓ¦µÄ¿ØÖÆÈÎÎñ¡£
+ * æ­¤å‡½æ•°ç”¨äºæ‰§è¡ŒFOCï¼ˆField Oriented Controlï¼‰æ§åˆ¶ä»»åŠ¡ã€‚æ ¹æ®æ§åˆ¶æ¨¡å¼ï¼Œé€‰æ‹©ç›¸åº”çš„æ§åˆ¶ä»»åŠ¡ã€‚
  *
- * @param motor Ö¸Ïòµç»úÊı¾İ½á¹¹µÄÖ¸Õë
+ * @param motor æŒ‡å‘ç”µæœºæ•°æ®ç»“æ„çš„æŒ‡é’ˆ
  *
- * Á¦¾Ø±Õ»·µÄµ÷½Ú£º
- * 1.Ê×ÏÈQÖáÉè¶¨ÖµÎª0£¬¸øDÖáÉè¶¨ÖµÎªÒ»¸öÖµ£¬È»ºó¼ÆËãºÃpidÖ®ºó²é¿´id²¨ĞÎ£¬·¢ÏÖid»áÓĞÒ»¸ö½×Ô¾ÏìÓ¦£¬¹Û²ìÊÇ·ñÎªÎÒÃÇµÄÉè¶¨Öµ
- * 2.ÔÙ½«QÖáÉèÖÃÎªºÏÊÊÖµ£¬DÖáÉèÖÃÎª0£¬ÓÃÊÖÄó×¡¿´¿´ÏìÓ¦Çé¿ö
+ * åŠ›çŸ©é—­ç¯çš„è°ƒèŠ‚ï¼š
+ * 1.é¦–å…ˆQè½´è®¾å®šå€¼ä¸º0ï¼Œç»™Dè½´è®¾å®šå€¼ä¸ºä¸€ä¸ªå€¼ï¼Œç„¶åè®¡ç®—å¥½pidä¹‹åæŸ¥çœ‹idæ³¢å½¢ï¼Œå‘ç°idä¼šæœ‰ä¸€ä¸ªé˜¶è·ƒå“åº”ï¼Œè§‚å¯Ÿæ˜¯å¦ä¸ºæˆ‘ä»¬çš„è®¾å®šå€¼
+ * 2.å†å°†Qè½´è®¾ç½®ä¸ºåˆé€‚å€¼ï¼ŒDè½´è®¾ç½®ä¸º0ï¼Œç”¨æ‰‹æä½çœ‹çœ‹å“åº”æƒ…å†µ
  *
- * ËÙ¶È±Õ»·µÄµ÷½Ú£º
- * 1.Ê×ÏÈkpÓëki²»ÒªÏà²îÌ«½ü£¬²»È»µç»úµÄµçÁ÷½×Ô¾¾Í»á²»ÎÈ¶¨£¬»á³öÏÖÑÏÖØ¶¶¶¯
- * 2.kpµ÷½ÚÒªÊ±µç»ú²»³öÏÖ¶¶¶¯£¬²¢ÇÒËÙ¶ÈÏìÓ¦ÒªÁéÃô£¬kiÒª±ÈkpĞ¡¼¸¸öÁ¿¼¶
+ * é€Ÿåº¦é—­ç¯çš„è°ƒèŠ‚ï¼š
+ * 1.é¦–å…ˆkpä¸kiä¸è¦ç›¸å·®å¤ªè¿‘ï¼Œä¸ç„¶ç”µæœºçš„ç”µæµé˜¶è·ƒå°±ä¼šä¸ç¨³å®šï¼Œä¼šå‡ºç°ä¸¥é‡æŠ–åŠ¨
+ * 2.kpè°ƒèŠ‚è¦æ—¶ç”µæœºä¸å‡ºç°æŠ–åŠ¨ï¼Œå¹¶ä¸”é€Ÿåº¦å“åº”è¦çµæ•ï¼Œkiè¦æ¯”kpå°å‡ ä¸ªé‡çº§
  *
- * Î»ÖÃ±Õ»·µÄµ÷½Ú£º
- * 1.¿´ÏàÓ¦ËÙ¶ÈÒÔ¼°ÊÇ·ñÓĞ¹ı³å
+ * ä½ç½®é—­ç¯çš„è°ƒèŠ‚ï¼š
+ * 1.çœ‹ç›¸åº”é€Ÿåº¦ä»¥åŠæ˜¯å¦æœ‰è¿‡å†²
  */
-#define TORQUE_ADJUST      0 // Á¦¾Ø±Õ»·DÖáµ÷½Ú
-#define TORQUE_AND_CURRENT 0 // Á¦¾Ø±Õ»·ÓëµçÁ÷±Õ»·
+#define TORQUE_ADJUST      0 // åŠ›çŸ©é—­ç¯Dè½´è°ƒèŠ‚
+#define TORQUE_AND_CURRENT 0 // åŠ›çŸ©é—­ç¯ä¸ç”µæµé—­ç¯
 
 static void MotorControlTask(MOTOR_DATA *motor)
 
@@ -596,13 +525,13 @@ static void MotorControlTask(MOTOR_DATA *motor)
 
 	switch (motor->state.Control_Mode)
 	{
-		case CONTROL_MODE_OPEN: // ËÙ¶ÈµçÑ¹¿ª»·
+		case CONTROL_MODE_OPEN: // é€Ÿåº¦ç”µå‹å¼€ç¯
 		{
-			OpenControlMode(motor, 5);
+			OpenControlMode(motor, 5,0.0001);
 		}
 			break;
 
-		case CONTROL_MODE_TORQUE: // Á¦¾Ø±Õ»·£¨¿ÕÔØÊ±µçÁ÷Ğ¡£¬ÄÃÊÖÄó×¡¶Â×ªÊ±µçÁ÷´ïµ½Ä¿±êµçÁ÷£©
+		case CONTROL_MODE_TORQUE: // åŠ›çŸ©é—­ç¯ï¼ˆç©ºè½½æ—¶ç”µæµå°ï¼Œæ‹¿æ‰‹æä½å µè½¬æ—¶ç”µæµè¾¾åˆ°ç›®æ ‡ç”µæµï¼‰
 		{
 			SetPIDLimit(motor, 0.7f, CURRENT_PID_MAX_OUT, 0.0f, 0.0f, 0.0f);
 
@@ -634,14 +563,14 @@ static void MotorControlTask(MOTOR_DATA *motor)
 		}
 			break;
 
-		case CONTROL_MODE_VELOCITY: // ËÙ¶È->Á¦¾Ø±Õ»·
+		case CONTROL_MODE_VELOCITY: // é€Ÿåº¦->åŠ›çŸ©é—­ç¯
 		{
 			SetPIDLimit(motor, CURRENT_PID_MAX_OUT, CURRENT_PID_MAX_OUT, VEL_PID_MAX_OUT, VEL_PID_MAX_OUT, 0.0f);
 			motor->components.foc->theta = motor->components.encoder->phase_;
 		}
 			break;
 
-		case CONTROL_MODE_POSITION: // Î»ÖÃ->ËÙ¶È->Á¦¾Ø±Õ»·
+		case CONTROL_MODE_POSITION: // ä½ç½®->é€Ÿåº¦->åŠ›çŸ©é—­ç¯
 		{
 			SetPIDLimit(motor, CURRENT_PID_MAX_OUT, CURRENT_PID_MAX_OUT, VEL_PID_MAX_OUT, VEL_PID_MAX_OUT,
 					POS_PID_MAX_OUT);
@@ -649,7 +578,7 @@ static void MotorControlTask(MOTOR_DATA *motor)
 		}
 			break;
 
-		case CONTROL_MODE_VELOCITY_RAMP: // ËÙ¶È->Á¦¾ØÌİ¶È±Õ»·
+		case CONTROL_MODE_VELOCITY_RAMP: // é€Ÿåº¦->åŠ›çŸ©æ¢¯åº¦é—­ç¯
 		{
 			SetPIDLimit(motor, CURRENT_PID_MAX_OUT, CURRENT_PID_MAX_OUT, VEL_PID_MAX_OUT, VEL_PID_MAX_OUT,
 					POS_PID_MAX_OUT);
@@ -662,7 +591,7 @@ static void MotorControlTask(MOTOR_DATA *motor)
 		}
 			break;
 
-		case CONTROL_MODE_POSITION_RAMP: // Î»ÖÃ->ËÙ¶È->Á¦¾ØÌİ¶È±Õ»·
+		case CONTROL_MODE_POSITION_RAMP: // ä½ç½®->é€Ÿåº¦->åŠ›çŸ©æ¢¯åº¦é—­ç¯
 		{
 			SetPIDLimit(motor, CURRENT_PID_MAX_OUT, CURRENT_PID_MAX_OUT, VEL_PID_MAX_OUT, VEL_PID_MAX_OUT,
 					POS_PID_MAX_OUT);
@@ -710,7 +639,7 @@ static void MotorControlTask(MOTOR_DATA *motor)
 			break;
 	}
 
-    // µçÁ÷»·20khz£¬ËÙ¶ÈÓëÎ»ÖÃ5khz£¨ËÙ¶ÈÓëÎ»ÖÃ±Õ»·£ºÄ¿±êµçÁ÷ÊÇÍ¨¹ıÎ»ÖÃºÍËÙ¶ÈµÄµ÷½Ú×Ô¶¯Éè¶¨µÄ£©
+    // ç”µæµç¯20khzï¼Œé€Ÿåº¦ä¸ä½ç½®5khzï¼ˆé€Ÿåº¦ä¸ä½ç½®é—­ç¯ï¼šç›®æ ‡ç”µæµæ˜¯é€šè¿‡ä½ç½®å’Œé€Ÿåº¦çš„è°ƒèŠ‚è‡ªåŠ¨è®¾å®šçš„ï¼‰
     if (motor->state.Control_Mode > CONTROL_MODE_OPEN)
     {
         commonFOCOperations(motor->components.foc);
@@ -723,7 +652,7 @@ static void MotorControlTask(MOTOR_DATA *motor)
 
                 if (motor->state.Control_Mode == CONTROL_MODE_POSITION)
                 {
-                    vel_set = PID_Calc(&motor->PosPID, motor->components.encoder->pos_estimate_, motor->Controller.input_position);
+                    vel_set = PID_Calc(motor->PosPID, motor->components.encoder->pos_estimate_, motor->Controller.input_position);
 					vel_set = CLAMP(vel_set, -motor->Controller.input_velocity, +motor->Controller.input_velocity);
                 }
                 else if (motor->state.Control_Mode == CONTROL_MODE_VELOCITY)
@@ -731,7 +660,7 @@ static void MotorControlTask(MOTOR_DATA *motor)
                     vel_set = motor->Controller.input_velocity;
 					vel_set = CLAMP(vel_set, -motor->Controller.vel_limit, +motor->Controller.vel_limit);
                 }
-                motor->components.foc->iq_set            = PID_Calc(&motor->VelPID, motor->components.encoder->vel_estimate_, vel_set);
+                motor->components.foc->iq_set            = PID_Calc(motor->VelPID, motor->components.encoder->vel_estimate_, vel_set);
                 motor->components.foc->id_set            = 0.0f;
             }
         }
@@ -743,7 +672,7 @@ static void MotorControlTask(MOTOR_DATA *motor)
 
                 if (motor->state.Control_Mode == CONTROL_MODE_POSITION_RAMP)
                 {
-                    vel_set = PID_Calc(&motor->PosPID, motor->components.encoder->pos_estimate_, motor->Controller.pos_setpoint) + motor->Controller.vel_setpoint;
+                    vel_set = PID_Calc(motor->PosPID, motor->components.encoder->pos_estimate_, motor->Controller.pos_setpoint) + motor->Controller.vel_setpoint;
                     vel_set = CLAMP(vel_set, -motor->Controller.input_velocity, +motor->Controller.input_velocity);
                 }
                 else if (motor->state.Control_Mode == CONTROL_MODE_VELOCITY_RAMP)
@@ -752,7 +681,7 @@ static void MotorControlTask(MOTOR_DATA *motor)
 					vel_set = CLAMP(vel_set, -motor->Controller.vel_limit, +motor->Controller.vel_limit);
                 }
                 motor->components.encoder->vel_estimate_ = CLAMP(motor->components.encoder->vel_estimate_, -motor->Controller.vel_limit, +motor->Controller.vel_limit);
-                motor->components.foc->iq_set            = PID_Calc(&motor->VelPID, motor->components.encoder->vel_estimate_, vel_set) + motor->Controller.torque_setpoint;
+                motor->components.foc->iq_set            = PID_Calc(motor->VelPID, motor->components.encoder->vel_estimate_, vel_set) + motor->Controller.torque_setpoint;
                 motor->components.foc->id_set            = 0.0f;
             }
         }
@@ -760,45 +689,45 @@ static void MotorControlTask(MOTOR_DATA *motor)
         motor->components.foc->iq_set = CLAMP(motor->components.foc->iq_set, -motor->Controller.current_limit, +motor->Controller.current_limit);
         motor->components.foc->i_q    = CLAMP(motor->components.foc->i_q, -motor->Controller.current_limit, +motor->Controller.current_limit);
 
-        motor->components.foc->v_q    = PID_Calc(&motor->IqPID, motor->components.foc->i_q, motor->components.foc->iq_set);
-        motor->components.foc->v_d    = PID_Calc(&motor->IdPID, motor->components.foc->i_d, motor->components.foc->id_set);
+        motor->components.foc->v_q    = PID_Calc(motor->IqPID, motor->components.foc->i_q, motor->components.foc->iq_set);
+        motor->components.foc->v_d    = PID_Calc(motor->IdPID, motor->components.foc->i_d, motor->components.foc->id_set);
         commonInverseFOCOperations(motor->components.foc);
     }
 }
 
 /**
- * @brief µç»ú×´Ì¬¿ØÖÆÈÎÎñ
+ * @brief ç”µæœºçŠ¶æ€æ§åˆ¶ä»»åŠ¡
  *
- * µçÁ÷»·20khz£¬ËÙ¶ÈÓëÎ»ÖÃ5khz
+ * ç”µæµç¯20khzï¼Œé€Ÿåº¦ä¸ä½ç½®5khz
  *
- * @param motor Ö¸Ïò°üº¬µç»ú×´Ì¬ºÍ¿ØÖÆÊı¾İµÄ½á¹¹ÌåÖ¸Õë
+ * @param motor æŒ‡å‘åŒ…å«ç”µæœºçŠ¶æ€å’Œæ§åˆ¶æ•°æ®çš„ç»“æ„ä½“æŒ‡é’ˆ
  */
 
 void MotorStateTask(MOTOR_DATA *motor)
 {
     switch (motor->state.State_Mode)
     {
-    case STATE_MODE_IDLE: // ¿ÕÏĞÄ£Ê½
-        PID_clear(&motor->IqPID);
-        PID_clear(&motor->IdPID);
-        PID_clear(&motor->VelPID);
-        PID_clear(&motor->PosPID);
+    case STATE_MODE_IDLE: // ç©ºé—²æ¨¡å¼
+        PID_clear(motor->IqPID);
+        PID_clear(motor->IdPID);
+        PID_clear(motor->VelPID);
+        PID_clear(motor->PosPID);
         FOC_reset(motor->components.foc);
         Foc_Pwm_LowSides();
-        motor->state.State_Mode = STATE_MODE_DETECTING;
-        motor->state.Sub_State  = CURRENT_CALIBRATING;
+//        motor->state.State_Mode = STATE_MODE_DETECTING;
+//        motor->state.Sub_State  = CURRENT_CALIBRATING;
         break;
-    case STATE_MODE_DETECTING: // µç»ú½ÃÕıÄ£Ê½
+    case STATE_MODE_DETECTING: // ç”µæœºçŸ«æ­£æ¨¡å¼
         MotorInitializeTask(motor);
         break;
-    case STATE_MODE_RUNNING: // ÔËĞĞÄ£Ê½
+    case STATE_MODE_RUNNING: // è¿è¡Œæ¨¡å¼
         MotorControlTask(motor);
         break;
-    case STATE_MODE_GUARD: // ÊØ»¤Ä£Ê½
-        PID_clear(&motor->IqPID);
-        PID_clear(&motor->IdPID);
-        PID_clear(&motor->VelPID);
-        PID_clear(&motor->PosPID);
+    case STATE_MODE_GUARD: // å®ˆæŠ¤æ¨¡å¼
+        PID_clear(motor->IqPID);
+        PID_clear(motor->IdPID);
+        PID_clear(motor->VelPID);
+        PID_clear(motor->PosPID);
         FOC_reset(motor->components.foc);
         Foc_Pwm_LowSides();
         break;
@@ -806,23 +735,23 @@ void MotorStateTask(MOTOR_DATA *motor)
 }
 
 /**
- * @brief µç»úÊØ»¤ÈÎÎñ
+ * @brief ç”µæœºå®ˆæŠ¤ä»»åŠ¡
  *
- * ´Ëº¯ÊıÓÃÓÚÖ´ĞĞµç»úµÄÊØ»¤ÈÎÎñ¡£
+ * æ­¤å‡½æ•°ç”¨äºæ‰§è¡Œç”µæœºçš„å®ˆæŠ¤ä»»åŠ¡ã€‚
  *
- * @param motor Ö¸Ïò°üº¬µç»ú×´Ì¬ºÍ¿ØÖÆÊı¾İµÄ½á¹¹ÌåÖ¸Õë
+ * @param motor æŒ‡å‘åŒ…å«ç”µæœºçŠ¶æ€å’Œæ§åˆ¶æ•°æ®çš„ç»“æ„ä½“æŒ‡é’ˆ
  */
 void MotorGuardTask(MOTOR_DATA *motor)
 {
     if (motor->state.State_Mode == STATE_MODE_IDLE || motor->state.State_Mode == STATE_MODE_DETECTING)
     {
-        RGB_DisplayColorById(9); // ÁÁ×ÏµÆÏÔÊ¾ÕıÔÚĞ£×¼
+//        RGB_DisplayColorById(9); // äº®ç´«ç¯æ˜¾ç¤ºæ­£åœ¨æ ¡å‡†
     }
     else if (motor->state.State_Mode == STATE_MODE_RUNNING)
     {
-        RGB_DisplayColorById(3); // ÁÁÀ¶µÆÏÔÊ¾Õı³£ÔËĞĞ
+//        RGB_DisplayColorById(3); // äº®è“ç¯æ˜¾ç¤ºæ­£å¸¸è¿è¡Œ
 
-        // ¼ì²éµç³ØµçÑ¹ÊÇ·ñ¹ıÑ¹»òÇ·Ñ¹
+        // æ£€æŸ¥ç”µæ± ç”µå‹æ˜¯å¦è¿‡å‹æˆ–æ¬ å‹
         if (motor->components.foc->vbus <= BATVEL_MIN_LIMIT)
         {
             motor->state.Fault_State = FAULT_STATE_UNDER_VOLTAGE;
@@ -834,21 +763,21 @@ void MotorGuardTask(MOTOR_DATA *motor)
             motor->state.State_Mode  = STATE_MODE_GUARD;
         }
 
-        // ¼ì²éµç»úµçÁ÷ÊÇ·ñ¹ıÁ÷
+        // æ£€æŸ¥ç”µæœºç”µæµæ˜¯å¦è¿‡æµ
         else if ((motor->components.foc->i_q >= MOTOR_CURRENT_LIMIT) || (motor->components.foc->i_q <= -MOTOR_CURRENT_LIMIT))
         {
             motor->state.Fault_State = FAULT_STATE_OVER_CURRENT;
             motor->state.State_Mode  = STATE_MODE_GUARD;
         }
 
-        // ¼ì²éµç»úËÙ¶ÈÊÇ·ñ³¬ËÙ
+        // æ£€æŸ¥ç”µæœºé€Ÿåº¦æ˜¯å¦è¶…é€Ÿ
         else if (fabs(motor->components.encoder->vel_estimate_) >= SPEED_MAX_LIMIT)
         {
             motor->state.Fault_State = FAULT_STATE_SPEEDING;
             motor->state.State_Mode  = STATE_MODE_GUARD;
         }
 
-        // ¼ì²émosÎÂ¶ÈÊÇ·ñ¹ıÈÈ
+        // æ£€æŸ¥mosæ¸©åº¦æ˜¯å¦è¿‡çƒ­
         else if (motor->components.current->Temp_Result >= TEMP_MAX_LIMIT)
         {
             motor->state.Fault_State = FAULT_STATE_OVER_TEMPERATURE;
@@ -857,6 +786,6 @@ void MotorGuardTask(MOTOR_DATA *motor)
     }
     else if (motor->state.State_Mode == STATE_MODE_GUARD)
     {
-        RGB_DisplayColorById(0); // ÁÁºìµÆÏÔÊ¾¹ÊÕÏ
+//        RGB_DisplayColorById(0); // äº®çº¢ç¯æ˜¾ç¤ºæ•…éšœ
     }
 }

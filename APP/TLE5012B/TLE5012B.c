@@ -7,7 +7,14 @@
 
 #include "TLE5012B.h"
 #include "stm32g4xx_hal.h"
+#include "stm32g431xx.h"
 #include "string.h"
+
+
+#define TLE5012B_CS_GPIO_Port GPIOA
+#define TLE5012B_CS_Pin GPIO_PIN_4
+
+
 
 uint16_t _command[2];                      //!< \brief  command write data [0] = command [1] = data to write
 uint16_t _received[MAX_REGISTER_MEM];      //!< \brief fetched data from sensor with last word = safety word
@@ -151,6 +158,83 @@ AddressField_t addrFields[] = { { REG_STAT, 1 },    //!< \brief STAT status regi
 
 safetyWord_t safetyword;
 
+
+
+/*
+* @brief Initialize the TLE5012B sensor
+*/
+void TLE5012B_Init()
+{
+extern SPI_HandleTypeDef hspi1;
+  hspi1.Instance = SPI1;
+  hspi1.Init.Mode = SPI_MODE_MASTER;
+  hspi1.Init.Direction = SPI_DIRECTION_1LINE;
+  hspi1.Init.DataSize = SPI_DATASIZE_16BIT;
+  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
+  hspi1.Init.CLKPhase = SPI_PHASE_2EDGE;
+  hspi1.Init.NSS = SPI_NSS_SOFT;
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_32;
+  hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
+  hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
+  hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  hspi1.Init.CRCPolynomial = 7;
+  hspi1.Init.CRCLength = SPI_CRC_LENGTH_DATASIZE;
+  hspi1.Init.NSSPMode = SPI_NSS_PULSE_DISABLE;
+
+  hspi1.MspInitCallback=TLE5012B_GPIO_Init;
+  hspi1.MspDeInitCallback=TLE5012B_DeInit;
+
+  if (HAL_SPI_Init(&hspi1) != HAL_OK)
+  {
+    Encoder_Error_Handler();
+  }
+
+
+
+}
+void TLE5012B_GPIO_Init()
+{
+	 GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 
+  /* USER CODE BEGIN SPI1_MspInit 0 */
+
+  /* USER CODE END SPI1_MspInit 0 */
+    /* SPI1 clock enable */
+    __HAL_RCC_SPI1_CLK_ENABLE();
+
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    /**SPI1 GPIO Configuration
+    PA5     ------> SPI1_SCK
+    PA7     ------> SPI1_MOSI
+    */
+    GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_7;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /* USER CODE BEGIN SPI1_MspInit 1 */
+
+  /* USER CODE END SPI1_MspInit 1 */
+  
+}
+void TLE5012B_DeInit()
+{
+	    /* Peripheral clock disable */
+    __HAL_RCC_SPI1_CLK_DISABLE();
+
+    /**SPI1 GPIO Configuration
+    PA5     ------> SPI1_SCK
+    PA6     ------> SPI1_MISO
+    PA7     ------> SPI1_MOSI
+    */
+    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_5|GPIO_PIN_7);
+	/******SPI1_CS Pin 
+	PA4	     ------>SPI1  CS			
+	*/
+	HAL_GPIO_DeInit(TLE5012B_CS_GPIO_Port,TLE5012B_CS_Pin);
+}
 /*
  * @private declaration
  */
@@ -422,7 +506,7 @@ uint8_t getSecondByte(uint16_t twoByteWord)
  */
 uint8_t crc8(uint8_t *data, uint8_t length)
 {
-	uint32_t crc;
+	uint32_t crc=0;
 	int16_t i, bit;
 
 	crc = CRC_SEED;

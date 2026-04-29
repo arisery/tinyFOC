@@ -71,7 +71,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 void putc ( void* p, char c)
 {
 	extern UART_HandleTypeDef huart1;
-	HAL_UART_Transmit(&huart1,&c,1,1);
+	HAL_UART_Transmit(&huart1,(uint8_t*)&c,1,1);
 }
 /*
  * Implementation

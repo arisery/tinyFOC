@@ -7,8 +7,8 @@
 
 #ifndef SIMULATION_IIC_SIMULATION_IIC_H_
 #define SIMULATION_IIC_SIMULATION_IIC_H_
-
 #include "main.h"
+
 void Simulate_IIC_GPIO_Init(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin,uint8_t mode);
 void delayus(uint32_t us);
 void iic_init(void);

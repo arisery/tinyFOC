@@ -3,424 +3,411 @@
 #include "arm_math.h"
 #include "encoder.h"
 #include "PID.h"
-// È«¾Ö±äÁ¿£¬°üº¬µç»úÏà¹ØÊý¾Ý
-FOC_DATA foc_data = {
-    .inv_vbus                = INVBATVEL,                 // ·´À¡µçÑ¹
-    .vd_set                  = 0.0f,                      // d ÖáµçÑ¹ÉèÖÃ
-    .vq_set                  = 0.0f,                      // q ÖáµçÑ¹ÉèÖÃ
-    .id_set                  = 0.0f,                      // d ÖáµçÁ÷ÉèÖÃ
-    .iq_set                  = MOTOR_INPUT_CURRENT,       // q ÖáµçÁ÷ÉèÖÃ
-    .i_d_filt                = 0.0f,                      // µÍÍ¨ÂË²¨ºóµÄ d ÖáµçÁ÷
-    .i_q_filt                = 0.0f,                      // µÍÍ¨ÂË²¨ºóµÄ q ÖáµçÁ÷
-    .i_bus                   = 0.0f,                      // ×ÜµçÁ÷
-    .i_bus_filt              = 0.0f,                      // µÍÍ¨ÂË²¨ºóµÄ×ÜµçÁ÷
-    .power_filt              = 0.0f,                      // µÍÍ¨ÂË²¨ºóµÄ×Ü¹¦ÂÊ
-    .current_ctrl_integral_d = 0.0f,                      // d ÖáµçÁ÷»·»ý·ÖÖµ
-    .current_ctrl_integral_q = 0.0f,                      // q ÖáµçÁ÷»·»ý·ÖÖµ
-    .current_ctrl_p_gain     = MOTOR_CURRENT_CTRL_P_GAIN, // µçÁ÷»·ÔöÒæ£¬ÔÚÐ£×¼¹ý³ÌÖÐ×Ô¶¯¼ÆËãµÃ³ö£¬Ò²¿É×ÔÐÐÉèÖÃ (Auto)
-    .current_ctrl_i_gain     = MOTOR_CURRENT_CTRL_I_GAIN, // µçÁ÷»·»ý·ÖÔöÒæ£¬ÔÚÐ£×¼¹ý³ÌÖÐ×Ô¶¯¼ÆËãµÃ³ö£¬Ò²¿É×ÔÐÐÉèÖÃ (Auto)
+#include "main.h"
+// å…¨å±€å˜é‡ï¼ŒåŒ…å«ç”µæœºç›¸å…³æ•°æ?FOC_DATA foc_data = { .inv_vbus = INVBATVEL,                 // åé¦ˆç”µåŽ‹
+		.vd_set = 0.0f,                      // d è½´ç”µåŽ‹è®¾ç½?		.vq_set = 0.0f,                      // q è½´ç”µåŽ‹è®¾ç½?		.id_set = 0.0f,                      // d è½´ç”µæµè®¾ç½?		.iq_set = MOTOR_INPUT_CURRENT,       // q è½´ç”µæµè®¾ç½?		.i_d_filt = 0.0f,                      // ä½Žé€šæ»¤æ³¢åŽçš?d è½´ç”µæµ?		.i_q_filt = 0.0f,                      // ä½Žé€šæ»¤æ³¢åŽçš?q è½´ç”µæµ?		.i_bus = 0.0f,                      // æ€»ç”µæµ?		.i_bus_filt = 0.0f,                      // ä½Žé€šæ»¤æ³¢åŽçš„æ€»ç”µæµ?		.power_filt = 0.0f,                      // ä½Žé€šæ»¤æ³¢åŽçš„æ€»åŠŸçŽ?		.current_ctrl_integral_d = 0.0f,                      // d è½´ç”µæµçŽ¯ç§¯åˆ†å€?		.current_ctrl_integral_q = 0.0f,                      // q è½´ç”µæµçŽ¯ç§¯åˆ†å€?		.current_ctrl_p_gain = MOTOR_CURRENT_CTRL_P_GAIN, // ç”µæµçŽ¯å¢žç›Šï¼Œåœ¨æ ¡å‡†è¿‡ç¨‹ä¸­è‡ªåŠ¨è®¡ç®—å¾—å‡ºï¼Œä¹Ÿå¯è‡ªè¡Œè®¾ç½?(Auto)
+		.current_ctrl_i_gain = MOTOR_CURRENT_CTRL_I_GAIN, // ç”µæµçŽ¯ç§¯åˆ†å¢žç›Šï¼Œåœ¨æ ¡å‡†è¿‡ç¨‹ä¸­è‡ªåŠ¨è®¡ç®—å¾—å‡ºï¼Œä¹Ÿå¯è‡ªè¡Œè®¾ç½?(Auto)
+		};
+static PHASE_MAP_ORDER g_phase_map = PHASE_MAP_ABC;
+
+static const uint8_t k_phase_permutation[PHASE_MAP_COUNT][3] = {
+    {0, 1, 2},
+    {0, 2, 1},
+    {1, 0, 2},
+    {1, 2, 0},
+    {2, 0, 1},
+    {2, 1, 0}
 };
+
+static const char *k_phase_map_name[PHASE_MAP_COUNT] = {"ABC", "ACB", "BAC", "BCA", "CAB", "CBA"};
+
+static void BLDC_WriteObjectDuty(float obj_a, float obj_b, float obj_c)
+{
+    set_dtc_a((uint16_t)(CLAMP(obj_a, 0.0f, 1.0f) * PWM_ARR));
+    set_dtc_b((uint16_t)(CLAMP(obj_b, 0.0f, 1.0f) * PWM_ARR));
+    set_dtc_c((uint16_t)(CLAMP(obj_c, 0.0f, 1.0f) * PWM_ARR));
+}
+
+void BLDC_SetPhaseMap(PHASE_MAP_ORDER map)
+{
+    if ((map < PHASE_MAP_ABC) || (map >= PHASE_MAP_COUNT))
+    {
+        return;
+    }
+    g_phase_map = map;
+}
+
+PHASE_MAP_ORDER BLDC_GetPhaseMap(void)
+{
+    return g_phase_map;
+}
+
+const char *BLDC_GetPhaseMapName(PHASE_MAP_ORDER map)
+{
+    if ((map < PHASE_MAP_ABC) || (map >= PHASE_MAP_COUNT))
+    {
+        return "UNKNOWN";
+    }
+    return k_phase_map_name[map];
+}
+
 
 void FOC_reset(FOC_DATA *foc)
 {
-    foc->i_d                 = 0.0f;
-    foc->i_q                 = 0.0f;
-    foc->current_ctrl_p_gain = 0.0f;
-    foc->current_ctrl_i_gain = 0.0f;
+	foc->i_d = 0.0f;
+	foc->i_q = 0.0f;
+	foc->current_ctrl_p_gain = 0.0f;
+	foc->current_ctrl_i_gain = 0.0f;
 }
 
 /**
- * @brief Æô¶¯PWMÊä³ö
+ * @brief å¯åŠ¨PWMè¾“å‡º
  *
- * Æô¶¯¶¨Ê±Æ÷Í¨µÀ1¡¢2¡¢3µÄPWMÊä³ö£¬ÓÃÓÚ¿ØÖÆµç»úÈýÏàµçÁ÷¡£
- *
+ * å¯åŠ¨å®šæ—¶å™¨é€šé“1ã€?ã€?çš„PWMè¾“å‡ºï¼Œç”¨äºŽæŽ§åˆ¶ç”µæœºä¸‰ç›¸ç”µæµã€? *
  * @param
  */
 void Foc_Pwm_Start(void)
 {
 	HAL_GPIO_WritePin(MOTOR_ENABLE_GPIO_Port, MOTOR_ENABLE_Pin, GPIO_PIN_SET);
-	__HAL_TIM_SET_AUTORELOAD(&htim1,PWM_ARR);
-    set_dtc_a(PWM_ARR >> 1); // ÉèÖÃÍ¨µÀ1µÄÕ¼¿Õ±È
-    set_dtc_b(PWM_ARR >> 1); // ÉèÖÃÍ¨µÀ2µÄÕ¼¿Õ±È
-    set_dtc_c(PWM_ARR >> 1); // ÉèÖÃÍ¨µÀ3µÄÕ¼¿Õ±È
+	__HAL_TIM_SET_AUTORELOAD(&htim1, PWM_ARR);
+	set_dtc_a(PWM_ARR >> 1); // è®¾ç½®é€šé“1çš„å ç©ºæ¯”
+	set_dtc_b(PWM_ARR >> 1); // è®¾ç½®é€šé“2çš„å ç©ºæ¯”
+	set_dtc_c(PWM_ARR >> 1); // è®¾ç½®é€šé“3çš„å ç©ºæ¯”
 
-    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
-   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
-    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
 
-
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
-
+	HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
+	HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
+	HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
 
 }
 
 /**
- * @brief Í£Ö¹PWMÊä³ö
+ * @brief åœæ­¢PWMè¾“å‡º
  *
- * Í£Ö¹¶¨Ê±Æ÷Í¨µÀ1¡¢2¡¢3µÄPWMÊä³ö£¬ÓÃÓÚ¿ØÖÆµç»úÈýÏàµçÁ÷¡£
- *
+ * åœæ­¢å®šæ—¶å™¨é€šé“1ã€?ã€?çš„PWMè¾“å‡ºï¼Œç”¨äºŽæŽ§åˆ¶ç”µæœºä¸‰ç›¸ç”µæµã€? *
  * @param
  */
 void Foc_Pwm_Stop(void)
 {
 	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_6, GPIO_PIN_RESET);
-    HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_1);
-    HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_2);
-    HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
-    HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_4);
+	HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
+	HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_4);
 
-    HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_1);
-    HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_2);
-    HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_3);
+	HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_1);
+	HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_2);
+	HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_3);
 }
 
 void Foc_Pwm_LowSides(void)
 {
-    /* Set all duty to 0% */
-    set_dtc_a(0); // ÉèÖÃÍ¨µÀ1µÄÕ¼¿Õ±È
-    set_dtc_b(0); // ÉèÖÃÍ¨µÀ2µÄÕ¼¿Õ±È
-    set_dtc_c(0); // ÉèÖÃÍ¨µÀ3µÄÕ¼¿Õ±È
+	/* Set all duty to 0% */
+	set_dtc_a(0); // è®¾ç½®é€šé“1çš„å ç©ºæ¯”
+	set_dtc_b(0); // è®¾ç½®é€šé“2çš„å ç©ºæ¯”
+	set_dtc_c(0); // è®¾ç½®é€šé“3çš„å ç©ºæ¯”
 
-    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
-    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
-    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
+	HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
+	HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
+	HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
 }
 
 /**
- * @brief ÉèÖÃPWMÕ¼¿Õ±È
- *
- * ¸ù¾ÝÊäÈëÖµÉèÖÃÈý¸öÍ¨µÀµÄPWMÕ¼¿Õ±È£¬ÓÃÓÚ¿ØÖÆµç»ú×ªËÙºÍ×ªÏò¡£
- *
- * @param dtc_a Í¨µÀ1µÄÕ¼¿Õ±ÈÖµ£¨0-100%£©
- * @param dtc_b Í¨µÀ2µÄÕ¼¿Õ±ÈÖµ£¨0-100%£©
- * @param dtc_c Í¨µÀ3µÄÕ¼¿Õ±ÈÖµ£¨0-100%£©
- */
+ * @brief è®¾ç½®PWMå ç©ºæ¯? *
+ * æ ¹æ®è¾“å…¥å€¼è®¾ç½®ä¸‰ä¸ªé€šé“çš„PWMå ç©ºæ¯”ï¼Œç”¨äºŽæŽ§åˆ¶ç”µæœºè½¬é€Ÿå’Œè½¬å‘ã€? *
+ * @param dtc_a é€šé“1çš„å ç©ºæ¯”å€¼ï¼ˆ0-100%ï¼? * @param dtc_b é€šé“2çš„å ç©ºæ¯”å€¼ï¼ˆ0-100%ï¼? * @param dtc_c é€šé“3çš„å ç©ºæ¯”å€¼ï¼ˆ0-100%ï¼? */
+
 void SetPwm(FOC_DATA *foc)
 {
-    // ÉèÖÃ¸÷¸öÍ¨µÀ¶ÔÓ¦¼Ä´æÆ÷±È½ÏÖµ£¬ÊµÏÖPWMÊä³öµ÷Õû
-    set_dtc_a((uint16_t)(foc->dtc_a * PWM_ARR)); // ÉèÖÃÍ¨µÀ1µÄÕ¼¿Õ±È
-    set_dtc_b((uint16_t)(foc->dtc_b * PWM_ARR)); // ÉèÖÃÍ¨µÀ2µÄÕ¼¿Õ±È
-    set_dtc_c((uint16_t)(foc->dtc_c * PWM_ARR)); // ÉèÖÃÍ¨µÀ3µÄÕ¼¿Õ±È
+    float phase_duty[3];
+    const uint8_t *perm;
+
+    phase_duty[0] = foc->dtc_a;
+    phase_duty[1] = foc->dtc_b;
+    phase_duty[2] = foc->dtc_c;
+
+    perm = k_phase_permutation[g_phase_map];
+    BLDC_WriteObjectDuty(phase_duty[perm[0]], phase_duty[perm[1]], phase_duty[perm[2]]);
 }
 
 /**
- * @brief ¼ÆËãÕýÏÒºÍÓàÏÒÖµ
- *
- * ¼ÆËãµç½Ç¶È theta ¶ÔÓ¦µÄ sin ºÍ cos Öµ
- *
- * @param foc Ö¸Ïòµç»úÊý¾Ý½á¹¹µÄÖ¸Õë
- */
+ * @brief è®¡ç®—æ­£å¼¦å’Œä½™å¼¦å€? *
+ * è®¡ç®—ç”µè§’åº?theta å¯¹åº”çš?sin å’?cos å€? *
+ * @param foc æŒ‡å‘ç”µæœºæ•°æ®ç»“æž„çš„æŒ‡é’? */
 void Sin_Cos_Val(FOC_DATA *foc)
 {
-    foc->sin_val = arm_sin_f32(foc->theta); // ¼ÆËãÕýÏÒÖµ
-    foc->cos_val = arm_cos_f32(foc->theta); // ¼ÆËãÓàÏÒÖµ
-}
+	foc->sin_val = arm_sin_f32(foc->theta); // è®¡ç®—æ­£å¼¦å€?	foc->cos_val = arm_cos_f32(foc->theta); // è®¡ç®—ä½™å¼¦å€?}
 
 /**
- * @brief Clarke±ä»»
+ * @brief Clarkeå˜æ¢
  *
- * Clarke±ä»»½«ÈýÏàµçÁ÷×ª»»Îª Alpha-Beta ×ø±êÏµÏÂµÄµçÁ÷
- *
- * @param foc Ö¸Ïòµç»úÊý¾Ý½á¹¹µÄÖ¸Õë
- */
+ * Clarkeå˜æ¢å°†ä¸‰ç›¸ç”µæµè½¬æ¢ä¸º Alpha-Beta åæ ‡ç³»ä¸‹çš„ç”µæµ? *
+ * @param foc æŒ‡å‘ç”µæœºæ•°æ®ç»“æž„çš„æŒ‡é’? */
 void Clarke(FOC_DATA *foc)
 {
-    foc->i_alpha = foc->i_a;                            // ¦ÁÖáµçÁ÷µÈÓÚaÏàµçÁ÷
-    foc->i_beta  = (foc->i_b - foc->i_c) * ONE_BY_SQRT3; // ¦ÂÖáµçÁ÷¼ÆËã£¬Ê¹ÓÃ¡Ì3µÄµ¹Êý½øÐÐ¹éÒ»»¯
-}
+	foc->i_alpha = foc->i_a;                            // Î±è½´ç”µæµç­‰äºŽaç›¸ç”µæµ?	foc->i_beta = (foc->i_b - foc->i_c) * ONE_BY_SQRT3; // Î²è½´ç”µæµè®¡ç®—ï¼Œä½¿ç”¨âˆ?çš„å€’æ•°è¿›è¡Œå½’ä¸€åŒ?}
 
 /**
- * @brief ÄæClarke±ä»»
+ * @brief é€†Clarkeå˜æ¢
  *
- * ÄæClarke±ä»»½« Alpha-Beta ×ø±êÏµÏÂµÄµçÑ¹×ª»»ÎªÈýÏàµçÑ¹
+ * é€†Clarkeå˜æ¢å°?Alpha-Beta åæ ‡ç³»ä¸‹çš„ç”µåŽ‹è½¬æ¢ä¸ºä¸‰ç›¸ç”µåŽ‹
  *
- * @param foc Ö¸Ïòµç»úÊý¾Ý½á¹¹µÄÖ¸Õë
- */
+ * @param foc æŒ‡å‘ç”µæœºæ•°æ®ç»“æž„çš„æŒ‡é’? */
 void Inv_clarke(FOC_DATA *foc)
 {
-    foc->v_a = foc->v_alpha;                                  // aÏàµçÑ¹µÈÓÚ¦ÁÖáµçÑ¹
-    foc->v_b = -0.5f * foc->v_alpha + _SQRT3_2 * foc->v_beta; // bÏàµçÑ¹¼ÆËã
-    foc->v_c = -0.5f * foc->v_alpha - _SQRT3_2 * foc->v_beta; // cÏàµçÑ¹¼ÆËã
-}
+	foc->v_a = foc->v_alpha;                                  // aç›¸ç”µåŽ‹ç­‰äºŽÎ±è½´ç”µåŽ‹
+	foc->v_b = -0.5f * foc->v_alpha + _SQRT3_2 * foc->v_beta; // bç›¸ç”µåŽ‹è®¡ç®?	foc->v_c = -0.5f * foc->v_alpha - _SQRT3_2 * foc->v_beta; // cç›¸ç”µåŽ‹è®¡ç®?}
 
 /**
- * @brief Park±ä»»
+ * @brief Parkå˜æ¢
  *
- * Park±ä»»½« Alpha-Beta ×ø±êÏµÏÂµÄµçÁ÷×ª»»Îª dq ×ø±êÏµÏÂµÄµçÁ÷£¬×ª»»³ÉÁËÁ½¸öºã¶¨µÄÖ±Á÷·ÖÁ¿
- *
- * @param foc Ö¸Ïòµç»úÊý¾Ý½á¹¹µÄÖ¸Õë
- */
+ * Parkå˜æ¢å°?Alpha-Beta åæ ‡ç³»ä¸‹çš„ç”µæµè½¬æ¢ä¸º dq åæ ‡ç³»ä¸‹çš„ç”µæµï¼Œè½¬æ¢æˆäº†ä¸¤ä¸ªæ’å®šçš„ç›´æµåˆ†é‡? *
+ * @param foc æŒ‡å‘ç”µæœºæ•°æ®ç»“æž„çš„æŒ‡é’? */
 void Park(FOC_DATA *foc)
 {
-    foc->i_d = foc->i_alpha * foc->cos_val + foc->i_beta * foc->sin_val; // dÖáµçÁ÷¼ÆËã
-    foc->i_q = foc->i_beta * foc->cos_val - foc->i_alpha * foc->sin_val; // qÖáµçÁ÷¼ÆËã
-}
+	foc->i_d = foc->i_alpha * foc->cos_val + foc->i_beta * foc->sin_val; // dè½´ç”µæµè®¡ç®?	foc->i_q = foc->i_beta * foc->cos_val - foc->i_alpha * foc->sin_val; // qè½´ç”µæµè®¡ç®?}
 
 /**
- * @brief ÄæPark±ä»»
+ * @brief é€†Parkå˜æ¢
  *
- * ·´Park±ä»»½« dq ×ø±êÏµÏÂµÄµçÑ¹×ª»»Îª Alpha-Beta ×ø±êÏµÏÂµÄµçÑ¹
- *
- * @param foc Ö¸Ïòµç»úÊý¾Ý½á¹¹µÄÖ¸Õë
- */
+ * åParkå˜æ¢å°?dq åæ ‡ç³»ä¸‹çš„ç”µåŽ‹è½¬æ¢ä¸º Alpha-Beta åæ ‡ç³»ä¸‹çš„ç”µåŽ? *
+ * @param foc æŒ‡å‘ç”µæœºæ•°æ®ç»“æž„çš„æŒ‡é’? */
 void Inv_Park(FOC_DATA *foc)
 {
-    foc->v_alpha = (foc->v_d * foc->cos_val - foc->v_q * foc->sin_val); // ¦ÁÖáµçÑ¹¼ÆËã
-    foc->v_beta  = (foc->v_d * foc->sin_val + foc->v_q * foc->cos_val);  // ¦ÂÖáµçÑ¹¼ÆËã
-}
+	foc->v_alpha = (foc->v_d * foc->cos_val - foc->v_q * foc->sin_val); // Î±è½´ç”µåŽ‹è®¡ç®?	foc->v_beta = (foc->v_d * foc->sin_val + foc->v_q * foc->cos_val);  // Î²è½´ç”µåŽ‹è®¡ç®?}
 
 /**
- * @brief ¾ùÖµÁãÐò·ÖÁ¿×¢Èë
+ * @brief å‡å€¼é›¶åºåˆ†é‡æ³¨å…? *
+ * å¯¹Î?Î²åæ ‡ç³»çš„ç”µåŽ‹è¿›è¡Œå‡å€¼é›¶åºåˆ†é‡æ³¨å…¥ï¼Œä»¥ä¾¿è¿›è¡ŒSVPWMè°ƒåˆ¶
+ * ç”µåŽ‹è§’åº¦æ˜¯åž‚ç›´äºŽè½¬å­è§’åº¦çš„ï¼Œnä»£è¡¨çš„æ˜¯åˆæˆç”µåŽ‹çš„æ‰‡åŒºï¼Œä¸æ˜¯è½¬å­æ‰€åœ¨çš„æ‰‡åŒº
  *
- * ¶Ô¦Á-¦Â×ø±êÏµµÄµçÑ¹½øÐÐ¾ùÖµÁãÐò·ÖÁ¿×¢Èë£¬ÒÔ±ã½øÐÐSVPWMµ÷ÖÆ
- * µçÑ¹½Ç¶ÈÊÇ´¹Ö±ÓÚ×ª×Ó½Ç¶ÈµÄ£¬n´ú±íµÄÊÇºÏ³ÉµçÑ¹µÄÉÈÇø£¬²»ÊÇ×ª×ÓËùÔÚµÄÉÈÇø
- *
- * @param foc Ö¸Ïòµç»úÊý¾Ý½á¹¹µÄÖ¸Õë
- */
+ * @param foc æŒ‡å‘ç”µæœºæ•°æ®ç»“æž„çš„æŒ‡é’? */
 void Svpwm_Midpoint(FOC_DATA *foc)
 {
-    // ¸ù¾ÝÄ¸ÏßµçÑ¹µ÷Õû¦ÁºÍ¦ÂÖáµçÑ¹
-    foc->v_alpha = foc->inv_vbus * foc->v_alpha;
-    foc->v_beta  = foc->inv_vbus * foc->v_beta;
+	// æ ¹æ®æ¯çº¿ç”µåŽ‹è°ƒæ•´Î±å’ŒÎ²è½´ç”µåŽ‹
+	foc->v_alpha = foc->inv_vbus * foc->v_alpha;
+	foc->v_beta = foc->inv_vbus * foc->v_beta;
 
-    float va     = foc->v_alpha;                                  // ±£´æ¦ÁÖáµçÑ¹
-    float vb     = -0.5f * foc->v_alpha + _SQRT3_2 * foc->v_beta; // ¼ÆËãbÏàµçÑ¹
-    float vc     = -0.5f * foc->v_alpha - _SQRT3_2 * foc->v_beta; // ¼ÆËãcÏàµçÑ¹
+	float va = foc->v_alpha;                                  // ä¿å­˜Î±è½´ç”µåŽ?	float vb = -0.5f * foc->v_alpha + _SQRT3_2 * foc->v_beta; // è®¡ç®—bç›¸ç”µåŽ?	float vc = -0.5f * foc->v_alpha - _SQRT3_2 * foc->v_beta; // è®¡ç®—cç›¸ç”µåŽ?
+	float vmax = max(max(va, vb), vc); // æ‰¾åˆ°æœ€å¤§ç”µåŽ‹å€?	float vmin = min(min(va, vb), vc); // æ‰¾åˆ°æœ€å°ç”µåŽ‹å€?
+	float vcom = (vmax + vmin) * 0.5f; // è®¡ç®—é›¶åºåˆ†é‡
 
-    float vmax   = max(max(va, vb), vc); // ÕÒµ½×î´óµçÑ¹Öµ
-    float vmin   = min(min(va, vb), vc); // ÕÒµ½×îÐ¡µçÑ¹Öµ
-
-    float vcom   = (vmax + vmin) * 0.5f; // ¼ÆËãÁãÐò·ÖÁ¿
-
-    // ¼ÆËã¸÷ÏàµÄÕ¼¿Õ±Èµ÷ÕûÖµ£¬È·±£ÔÚ0µ½1Ö®¼ä
-    foc->dtc_a   = ((vcom - va) + 0.5f), 0.0f, 1.0f;
-    foc->dtc_b   = ((vcom - vb) + 0.5f), 0.0f, 1.0f;
-    foc->dtc_c   = ((vcom - vc) + 0.5f), 0.0f, 1.0f;
+	// è®¡ç®—å„ç›¸çš„å ç©ºæ¯”è°ƒæ•´å€¼ï¼Œç¡®ä¿åœ?åˆ?ä¹‹é—´
+	foc->dtc_a = CLAMP(((vcom - va) + 0.5f), 0.0f, 1.0f);
+	foc->dtc_b = CLAMP(((vcom - vb) + 0.5f), 0.0f, 1.0f);
+	foc->dtc_c = CLAMP(((vcom - vc) + 0.5f), 0.0f, 1.0f);
 }
 
 /**
- * @brief ÉÈÇøÅÐ¶Ï
+ * @brief æ‰‡åŒºåˆ¤æ–­
  *
- * ¸ù¾Ý¦Á-¦Â×ø±êÏµÖÐµÄµçÑ¹ÖµÅÐ¶Ïµ±Ç°ËùÔÚÉÈÇø£¬²¢¼ÆËã¸÷ÏàµÄÕ¼¿Õ±È
- *
- * @param foc Ö¸Ïòµç»úÊý¾Ý½á¹¹µÄÖ¸Õë
- */
+ * æ ¹æ®Î±-Î²åæ ‡ç³»ä¸­çš„ç”µåŽ‹å€¼åˆ¤æ–­å½“å‰æ‰€åœ¨æ‰‡åŒºï¼Œå¹¶è®¡ç®—å„ç›¸çš„å ç©ºæ¯? *
+ * @param foc æŒ‡å‘ç”µæœºæ•°æ®ç»“æž„çš„æŒ‡é’? */
 void Svpwm_Sector(FOC_DATA *foc)
 {
-    float ta    = 0.0f, tb = 0.0f, tc = 0.0f;                    // ¸÷ÏàÕ¼¿Õ±ÈÊ±¼ä³õÊ¼»¯
-    float k     = (TS * _SQRT3) * foc->inv_vbus;                 // ¸ù¾ÝÄ¸ÏßµçÑ¹¼ÆËãkÖµ
-    float va    = foc->v_beta;                                   // ¦ÂÖáµçÑ¹
-    float vb    = (_SQRT3 * foc->v_alpha - foc->v_beta) * 0.5f;  // bÏàµçÑ¹¼ÆËã
-    float vc    = (-_SQRT3 * foc->v_alpha - foc->v_beta) * 0.5f; // cÏàµçÑ¹¼ÆËã
-    int a       = (va > 0.0f) ? 1 : 0;                           // ÅÐ¶ÏaÏàÊÇ·ñ´óÓÚÁã£¬½á¹ûÎª1»ò0
-    int b       = (vb > 0.0f) ? 1 : 0;                           // ÅÐ¶ÏbÏàÊÇ·ñ´óÓÚÁã£¬½á¹ûÎª1»ò0
-    int c       = (vc > 0.0f) ? 1 : 0;                           // ÅÐ¶ÏcÏàÊÇ·ñ´óÓÚÁã£¬½á¹ûÎª1»ò0
-    int sextant = (c << 2) + (b << 1) + a;                       // ¸ù¾Ýa¡¢b¡¢cÏàµÄ×´Ì¬È·¶¨ÉÈÇø
+	float ta = 0.0f, tb = 0.0f, tc = 0.0f;                    // å„ç›¸å ç©ºæ¯”æ—¶é—´åˆå§‹åŒ–
+	float k = (TS * _SQRT3) * foc->inv_vbus;                 // æ ¹æ®æ¯çº¿ç”µåŽ‹è®¡ç®—kå€?	float va = foc->v_beta;                                   // Î²è½´ç”µåŽ?	float vb = (_SQRT3 * foc->v_alpha - foc->v_beta) * 0.5f;  // bç›¸ç”µåŽ‹è®¡ç®?	float vc = (-_SQRT3 * foc->v_alpha - foc->v_beta) * 0.5f; // cç›¸ç”µåŽ‹è®¡ç®?	int a = (va > 0.0f) ? 1 : 0;                           // åˆ¤æ–­aç›¸æ˜¯å¦å¤§äºŽé›¶ï¼Œç»“æžœä¸º1æˆ?
+	int b = (vb > 0.0f) ? 1 : 0;                           // åˆ¤æ–­bç›¸æ˜¯å¦å¤§äºŽé›¶ï¼Œç»“æžœä¸º1æˆ?
+	int c = (vc > 0.0f) ? 1 : 0;                           // åˆ¤æ–­cç›¸æ˜¯å¦å¤§äºŽé›¶ï¼Œç»“æžœä¸º1æˆ?
+	int sextant = (c << 2) + (b << 1) + a;                       // æ ¹æ®aã€bã€cç›¸çš„çŠ¶æ€ç¡®å®šæ‰‡åŒ?
+	switch (sextant)
+	{
+		case SECTOR_3: // æ‰‡åŒº3
+		{
+			float t4 = k * vb;
+			float t6 = k * va;
+			float t0 = (TS - t4 - t6) * 0.5f; // é›¶çŸ¢é‡çš„ä½œç”¨æ—¶é—´
 
-    switch (sextant)
-    {
-    case SECTOR_3: // ÉÈÇø3
-    {
-        float t4 = k * vb;
-        float t6 = k * va;
-        float t0 = (TS - t4 - t6) * 0.5f; // ÁãÊ¸Á¿µÄ×÷ÓÃÊ±¼ä
+			ta = t4 + t6 + t0; // è®¡ç®—aç›¸å ç©ºæ¯”æ—¶é—´
+			tb = t6 + t0;      // è®¡ç®—bç›¸å ç©ºæ¯”æ—¶é—´
+			tc = t0;           // cç›¸å ç©ºæ¯”æ—¶é—´ä¸ºt0
+		}
+			break;
 
-        ta       = t4 + t6 + t0; // ¼ÆËãaÏàÕ¼¿Õ±ÈÊ±¼ä
-        tb       = t6 + t0;      // ¼ÆËãbÏàÕ¼¿Õ±ÈÊ±¼ä
-        tc       = t0;           // cÏàÕ¼¿Õ±ÈÊ±¼äÎªt0
-    }
-    break;
+		case SECTOR_1: // æ‰‡åŒº1
+		{
+			float t6 = -k * vc;
+			float t2 = -k * vb;
+			float t0 = (TS - t2 - t6) * 0.5f;
 
-    case SECTOR_1: // ÉÈÇø1
-    {
-        float t6 = -k * vc;
-        float t2 = -k * vb;
-        float t0 = (TS - t2 - t6) * 0.5f;
+			ta = t6 + t0;      // aç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+			tb = t2 + t6 + t0; // bç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+			tc = t0;           // cç›¸å ç©ºæ¯”æ—¶é—´ä¸ºt0
+		}
+			break;
 
-        ta       = t6 + t0;      // aÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-        tb       = t2 + t6 + t0; // bÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-        tc       = t0;           // cÏàÕ¼¿Õ±ÈÊ±¼äÎªt0
-    }
-    break;
+		case SECTOR_5: // æ‰‡åŒº5
+		{
+			float t2 = k * va;
+			float t3 = k * vc;
+			float t0 = (TS - t2 - t3) * 0.5f;
 
-    case SECTOR_5: // ÉÈÇø5
-    {
-        float t2 = k * va;
-        float t3 = k * vc;
-        float t0 = (TS - t2 - t3) * 0.5f;
+			ta = t0;           // aç›¸å ç©ºæ¯”æ—¶é—´ä¸ºt0
+			tb = t2 + t3 + t0; // bç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+			tc = t3 + t0;      // cç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+		}
+			break;
 
-        ta       = t0;           // aÏàÕ¼¿Õ±ÈÊ±¼äÎªt0
-        tb       = t2 + t3 + t0; // bÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-        tc       = t3 + t0;      // cÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-    }
-    break;
+		case SECTOR_4: // æ‰‡åŒº4
+		{
+			float t1 = -k * va;
+			float t3 = -k * vb;
+			float t0 = (TS - t1 - t3) * 0.5f;
 
-    case SECTOR_4: // ÉÈÇø4
-    {
-        float t1 = -k * va;
-        float t3 = -k * vb;
-        float t0 = (TS - t1 - t3) * 0.5f;
+			ta = t0;           // aç›¸å ç©ºæ¯”æ—¶é—´ä¸ºt0
+			tb = t3 + t0;      // bç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+			tc = t1 + t3 + t0; // cç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+		}
+			break;
 
-        ta       = t0;           // aÏàÕ¼¿Õ±ÈÊ±¼äÎªt0
-        tb       = t3 + t0;      // bÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-        tc       = t1 + t3 + t0; // cÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-    }
-    break;
+		case SECTOR_6: // æ‰‡åŒº6
+		{
+			float t1 = k * vc;
+			float t5 = k * vb;
+			float t0 = (TS - t1 - t5) * 0.5f;
 
-    case SECTOR_6: // ÉÈÇø6
-    {
-        float t1 = k * vc;
-        float t5 = k * vb;
-        float t0 = (TS - t1 - t5) * 0.5f;
+			ta = t5 + t0;      // aç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+			tb = t0;           // bç›¸å ç©ºæ¯”æ—¶é—´ä¸ºt0
+			tc = t1 + t5 + t0; // cç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+		}
+			break;
 
-        ta       = t5 + t0;      // aÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-        tb       = t0;           // bÏàÕ¼¿Õ±ÈÊ±¼äÎªt0
-        tc       = t1 + t5 + t0; // cÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-    }
-    break;
+		case SECTOR_2: // æ‰‡åŒº2
+		{
+			float t4 = -k * vc;
+			float t5 = -k * va;
+			float t0 = (TS - t4 - t5) * 0.5f;
 
-    case SECTOR_2: // ÉÈÇø2
-    {
-        float t4 = -k * vc;
-        float t5 = -k * va;
-        float t0 = (TS - t4 - t5) * 0.5f;
+			ta = t4 + t5 + t0; // aç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+			tb = t0;           // bç›¸å ç©ºæ¯”æ—¶é—´ä¸ºt0
+			tc = t5 + t0;      // cç›¸å ç©ºæ¯”æ—¶é—´è®¡ç®—
+		}
+			break;
 
-        ta       = t4 + t5 + t0; // aÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-        tb       = t0;           // bÏàÕ¼¿Õ±ÈÊ±¼äÎªt0
-        tc       = t5 + t0;      // cÏàÕ¼¿Õ±ÈÊ±¼ä¼ÆËã
-    }
-    break;
+		default:
+			break; // é»˜è®¤æƒ…å†µï¼Œä¸åšå¤„ç?	}
 
-    default:
-        break; // Ä¬ÈÏÇé¿ö£¬²»×ö´¦Àí
-    }
-
-    // ¸üÐÂ¸÷ÏàµÄÕ¼¿Õ±Èµ÷ÕûÖµ£¬·´×ªÒÔÊÊÓ¦SVPWMµ÷ÖÆ·½Ê½£¬Ê¹ÆäÔÚ[0,1]·¶Î§ÄÚ¡£
-    foc->dtc_a   = (1.0f - ta), 0.0f, 1.0f;
-    foc->dtc_b   = (1.0f - tb), 0.0f, 1.0f;
-    foc->dtc_c   = (1.0f - tc), 0.0f, 1.0f;
+	// æ›´æ–°å„ç›¸çš„å ç©ºæ¯”è°ƒæ•´å€¼ï¼Œåè½¬ä»¥é€‚åº”SVPWMè°ƒåˆ¶æ–¹å¼ï¼Œä½¿å…¶åœ¨[0,1]èŒƒå›´å†…ã€?	foc->dtc_a = CLAMP((1.0f - ta), 0.0f, 1.0f);
+	foc->dtc_b = CLAMP((1.0f - tb), 0.0f, 1.0f);
+	foc->dtc_c = CLAMP((1.0f - tc), 0.0f, 1.0f);
 }
 
 /**
- * @brief FOCÓÃ»§º¯Êý
+ * @brief FOCç”¨æˆ·å‡½æ•°
  *
- * ´Ëº¯ÊýÓÃÓÚ°ü×°FOCµÄÒ»Ð©²Ù×÷²½Öè
- *
- * @param motor Ö¸Ïòµç»úÊý¾Ý½á¹¹µÄÖ¸Õë
- */
+ * æ­¤å‡½æ•°ç”¨äºŽåŒ…è£…FOCçš„ä¸€äº›æ“ä½œæ­¥éª? *
+ * @param motor æŒ‡å‘ç”µæœºæ•°æ®ç»“æž„çš„æŒ‡é’? */
 void commonFOCOperations(FOC_DATA *foc)
 {
-    Sin_Cos_Val(foc);
-    Clarke(foc);
-    Park(foc);
+	Sin_Cos_Val(foc);
+	Clarke(foc);
+	Park(foc);
 }
 
 void commonInverseFOCOperations(FOC_DATA *foc)
 {
-    Inv_Park(foc);
-    Inv_clarke(foc);
-    Svpwm_Sector(foc);
-    SetPwm(foc);
+	Inv_Park(foc);
+	Inv_clarke(foc);
+	Svpwm_Sector(foc);
+	SetPwm(foc);
 }
 void setPhaseVoltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase)
 {
-    foc->v_q   = Vq_set;
-    foc->v_d   = Vd_set;
-    foc->theta = phase;
-    Sin_Cos_Val(foc);
-    commonInverseFOCOperations(foc);
+	foc->v_q = Vq_set;
+	foc->v_d = Vd_set;
+	foc->theta = phase;
+	Sin_Cos_Val(foc);
+	commonInverseFOCOperations(foc);
 }
 /*
- * Vd_set: dÖáµçÑ¹ Ò»°ãÔ½Ð¡Ô½ºÃ
- * Vq_set £ºqÖáµçÑ¹
- */
+ * Vd_set: dè½´ç”µåŽ?ä¸€èˆ¬è¶Šå°è¶Šå¥? * Vq_set ï¼šqè½´ç”µåŽ? */
 void FOC_voltage(FOC_DATA *foc, float Vd_set, float Vq_set, float phase)
 {
 	extern ENCODER_DATA encoder_data;
-	extern PID_t PID_Iq,PID_Id;
-    // Clarke transform
-    float i_alpha, i_beta;
+	extern PID_t PID_Iq, PID_Id;
+	// Clarke transform
+	float i_alpha, i_beta;
 
-
-   // clarke_transform(foc->i_a, foc->i_b, foc->i_c, &i_alpha, &i_beta);
-    Clarke(foc);
-    // Park transform
-    float i_d, i_q;
-    i_alpha= foc->i_alpha;
-    i_beta=foc->i_beta;
+	// clarke_transform(foc->i_a, foc->i_b, foc->i_c, &i_alpha, &i_beta);
+	Clarke(foc);
+	// Park transform
+	float i_d, i_q;
+	i_alpha = foc->i_alpha;
+	i_beta = foc->i_beta;
 //     park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
-    park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
-    //Park();
-    // Used for report
-    foc->i_q = i_q;
-    UTILS_LP_FAST(foc->i_q_filt, foc->i_q, 0.01f);
-    foc->i_d = i_d;
-    UTILS_LP_FAST(foc->i_d_filt, foc->i_d, 0.01f);
+	park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
+	//Park();
+	// Used for report
+	foc->i_q = i_q;
+	UTILS_LP_FAST(foc->i_q_filt, foc->i_q, 0.01f);
+	foc->i_d = i_d;
+	UTILS_LP_FAST(foc->i_d_filt, foc->i_d, 0.01f);
 
-    park_transform(i_alpha, i_beta,phase, &i_d, &i_q);
-    foc->i_d_temp=i_d;
-    foc->i_q_temp=i_q;
+	park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
+	foc->i_d_temp = i_d;
+	foc->i_q_temp = i_q;
 
-    //PID
-    PID_Calc(&PID_Iq,  foc->i_q_temp, 0.2f);
-    PID_Calc(&PID_Id,  foc->i_d_temp, 0);
-    // Modulation
-    float V_to_mod =1.0f / (12 * 2.0f / 3.0f); //1.0f / (foc->vbus * 2.0f / 3.0f);
-    float mod_d    = V_to_mod * Vd_set;
-    float mod_q    = V_to_mod * Vq_set;
+	//PID
+	PID_Calc(&PID_Iq, foc->i_q_temp, 0.2f);
+	PID_Calc(&PID_Id, foc->i_d_temp, 0);
+	// Modulation
+	float V_to_mod = 1.0f / (12 * 2.0f / 3.0f); //1.0f / (foc->vbus * 2.0f / 3.0f);
+	float mod_d = V_to_mod * Vd_set;
+	float mod_q = V_to_mod * Vq_set;
 //    float mod_d    = V_to_mod * PID_Id.out;
 //    float mod_q    = V_to_mod * PID_Iq.out;
-    // Vector modulation saturation, lock integrator if saturated
-    float mod_scalefactor = 0.9f * _SQRT3_2 / sqrtf(SQ(mod_d) + SQ(mod_q));
-    if (mod_scalefactor < 1.0f)
-    {
-        mod_d *= mod_scalefactor;
-        mod_q *= mod_scalefactor;
-    }
+	// Vector modulation saturation, lock integrator if saturated
+	float mod_scalefactor = 0.9f * _SQRT3_2 / sqrtf(SQ(mod_d) + SQ(mod_q));
+	if (mod_scalefactor < 1.0f)
+	{
+		mod_d *= mod_scalefactor;
+		mod_q *= mod_scalefactor;
+	}
 
-    // Inverse park transform
-    float mod_alpha;
-    float mod_beta;
-    inverse_park(mod_d, mod_q, phase, &mod_alpha, &mod_beta);
-    //inverse_park(mod_d, mod_q,-PI/2, &mod_alpha, &mod_beta);//-PI/2
-    // SVM
-    if (0 == svm(mod_alpha, mod_beta, &foc->dtc_c, &foc->dtc_b,&foc->dtc_a ))
-    {
-    	//LED2_TOGGLE();
-        SetPwm(foc);
-    }
+	// Inverse park transform
+	float mod_alpha = 0;
+	float mod_beta = 0;
+	inverse_park(mod_d, mod_q, phase, &mod_alpha, &mod_beta);
+	// inverse_park(mod_d, mod_q,-PI/2, &mod_alpha, &mod_beta);//-PI/2
+	// SVM
+	if (0 == svm(mod_alpha, mod_beta, &foc->dtc_c, &foc->dtc_b, &foc->dtc_a))
+	{
+		//LED2_TOGGLE();
+		SetPwm(foc);
+	}
 }
 
 void FOC_current(FOC_DATA *foc, float Id_set, float Iq_set, float phase, float phase_vel)
 {
 
-	extern PID_t PID_Iq,PID_Id;
-    // Clarke transform
-    float i_alpha, i_beta;
+	extern PID_t PID_Iq, PID_Id;
+	// Clarke transform
+	float i_alpha, i_beta;
 
-    //clarke_transform(foc->i_a, foc->i_b, foc->i_c, &i_alpha, &i_beta);
-    Clarke(foc);
-      i_alpha= foc->i_alpha;
-      i_beta=foc->i_beta;
-    // Park transform
-    float i_d, i_q;
-   // park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
-    park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
-    foc->i_q = i_q;
-    UTILS_LP_FAST(foc->i_q_filt, foc->i_q, 0.01f);
-    foc->i_d = i_d;
-    UTILS_LP_FAST(foc->i_d_filt, foc->i_d, 0.01f);
+	//clarke_transform(foc->i_a, foc->i_b, foc->i_c, &i_alpha, &i_beta);
+	Clarke(foc);
+	i_alpha = foc->i_alpha;
+	i_beta = foc->i_beta;
+	// Park transform
+	float i_d, i_q;
+	// park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
+	park_transform(i_alpha, i_beta, phase, &i_d, &i_q);
+	foc->i_q = i_q;
+	UTILS_LP_FAST(foc->i_q_filt, foc->i_q, 0.01f);
+	foc->i_d = i_d;
+	UTILS_LP_FAST(foc->i_d_filt, foc->i_d, 0.01f);
 
-    //float mod_to_V = foc->vbus * 2.0f / 3.0f;
+	//float mod_to_V = foc->vbus * 2.0f / 3.0f;
 
-    PID_Calc(&PID_Iq,  foc->i_q, Iq_set);
+	PID_Calc(&PID_Iq, foc->i_q, Iq_set);
 	PID_Calc(&PID_Id, foc->i_d, Id_set);
-	float V_to_mod =1.0f / (12 * 2.0f / 3.0f);
+	float V_to_mod = 1.0f / (12 * 2.0f / 3.0f);
 	float mod_d = V_to_mod * PID_Id.out;
 	float mod_q = V_to_mod * PID_Iq.out;
 	// Vector modulation saturation, lock integrator if saturated
@@ -430,12 +417,14 @@ void FOC_current(FOC_DATA *foc, float Id_set, float Iq_set, float phase, float p
 		mod_d *= mod_scalefactor;
 		mod_q *= mod_scalefactor;
 	}
-    float mod_alpha;
-    float mod_beta;
-    inverse_park(mod_d, mod_q, phase, &mod_alpha, &mod_beta);
+	float mod_alpha;
+	float mod_beta;
+	inverse_park(mod_d, mod_q, phase, &mod_alpha, &mod_beta);
 //    // Apply PI control
 //    float Ierr_d = Id_set - i_d;
 //    float Ierr_q = Iq_set - i_q;
+
+  
 //    float mod_d  = V_to_mod * (foc->current_ctrl_integral_d + Ierr_d * foc->current_ctrl_p_gain);
 //    float mod_q  = V_to_mod * (foc->current_ctrl_integral_q + Ierr_q * foc->current_ctrl_p_gain);
 //
@@ -454,12 +443,12 @@ void FOC_current(FOC_DATA *foc, float Id_set, float Iq_set, float phase, float p
 //        foc->current_ctrl_integral_q += Ierr_q * (foc->current_ctrl_i_gain * CURRENT_MEASURE_PERIOD);
 //    }
 
-    // Inverse park transform
+	// Inverse park transform
 //    float mod_alpha, mod_beta;
 //    float pwm_phase = phase + phase_vel * CURRENT_MEASURE_PERIOD;
 //    inverse_park(mod_d, mod_q, pwm_phase, &mod_alpha, &mod_beta);
 
-    // Used for reportZ
+	// Used for reportZ
 //    foc->i_q        = i_q;
 //    UTILS_LP_FAST(foc->i_q_filt, foc->i_q, 0.01f);
 //    foc->i_d        = i_d;
@@ -468,9 +457,11 @@ void FOC_current(FOC_DATA *foc, float Id_set, float Iq_set, float phase, float p
 //    UTILS_LP_FAST(foc->i_bus_filt, foc->i_bus, 0.01f);
 //    foc->power_filt = foc->vbus * foc->i_bus_filt;
 
-    // SVM
-    if (0 == svm(mod_alpha, mod_beta, &foc->dtc_c, &foc->dtc_b,&foc->dtc_a ))
-    {
-        SetPwm(foc);
-    }
+	// SVM
+	if (0 == svm(mod_alpha, mod_beta, &foc->dtc_c, &foc->dtc_b, &foc->dtc_a))
+	{
+		SetPwm(foc);
+	}
 }
+
+

@@ -1,0 +1,5 @@
+[ProjectFiles]
+HeaderPath=../APP;../APP/User;../APP/PID
+
+[Groups]
+User/Code=..APP/*.c
