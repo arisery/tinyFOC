@@ -45,7 +45,6 @@
 #endif
 /*************************************** */
 #define ENCODER_PLL_BANDWIDTH 2000.0f
-#define ENCODER_CPR_F 65535.0f//16384.0f // 编码器分辨率f
 #define ENCODER_CPR_DIV (ENCODER_CPR >> 1)
 #define MAX_ANGLE 360.0f      // 360度为一圈
 #define MAX_ANGLE_HALF 180.0f // 180度

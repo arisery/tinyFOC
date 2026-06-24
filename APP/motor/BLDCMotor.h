@@ -22,21 +22,34 @@
 #define PRE_CALIBRATED 0 // 第一次运行时先设�?，上电后校准电机，获取了下面的参数后写在下面；设置为1，则直接使用下面的参�?
 #if MOTOR_DJI2312 // 电机类型
 #if PRE_CALIBRATED
-#define MPTOR_P 7u              // 电机极对�?#define MOTOR_RS 0.135551453f   // 相电�?#define MOTOR_LS 2.4615214e-05f // 相电�?#define MOTOR_FLUX 0.0f         // 磁链
-#define MOTOR_OFFSET 3997       // 电机偏移�?#define MOTOR_DIRECTION CCW     // 电机方向
+#define MPTOR_P 7u              // 电机极对�?
+#define MOTOR_RS 0.135551453f   // 相电�?
+#define MOTOR_LS 2.4615214e-05f // 相电�?
+#define MOTOR_FLUX 0.0f         // 磁链
+#define MOTOR_OFFSET 3997       // 电机偏移�?
+#define MOTOR_DIRECTION CCW     // 电机方向
 #else
-#define MPTOR_P 0u              // 电机极对�?#define MOTOR_RS 0.0f           // 相电�?#define MOTOR_LS 0.0f           // 相电�?#define MOTOR_FLUX 0.0f         // 磁链
-#define MOTOR_OFFSET 0.0f       // 电机偏移�?#define MOTOR_DIRECTION UNKNOWN // 电机方向
+#define MPTOR_P 0u              // 电机极对�?
+#define MOTOR_RS 0.0f           // 相电�?
+#define MOTOR_LS 0.0f           // 相电�?
+#define MOTOR_FLUX 0.0f         // 磁链
+#define MOTOR_OFFSET 0.0f       // 电机偏移�?
+#define MOTOR_DIRECTION UNKNOWN // 电机方向
 #endif
 
-// 电机参数相关定义 （梯度加减速不能太大，不然波形在减速时会出现断崖式下跌，位移步数短看不出来，拉大后很明显！！！�?#define MOTOR_INERTIA 0.0001f               // 转动惯量 [A/(turn/s^2)]，含义为电机轴以1转每秒的加速度运转时需要提供的用于加速消耗的电流，需要根据电机轴重量和所带负载来进行调试�?#define MOTOR_CURRENT_RAMP_RATE 0.001f      // 电流爬升力矩 [Nm/s]
+// 电机参数相关定义 （梯度加减速不能太大，不然波形在减速时会出现断崖式下跌，位移步数短看不出来，拉大后很明显！！！�?
+#define MOTOR_INERTIA 0.0001f               // 转动惯量 [A/(turn/s^2)]，含义为电机轴以1转每秒的加速度运转时需要提供的用于加速消耗的电流，需要根据电机轴重量和所带负载来进行调试�?
+#define MOTOR_CURRENT_RAMP_RATE 0.001f      // 电流爬升力矩 [Nm/s]
 #define MOTOR_VEL_RAMP_RATE 160.0f          // 转速爬升速度 [(turn/s)/s]
 #define MOTOR_TRAJ_VEL 160.0f               // 梯形轨迹控制模式下最大转�?[turn/s] (设定值应当小于或等于 MOTOR_VEL_LIMIT)
 #define MOTOR_TRAJ_ACCEL 40.0f              // 梯形轨迹控制模式下加速度 [(turn/s)/s]
 #define MOTOR_TRAJ_DECEL 40.0f              // 梯形轨迹控制模式下减速度 [(turn/s)/s]
 #define MOTOR_TORQUE_CONST 0.0f             // 转矩常数 [Nm/A]
-#define MOTOR_TORQUE_LIMIT 0.0f             // 转矩限制�?[Nm] (该值限制的是实际运行中电机的转�?torque) 一般设置为电机最大允许转�?#define MOTOR_VEL_LIMIT 168.0f              // 转速限制�?[turn/s] (turn/s = 最大转速rpm / 60) 一般设置为电机最大允许转�?#define MOTOR_VOLTAGE_LIMIT 12.0f           // 电机电压限制�?[V]
-#define MOTOR_CURRENT_LIMIT 6.0f            // 电机电流限制�?[A] (该值限制的是实际运行中电机的相电流 foc->i_q_filt) 一般设置为电机最大允许电�?#define MOTOR_CURRENT_CTRL_P_GAIN 0.0f      // 电流环增益，在校准过程中自动计算得出，也可自行设�?(Auto)
+#define MOTOR_TORQUE_LIMIT 0.0f             // 转矩限制�?[Nm] (该值限制的是实际运行中电机的转�?torque) 一般设置为电机最大允许转�?
+#define MOTOR_VEL_LIMIT 168.0f              // 转速限制�?[turn/s] (turn/s = 最大转速rpm / 60) 一般设置为电机最大允许转�?
+#define MOTOR_VOLTAGE_LIMIT 12.0f           // 电机电压限制�?[V]
+#define MOTOR_CURRENT_LIMIT 6.0f            // 电机电流限制�?[A] (该值限制的是实际运行中电机的相电流 foc->i_q_filt) 一般设置为电机最大允许电�?
+#define MOTOR_CURRENT_CTRL_P_GAIN 0.0f      // 电流环增益，在校准过程中自动计算得出，也可自行设�?(Auto)
 #define MOTOR_CURRENT_CTRL_I_GAIN 0.0f      // 电流环积分增益，在校准过程中自动计算得出，也可自行设�?(Auto)
 #define MOTOR_CURRENT_CTRL_BANDWIDTH 230.0f // 电流环带宽[rad/s]，范�?(2~60000)
 #define MOTOR_INPUT_CURRENT 5.0f            // 目标电流
@@ -71,42 +84,34 @@
 #endif
 
 #if MOTOR_PM3510 // 电机类型
-#if PRE_CALIBRATED
-#if lf
-#define MPTOR_P 11u              // 电机极对�?#define MOTOR_RS 1.73649645f     // 相电�?#define MOTOR_LS 0.000637838093f // 相电�?#define MOTOR_FLUX 0.0f          // 磁链
-#define MOTOR_OFFSET 2552        // 电机偏移�?#define MOTOR_DIRECTION CW       // 电机方向
-#endif
-#if rf
-#define MPTOR_P 11u              // 电机极对�?#define MOTOR_RS 1.74725103f     // 相电�?#define MOTOR_LS 0.000649235852f // 相电�?#define MOTOR_FLUX 0.0f          // 磁链
-#define MOTOR_OFFSET 14868       // 电机偏移�?#define MOTOR_DIRECTION CCW      // 电机方向
-#endif
-#if lb
-#define MPTOR_P 11u              // 电机极对�?#define MOTOR_RS 1.72242999f     // 相电�?#define MOTOR_LS 0.000622660271f // 相电�?#define MOTOR_FLUX 0.0f          // 磁链
-#define MOTOR_OFFSET 15772       // 电机偏移�?#define MOTOR_DIRECTION CW       // 电机方向
-#endif
-#if rb
-#define MPTOR_P 11u              // 电机极对�?#define MOTOR_RS 1.73619509f     // 相电�?#define MOTOR_LS 0.000621680229f // 相电�?#define MOTOR_FLUX 0.0f          // 磁链
-#define MOTOR_OFFSET 8001        // 电机偏移�?#define MOTOR_DIRECTION CCW      // 电机方向
-#endif
-#else
-#define MPTOR_P 11u              // 电机极对�?#define MOTOR_RS 0.0f           // 相电�?#define MOTOR_LS 0.0f           // 相电�?#define MOTOR_FLUX 0.0f         // 磁链
-#define MOTOR_OFFSET 969//160       // 电机偏移�?#define MOTOR_DIRECTION UNKNOWN // 电机方向
-#endif
+
+#define MPTOR_P 11u              // 电机极对�?
+#define MOTOR_RS 0.0f           // 相电�?
+#define MOTOR_LS 0.0f           // 相电�?
+#define MOTOR_FLUX 0.0f         // 磁链
+#define MOTOR_OFFSET 6240//969//160       // 电机偏移�?
+#define MOTOR_DIRECTION UNKNOWN // 电机方向
+
 
 // 电机参数相关定义
-#define MOTOR_INERTIA 0.0001f                                         // 转动惯量 [A/(turn/s^2)]，含义为电机轴以1转每秒的加速度运转时需要提供的用于加速消耗的电流，需要根据电机轴重量和所带负载来进行调试�?#define MOTOR_CURRENT_RAMP_RATE 0.001f                                // 电流爬升力矩 [Nm/s]
+#define MOTOR_INERTIA 0.0001f                                         // 转动惯量 [A/(turn/s^2)]，含义为电机轴以1转每秒的加速度运转时需要提供的用于加速消耗的电流，需要根据电机轴重量和所带负载来进行调试�?
+#define MOTOR_CURRENT_RAMP_RATE 0.001f                                // 电流爬升力矩 [Nm/s]
 #define MOTOR_VEL_RAMP_RATE 15.0f                                     // 转速爬升速度 [(turn/s)/s]
 #define MOTOR_TRAJ_VEL 15.0f                                          // 梯形轨迹控制模式下最大转�?[turn/s] (设定值应当小于或等于 MOTOR_VEL_LIMIT)
 #define MOTOR_TRAJ_ACCEL 5.0f                                         // 梯形轨迹控制模式下加速度 [(turn/s)/s]
 #define MOTOR_TRAJ_DECEL 5.0f                                         // 梯形轨迹控制模式下减速度 [(turn/s)/s]
 #define MOTOR_TORQUE_CONST 0.2f                                       // 转矩常数 [Nm/A]
-#define MOTOR_TORQUE_LIMIT 0.11f                                      // 转矩限制�?[Nm] (该值限制的是实际运行中电机的转�?torque) 一般设置为电机最大允许转�?#define MOTOR_VEL_LIMIT 15.75f                                        // 转速限制�?[turn/s] (turn/s = 最大转速rpm / 60) 一般设置为电机最大允许转�?#define MOTOR_VOLTAGE_LIMIT 12.0f                                     // 电机电压限制�?[V]
-#define MOTOR_CURRENT_LIMIT (MOTOR_TORQUE_CONST / MOTOR_TORQUE_LIMIT) // 电机电流限制�?[A] (该值限制的是实际运行中电机的相电流 foc->i_q_filt) 一般设置为电机最大允许电�?#define MOTOR_CURRENT_CTRL_P_GAIN 0.0f                                // 电流环增益，在校准过程中自动计算得出，也可自行设�?(Auto)
+#define MOTOR_TORQUE_LIMIT 0.11f                                      // 转矩限制�?[Nm] (该值限制的是实际运行中电机的转�?torque) 一般设置为电机最大允许转�?
+#define MOTOR_VEL_LIMIT 15.75f                                        // 转速限制�?[turn/s] (turn/s = 最大转速rpm / 60) 一般设置为电机最大允许转�?
+#define MOTOR_VOLTAGE_LIMIT 12.0f                                     // 电机电压限制�?[V]
+#define MOTOR_CURRENT_LIMIT (MOTOR_TORQUE_CONST / MOTOR_TORQUE_LIMIT) // 电机电流限制�?[A] (该值限制的是实际运行中电机的相电流 foc->i_q_filt) 一般设置为电机最大允许电�?
+#define MOTOR_CURRENT_CTRL_P_GAIN 0.0f                                // 电流环增益，在校准过程中自动计算得出，也可自行设�?(Auto)
 #define MOTOR_CURRENT_CTRL_I_GAIN 0.0f                                // 电流环积分增益，在校准过程中自动计算得出，也可自行设�?(Auto)
 #define MOTOR_CURRENT_CTRL_BANDWIDTH 230.0f                           // 电流环带宽[rad/s]，范�?(2~60000)
 #define MOTOR_INPUT_CURRENT 0.4f                                      // 目标电流
 #define MOTOR_INPUT_TORQUE 0.08f                                      // 目标力矩
-#define MOTOR_INPUT_VELOCITY 0.0f                                     // 目标转�?#define MOTOR_INPUT_POSITION 0.0f                                     // 目标位置
+#define MOTOR_INPUT_VELOCITY 0.0f                                     // 目标转�?
+#define MOTOR_INPUT_POSITION 0.0f                                     // 目标位置
 
 // PID参数
 #define MOTOR_IQ_PID_KP 0.0f
@@ -137,24 +142,35 @@
 #define CURRENT_MAX_CALIB 0.5f // 校准最大电流限�?(如果电机校准的时候顿挫感严重或者动一半就不动了，就需要调大这个�?
 #define VOLTAGE_MAX_CALIB 3.0f // 校准最大电压限�?如果电机校准的时候，电机没有发出“哔”的声音(就像普通电调启动的声音一�?，就需要调大这个�?
 
-#define OFFSET_LUT_NUM 128               // 偏移量LUT�?#define COGGING_MAP_NUM 3000             // 扇区�?#define CALB_SPEED M_2PI                 // 电机转�?#define MOTOR_POLE_PAIRS_MAX 20          // 最大检测极对数（可以增加但是要注意堆的大小分配�?#define SAMPLES_PER_PPAIR OFFSET_LUT_NUM // 极对数采样数
+#define OFFSET_LUT_NUM 128               // 偏移量LUT�?
+#define COGGING_MAP_NUM 3000             // 扇区�?
+#define CALB_SPEED M_2PI                 // 电机转�?
+#define MOTOR_POLE_PAIRS_MAX 20          // 最大检测极对数（可以增加但是要注意堆的大小分配�?
+#define SAMPLES_PER_PPAIR OFFSET_LUT_NUM // 极对数采样数
 
 // Control
-#define BATVEL_MAX_LIMIT (BATVEL * 1.2f)         // 电池过压报错阈�?#define BATVEL_MIN_LIMIT (BATVEL / 1.5f)         // 电池低压报错阈�?#define SPEED_MAX_LIMIT (MOTOR_VEL_LIMIT * 1.2f) // 超速限�?#define TEMP_MAX_LIMIT 65.0f                     // 红温限制
+#define BATVEL_MAX_LIMIT (BATVEL * 1.2f)         // 电池过压报错阈�?
+#define BATVEL_MIN_LIMIT (BATVEL / 1.5f)         // 电池低压报错阈�?
+#define SPEED_MAX_LIMIT (MOTOR_VEL_LIMIT * 1.2f) // 超速限�?
+#define TEMP_MAX_LIMIT 65.0f                     // 红温限制
 
 // 基础配置
-#define TIMER1_CLK_MHz 170                                                                                         // 定时器时钟频�?#define PWM_FREQUENCY 40000                                                                                        // PWM频率40KHz
+#define TIMER1_CLK_MHz 170                                                                                         // 定时器时钟频�?
+#define PWM_FREQUENCY 40000                                                                                        // PWM频率40KHz
 #define PWM_MEASURE_PERIOD (float)(1.0f / (float)PWM_FREQUENCY)                                                    // PWM周期
 #define CURRENT_MEASURE_HZ 1000                                                                           // 电流频率
 #define CURRENT_MEASURE_PERIOD (float)(1.0f / (float)CURRENT_MEASURE_HZ)                                           // 电流周期
 #define PWM_PERIOD_CYCLES (uint16_t)((TIMER1_CLK_MHz * (uint32_t)1000000u / ((uint32_t)(PWM_FREQUENCY))) & 0xFFFE) // 定时�?的周期数
 #define PWM_ARR (uint16_t)(PWM_PERIOD_CYCLES / 2u)                                                                 // 3500
-#define VEL_POS_HZ 5000                                                                                            // 速度位置环频�?#define VEL_POS_PERIOD (float)(1.0f / (float)VEL_POS_HZ)                                                           // 速度位置环周�?#define CURRENT_CALIBRATION_DURATION 8192                                                                         // 电流校准时间
+#define VEL_POS_HZ 5000                                                                                            // 速度位置环频�?
+#define VEL_POS_PERIOD (float)(1.0f / (float)VEL_POS_HZ)                                                           // 速度位置环周�?
+#define CURRENT_CALIBRATION_DURATION 8192                                                                         // 电流校准时间
 #define DEADTIME_COMP 20u                                                                                          // 死区时间补偿
 #define TS 1.0f                                                                                                    // 采样周期 (将占空比限制�?-1之间)
 
 // 硬件配置
-#define V_REG 1.65f                                                             // ADC参考电�?#define CURRENT_SHUNT_RES 0.003f                                                 // 电流采样电阻
+#define V_REG 1.65f                                                             // ADC参考电�?
+#define CURRENT_SHUNT_RES 0.003f                                                 // 电流采样电阻
 #define CURRENT_AMP_GAIN 40.0f                                                  // 电流放大倍数
 #define VIN_R1 1000.0f                                                          // 电压采样分压电阻
 #define VIN_R2 10000.0f                                                         // 电压采样分压电阻
@@ -162,7 +178,12 @@
 #define VOLTAGE_TO_ADC_FACTOR (((VIN_R2 + VIN_R1) / VIN_R1) * (3.3f / 4095.0f)) // 电压放大倍数
 
 // 设置PWM占空比宏定义
-#define set_dtc_a(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, value) // 设置A相PWM占空�?#define set_dtc_b(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, value) // 设置B相PWM占空�?#define set_dtc_c(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, value) // 设置C相PWM占空�?
+#define set_dtc_a(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, value) // 设置A相PWM占空比
+#define set_dtc_b(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, value) // 设置B相PWM占空比
+#define set_dtc_c(value) __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, value) // 设置C相PWM占空比
+
+
+
 #pragma pack(1)
 // 扇区枚举
 typedef enum
@@ -178,6 +199,13 @@ typedef enum
 typedef struct
 {
     float vbus;     // 母线电压
+    uint32_t v_5V;   // 5V电压采样，单位mV
+
+    float I_BUS;
+    float NTC_Res;
+    float NTC_Res_MOS;//MOS管的NTC电阻
+    float Chip_Temperature; // 芯片温度
+
     float inv_vbus; // 母线电压倒数，用于计算电流和电压
     float theta;    // 角度
     float i_q_filt, i_d_filt, i_bus, i_bus_filt, power_filt;
@@ -187,37 +215,35 @@ typedef struct
     float current_ctrl_integral_d, current_ctrl_integral_q; // Current error integrals
     float current_ctrl_p_gain;                              // (Auto)
     float current_ctrl_i_gain;                              // (Auto)
-   float i_a; // A �����
-    float i_b; // B �����
-    float i_c; // C �����
+   float i_a; // 
+    float i_b; // 
+    float i_c; //
 
-    float v_a; // A ���ѹ
-    float v_b; // B ���ѹ
-    float v_c; // C ���ѹ
+    float v_a; //
+    float v_b; // 
+    float v_c; // 
 
-    float i_d; // D ����ϵ������FOC�е�ֱ�������
-    float i_q; // Q ����ϵ������FOC�еĽ��������
+    float i_d; // 
+    float i_q; // Q 
 
-    float v_d; // D ����ϵ��ѹ��FOC�е�ֱ���ѹ�� ����Ť��
-    float v_q; // Q ����ϵ��ѹ��FOC�еĽ����ѹ�� ���ſ���
+    float v_d; // D 
+    float v_q; // Q 
+    float i_alpha; // Alpha 
+    float i_beta;  // Beta  
+    float v_alpha; // Alpha 
+    float v_beta;  // Beta  
 
-    float i_alpha; // Alpha ����ϵ������Clarke�任��ĵ�����
-    float i_beta;  // Beta  ����ϵ������Clarke�任��ĵ�����
+    float dtc_a; // A 
+    float dtc_b; // B 
+    float dtc_c; // C 
 
-    float v_alpha; // Alpha ����ϵ��ѹ����Clarke�任��ĵ�ѹ��
-    float v_beta;  // Beta  ����ϵ��ѹ����Clarke�任��ĵ�ѹ��
+    float vd_set; // d 
+    float vq_set; // q 
+    float id_set; // d 
+    float iq_set; // q 
 
-    float dtc_a; // A �� PWM ռ�ձ�
-    float dtc_b; // B �� PWM ռ�ձ�
-    float dtc_c; // C �� PWM ռ�ձ�
-
-    float vd_set; // d ���ѹ����
-    float vq_set; // q ���ѹ����
-    float id_set; // d ���������
-    float iq_set; // q ���������
-
-    float sin_val; // ��Ƕȵ�����ֵ������FOC����
-    float cos_val; // ��Ƕȵ�����ֵ������FOC����
+    float sin_val; //
+    float cos_val; //
 } FOC_DATA;
 #pragma pack()
 

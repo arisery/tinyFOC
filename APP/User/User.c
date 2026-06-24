@@ -6,11 +6,20 @@
  */
 
 #include "User.h"
-#include "PID.h"
+
+/**********   C  ************** */
 #include "stdio.h"
 
+/********HAL************** */
+// #include "main.h"
+#include "stm32g431xx.h"
+
+/************Third part***************** */
+#include "cmsis_os.h"
+/***************User********************* */
 #include "Algorithms_Lib.h"
 #include "bsp_can.h"
+#include "foc_can_protocol.h"
 #include "FOCMotor.h"
 #include "simulation_IIC.h"
 #include "tinyprintf.h"
@@ -21,20 +30,22 @@
 #include "encoder.h"
 #include "data.h"
 #include "phase_map_autotune.h"
-#include "cmsis_os.h"
+#include "PID.h"
+#include "motor_calibration.h"
 #ifdef __GNUC__
 #define PUTCHAR_PROTOTYPE int __io_putchar(int ch)
 #else
 #define PUTCHAR_PROTOTYPE int fputc(int ch, FILE *f)
 #endif /* __GNUC__ */
 
-extern FDCAN_HandleTypeDef hfdcan1;
-extern UART_HandleTypeDef huart1;
-extern UART_HandleTypeDef huart3;
+// extern FDCAN_HandleTypeDef hfdcan1;
+// extern UART_HandleTypeDef huart1;
+// extern UART_HandleTypeDef huart3;
 extern RNG_HandleTypeDef hrng;
-extern TIM_HandleTypeDef htim3;
-
+// extern TIM_HandleTypeDef htim3;
+void Analog_Dataprocess();
 uint8_t RC_deal(MOTOR_DATA*data);
+void encoder_angleprocess();
 //PUTCHAR_PROTOTYPE
 //{
 //	/* Place your implementation of fputc here */
@@ -71,7 +82,7 @@ LOW_PASS_FILTER_Typedef filter_veciloty_rpm, filter_veciloty_rad; //转速的低
 float user_Iq_set = 1.2, user_velocity = 3, user_mec_angle = 180;
 float user_Vq_set = 1.2;
 
-#define PHASE_MAP_AUTOTUNE_ON_BOOT 1
+#define PHASE_MAP_AUTOTUNE_ON_BOOT 0
 
 static void User_CAN_PID_Register(void)
 {
@@ -90,14 +101,14 @@ void UserTask(void const *argument)
 
 	uint8_t regcount = 0;
 	init_printf(NULL, (putcf) putc);
-	//PID初始�?
+	//PID初始化
 	PID_Init(&PID_Position, PID_POSITION, PID_Parameter_angle, 10.0f, 5.0f);
 	PID_Init(&PID_Velocity, PID_POSITION, PID_Parameter_veciloty, 8.0f, 1.0f);
 //	PID_Init(&PID_Iq, PID_POSITION, PID_Parameter_Iq, 3.0f, 2.7f);
 //	PID_Init(&PID_Id, PID_POSITION, PID_Parameter_Id, 2.0f, 2.7f);
 	PID_Init(&PID_Iq, PID_POSITION, PID_Parameter_Iq, 3.0f, 2.0f);
 	PID_Init(&PID_Id, PID_POSITION, PID_Parameter_Id, 3.0f, 2.0f);
-	//低通滤波器初始�?
+	//低通滤波器初始化
 	low_pass_filter_init(&I_a_filter, 0.02, 0.00001);
 	low_pass_filter_init(&I_b_filter, 1, 0.00001);
 	low_pass_filter_init(&I_c_filter, 1, 0.00001);
@@ -107,35 +118,69 @@ void UserTask(void const *argument)
 	low_pass_filter_init(&filter_veciloty_rpm, 0.02, 0.001);
 	low_pass_filter_init(&filter_veciloty_rad, 0.02, 0.001);
 	BSP_CAN_init();
-//	User_CAN_PID_Register();
-	//遥控 串口初始�?
+	User_CAN_PID_Register();
+	FOC_CAN_Init(&motor_data, 0x01);  // 初始化 FOC CAN 协议，设备地址=0x01
+	//遥控 串口初始化
 	UART_IDLE_DMA_Init();
 	encoder_data.init();
-
-	//MX_ADC2_Init();
+	//DRV8353S使能
+	DRV_Write(0x06, DRV_reg6);
+	
 	//开始ADC
 	HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
 	HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED);
-	HAL_RNG_GenerateRandomNumber(&hrng, &randnum);
-	//TIM16中断回调函数注册 中断频率200Hz
+
+
+	//开启ADC1 DMA数据搬运
+	HAL_ADC_Start_DMA(&hadc1, (uint32_t*) ADC1_Data, 6);
+	//使能ADC1 DMA中断
+	__HAL_DMA_DISABLE_IT(&hdma_adc1, DMA_IT_HT|DMA_IT_TC);
 	HAL_TIM_RegisterCallback(&htim16, HAL_TIM_PERIOD_ELAPSED_CB_ID, TIM16_Handle);
 	
-	//TIM1设置ARR�?0K频率的数值，PWM形式为中心对其，因此PWM频率�?0KHz，CH1�?�?为PWM输出，CH4作为ADC2的触发源
+	//TIM1设置ARR 80K频率的数值，PWM形式为中心对其，因此PWM频率40KHz，CH1、2、3为PWM输出，CH4作为ADC2的触发源
 	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_4);
+	//开启ADC注入中断  中断回调函数对三相电流进行计算
+	HAL_ADCEx_InjectedStart_IT(&hadc2);
+
+	for(uint8_t i=0;i<50;i++)
+	{
+		osDelay(5);
+		Analog_Dataprocess();
+
+		current_data.current_offset_sum_a+=current_data.hadc->Instance->JDR3;
+		current_data.current_offset_sum_b+=current_data.hadc->Instance->JDR2;
+		current_data.current_offset_sum_c+=current_data.hadc->Instance->JDR1;
+	}
+	//获取三相零电流校准值
+	current_data.Ia_offset=current_data.current_offset_sum_a/50;
+	current_data.Ib_offset=current_data.current_offset_sum_b/50;
+	current_data.Ic_offset=current_data.current_offset_sum_c/50;
+
+	//随机数生成器初始化
+	HAL_RNG_GenerateRandomNumber(&hrng, &randnum);
+	//TIM16中断回调函数注册 中断频率200Hz
+
 	//配置电机基础模式
 	motor_data.state.Main_Mode = MODE_IDLE;
 	motor_data.state.Running_Mode = FOC_IDLE;
-	//DRV使能
-	HAL_GPIO_WritePin(MOTOR_ENABLE_GPIO_Port, MOTOR_ENABLE_Pin, GPIO_PIN_SET); 
-	HAL_Delay(1000); //上电延时给DRV做准�?
 
-	//开启ADC注入中断  中断回调函数对三相电流进行计�?
-	HAL_ADCEx_InjectedStart_IT(&hadc2);
-	HAL_Delay(2000);	//等待校准完成
+	//DRV EN使能
+	if(motor_data.components.foc->v_5V>4700)
+	{
+		HAL_GPIO_WritePin(MOTOR_ENABLE_GPIO_Port, MOTOR_ENABLE_Pin, GPIO_PIN_SET); 
+		
+	}
+	else
+	{
+		//当前电压过低，没有外部电源，禁止使能
+		HAL_GPIO_WritePin(MOTOR_ENABLE_GPIO_Port, MOTOR_ENABLE_Pin, GPIO_PIN_RESET);
+	}
+	
+	HAL_Delay(1000); //上电延时给DRV做准备
+
 
 	Foc_Pwm_Start();
-	//DRV8353S使能
-	DRV_Write(0x06, DRV_reg6);
+
 	HAL_Delay(100);
 
 #if PHASE_MAP_AUTOTUNE_ON_BOOT
@@ -156,14 +201,10 @@ void UserTask(void const *argument)
 	}
 #endif
 
-	//开启ADC1 DMA数据搬运
-	HAL_ADC_Start_DMA(&hadc1, (uint32_t*) ADC1_Data, 6);
-	//使能DMA中断
-	__HAL_DMA_DISABLE_IT(&hdma_adc1, DMA_IT_HT|DMA_IT_TC);
 	HAL_TIM_Base_Start(&htim15);
 	HAL_Delay(100);
 	//motor_data.state.Sub_State=SUB_STATE_IDLE;
-	//使能TIM3中断 用于PID与角度计�?10KHz
+	//使能TIM3中断 用于PID与角度计算 10KHz
 	HAL_TIM_Base_Start_IT(&htim3);	//
 	HAL_Delay(200);
 	
@@ -207,11 +248,29 @@ void UserTask(void const *argument)
 //		  DRV_Write(0x06, DRV_reg6);
 //	  }
 
+
+
+		Analog_Dataprocess();
+
 		osDelay(15);
 	}
 	/* USER CODE END UserTask */
 }
-
+void Analog_Dataprocess()
+{
+		//IBUS电流采样1.5毫欧合金电阻 50倍电压放大，中心电压为3.3/2V 理论采样电流范围+-22A 后面建议换成3毫欧的合金电阻
+		//TODO :电流中心值存在飘动，需要加上上电时校准以及滤波处理
+		motor_data.components.foc->I_BUS=-(ADC1_Data[0]-2047)*3.3f*1000/(4095*75);
+		//TODO :NTC需建立NTC-T映射表
+		motor_data.components.foc->NTC_Res_MOS=(ADC1_Data[1]*3.3f)/4095.0f;
+		//TODO :如果有精度高一点的需求需校准，电阻采用10：1分压，有滤波电容无法采集快速电压波动
+		motor_data.components.foc->vbus=(ADC1_Data[2]*3.3f*11.0f)/4095.0f;
+		//TODO :貌似没啥用，但是可以检测当前系统启动时是否有外接电压源，当电压明显低于5V说明降压DCDC没工作，外部没有电源，可能处于调试状态
+		motor_data.components.foc->v_5V=ADC1_Data[3]*1.61f;//(ADC1_Data[3]*3.3f*2.0f)/4095.0f;
+		//TODO :需查阅芯片手册使用
+		motor_data.components.foc->Chip_Temperature=(ADC1_Data[4]*3.3f)/4095.0f;
+		motor_data.components.foc->NTC_Res=(ADC1_Data[5]*3.3f)/4095.0f;
+}
 uint16_t spi_tx[2] = { 0x8021, 0x5555 };
 
 uint16_t spi_rx[4] = { 0 };
@@ -268,6 +327,23 @@ uint8_t RC_deal(MOTOR_DATA*data)
 		}
 
 	}
+	else if (RC_ChannelData[switch_ch2] == switch_mid)
+	{
+		if (data->state.Main_Mode != MODE_CALI)
+		{
+			ModeChangeCount++;
+			if (ModeChangeCount == 5)
+			{
+				data->state.Main_Mode = MODE_CALI;
+				MotorCalib_Start(data);
+				ModeChangeCount = 0;
+			}
+		}
+		else
+		{
+			ModeChangeCount = 0;
+		}
+	}
 	else if (RC_ChannelData[switch_ch2] == switch_down)
 	{
 		if (data->state.Main_Mode != MODE_RUNNING)
@@ -319,7 +395,7 @@ uint8_t RC_deal(MOTOR_DATA*data)
 		{
 			theta_left=(-theta_left-PI);
 		}
-		data->Controller.input_position=theta_left;
+		data->input_position=theta_left;
 	}
 
 	return 0;
@@ -329,17 +405,100 @@ uint8_t RC_deal(MOTOR_DATA*data)
 void TIM3_Handle()	 //10k
 {
 	static int TIM3_count = 0;
-
+	static int can_status_div = 0;
 
 	//extern FOC_DATA foc_data;
 	LED1_ON();
+
+	TIM3_count = 0;
+
+
+
+	low_pass_filter(&I_a_filter, motor_data.components.foc->i_a);
+
+//	OpenControlMode(&motor_data, FOC_Set_velocity);
+	float id = control_tick();
+//	FOC_voltage(motor_data.components.foc, 1.0f, 0, 0); // 电压控制
+	// OpenControlMode(&motor_data, 300,0.0001);
+	
+
+
+	if (motor_data.state.Main_Mode == MODE_CALI)
+	{
+		// 校准模式：运行校准状态机
+		CALIB_STATUS cs = MotorCalib_Step(&motor_data);
+		if (cs == CALIB_OK)
+		{
+			// 校准完成，切换到运行模式
+			motor_data.state.Main_Mode = MODE_RUNNING;
+			motor_data.state.Running_Mode = FOC_CURRENT;
+		}
+		else if (cs != CALIB_IN_PROGRESS)
+		{
+			// 校准失败，进入守护模式
+			motor_data.state.State_Mode = STATE_MODE_GUARD;
+			Foc_Pwm_Stop();
+		}
+	}
+	else if (motor_data.state.Main_Mode == MODE_RUNNING)
+	{
+		switch (motor_data.state.Running_Mode)
+		{
+		case FOC_CURRENT:
+		{
+			user_Iq_set=RC_Data[0]/30.0f;
+			FOC_current(motor_data.components.foc, id, user_Iq_set, encoder_data.elec_angle_rad, 0);
+			break;
+		}
+		case FOC_VECILOTY:
+		{
+			user_velocity=RC_Data[1]/5.0f;
+			PID_Calc(&PID_Velocity, encoder_data.veciloty_rad, user_velocity);
+			FOC_current(motor_data.components.foc, id, PID_Velocity.out, encoder_data.elec_angle_rad, 0);
+			break;
+		}
+		case FOC_POSITION:
+		{
+			user_mec_angle=motor_data.input_position*360.0f/(2*PI);
+			PID_Calc(&PID_Position, encoder_data.mec_angle, user_mec_angle);
+			//	PID_Position.out = 0;
+			PID_Calc(&PID_Velocity, encoder_data.veciloty_rad, PID_Position.out);
+			//	PID_Velocity.out = 0;	//0.6
+
+			FOC_current(motor_data.components.foc, id, PID_Velocity.out, encoder_data.elec_angle_rad, 0);
+			break;
+		}
+		default:
+		{
+			FOC_voltage(motor_data.components.foc, 0, user_Vq_set, encoder_data.elec_angle_rad);
+			break;
+		}
+
+		}
+	}
+
+	// CAN 状态上报：每 1000 个周期（100ms）发送一次状态帧
+	can_status_div++;
+	if (can_status_div >= 1000)
+	{
+		can_status_div = 0;
+		FOC_CAN_StatusTask();
+	}
+
+	TIM3_count++;
+
+	LED1_OFF();
+}
+
+void encoder_angleprocess()
+{
 	//保存机械角度
 	encoder_data.last_mec_angle = encoder_data.mec_angle;
-	//获取新的编码器原始�?
+	//获取新的编码器原始值
 	encoder_data.raw = encoder_data.get_raw_angle();
 	//将编码器值转化为机械角度
 	encoder_data.mec_angle = encoder_data.raw * RAW_ENCODER_TO_ANGLE;
-	//计算电角�?
+	//计算电角度
 	if (encoder_data.raw <= MOTOR_OFFSET)
 	{
 		encoder_data.elec_angle_degree = ((encoder_data.raw + ELE_REVOLUTION_VALUE - MOTOR_OFFSET)
@@ -350,7 +509,7 @@ void TIM3_Handle()	 //10k
 		encoder_data.elec_angle_degree = ((encoder_data.raw - MOTOR_OFFSET) % ELE_REVOLUTION_VALUE)
 				* ELE_ENCODER_TO_ANGLE;
 	}
-	//把角度制电角度转换为弧度�?
+	//把角度制电角度转换为弧度
 	encoder_data.elec_angle_rad = encoder_data.elec_angle_degree * CONST_DEGREE_TO_RAD;
 	//计算圈数
 	float temp = 0;
@@ -371,62 +530,22 @@ void TIM3_Handle()	 //10k
 	low_pass_filter(&filter_veciloty_rad, temp * CONST_DEGREE_TO_RAD);
 	//得出滤波后的弧度制速度
 	encoder_data.veciloty_rad = filter_veciloty_rad.output * 1000;
-	//计算转�?
+	//计算转�?
 	encoder_data.veciloty_rpm = encoder_data.veciloty_rad * CONST_RAD_TO_RPM;
-	TIM3_count = 0;
-
-	low_pass_filter(&I_a_filter, motor_data.components.foc->i_a);
-
-//	OpenControlMode(&motor_data, FOC_Set_velocity);
-	float id = control_tick();
-	OpenControlMode(&motor_data, 300,0.0001);
-	return;
-	if (motor_data.state.Main_Mode == MODE_RUNNING)
-	{
-		switch (motor_data.state.Running_Mode)
-		{
-		case FOC_CURRENT:
-		{
-			user_Iq_set=RC_Data[0]/30.0f;
-			FOC_current(motor_data.components.foc, id, user_Iq_set, encoder_data.elec_angle_rad, 0);
-			break;
-		}
-		case FOC_VECILOTY:
-		{
-			user_velocity=RC_Data[1]/5.0f;
-			PID_Calc(&PID_Velocity, encoder_data.veciloty_rad, user_velocity);
-			FOC_current(motor_data.components.foc, id, PID_Velocity.out, encoder_data.elec_angle_rad, 0);
-			break;
-		}	
-		case FOC_POSITION:
-		{
-			user_mec_angle=motor_data.Controller.input_position*360.0f/(2*PI);
-			PID_Calc(&PID_Position, encoder_data.mec_angle, user_mec_angle);
-			//	PID_Position.out = 0;
-			PID_Calc(&PID_Velocity, encoder_data.veciloty_rad, PID_Position.out);
-			//	PID_Velocity.out = 0;	//0.6
-
-			FOC_current(motor_data.components.foc, id, PID_Velocity.out, encoder_data.elec_angle_rad, 0);
-			break;
-		}
-		default:
-		{
-			FOC_voltage(motor_data.components.foc, 0, user_Vq_set, encoder_data.elec_angle_rad);
-			break;
-		}
-			
-		}
-	
-
-	}
-
-	TIM3_count++;
-
-	LED1_OFF();
 }
 void TIM16_Handle()	//200Hz
 {
+	static uint8_t hb_div = 0;
+
 	Vofa_Packet(); // 生成并发送数据包
+
+	// CAN 心跳：每 20 个周期（100ms）发送一次
+	hb_div++;
+	if (hb_div >= 20)
+	{
+		hb_div = 0;
+		FOC_CAN_SendHeartbeat();
+	}
 }
 
 /**
@@ -434,14 +553,14 @@ void TIM16_Handle()	//200Hz
  *
  * 电流采样频率20khz
  *
- * @param hadc 传入�?ADC1
+ * @param hadc 传入�?ADC1
  */
 void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
 {
 
-	// 更新事件触发�?
+	// 更新事件触发�?
 	// UNUSED(motor_data.components.current->hadc);
-	// 检查完成转换的 ADC 是否�?ADC1
+	// 检查完成转换的 ADC 是否�?ADC1
 	if (hadc == &hadc2)
 	{
 

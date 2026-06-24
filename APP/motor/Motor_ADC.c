@@ -11,7 +11,7 @@ CURRENT_DATA current_data = {
     .current_offset_sum_c = 0.0f,
 };
 
-// ²é±í·¨
+// æŸ¥è¡¨æ³•
 static const uint16_t Temp_TAB[] = {
     3738, 3719, 3698, 3677, 3655, 3631, 3607, 3582, 3556, 3530, //-20? ... -11?
     3502, 3473, 3443, 3412, 3381, 3348, 3314, 3280, 3244, 3208, //-10? ...  -1?
@@ -27,30 +27,30 @@ static const uint16_t Temp_TAB[] = {
     311, 302, 293, 284, 276, 268, 261, 253, 246, 239,           // 90? ...  99?
     233, 226, 220, 214, 209, 203                                // 100? ... 105?
 };
-/* adc_dma Êı¾İ´æ´¢Êı×é
-	 ÓÃÓÚ´æ´¢ ADC1 µÄ DMA ×ª»»½á¹û¡£
-	 adc1_samples: ²ÉÑù´ÎÊı
-	 adc1_channel: Í¨µÀÊı
+/* adc_dma æ•°æ®å­˜å‚¨æ•°ç»„
+	 ç”¨äºå­˜å‚¨ ADC1 çš„ DMA è½¬æ¢ç»“æœã€‚
+	 adc1_samples: é‡‡æ ·æ¬¡æ•°
+	 adc1_channel: é€šé“æ•°
 */
-/* adc_dma Êı¾İ´æ´¢Êı×é*/
+/* adc_dma æ•°æ®å­˜å‚¨æ•°ç»„*/
 uint16_t adc1_dma_value[adc1_samples][adc1_channel];
 uint16_t adc2_dma_value[adc2_samples][adc2_channel];
 /**
- * @brief ³õÊ¼»¯ ADC BSP
+ * @brief åˆå§‹åŒ– ADC BSP
  *
- * ´Ëº¯ÊıÓÃÓÚ³õÊ¼»¯ ADC µÄÏà¹ØÉèÖÃ£¬°üÀ¨Æô¶¯ DMA ºÍ×¢ÈëÄ£Ê½¡£
+ * æ­¤å‡½æ•°ç”¨äºåˆå§‹åŒ– ADC çš„ç›¸å…³è®¾ç½®ï¼ŒåŒ…æ‹¬å¯åŠ¨ DMA å’Œæ³¨å…¥æ¨¡å¼ã€‚
  */
 void adc_bsp_init(void)
 {
 #if ADC_INJECTED_ENABLE
-	/**ADC×ÔĞ£Ñé**/
+	/**ADCè‡ªæ ¡éªŒ**/
 	HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
 	HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED);
-	/**¿ªÆôADC×¢ÈëÖĞ¶Ï**/
+	/**å¼€å¯ADCæ³¨å…¥ä¸­æ–­**/
 	HAL_ADCEx_InjectedStart_IT(&hadc1);
 	HAL_ADC_Start_DMA(&hadc2, (uint32_t *)adc2_dma_value, adc2_length);
 
-#else // Èç¹û²»ÆôÓÃ×¢ÈëÄ£Ê½
+#else // å¦‚æœä¸å¯ç”¨æ³¨å…¥æ¨¡å¼
 
 	HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
 	HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc1_dma_value, adc1_length);
@@ -99,9 +99,9 @@ void GetTempNtc(uint16_t value_adc, float *value_temp)
 /**
 ***********************************************************************
 * @brief:      adc1_median_filter(uint8_t channel)
-* @param[in]:	 channel adcÍ¨µÀ
+* @param[in]:	 channel adcé€šé“
 * @retval:     void
-* @details:    ÖĞÖµÂË²¨
+* @details:    ä¸­å€¼æ»¤æ³¢
 ***********************************************************************
 **/
 uint16_t adc1_median_filter(uint8_t channel)
@@ -125,9 +125,9 @@ uint16_t adc1_median_filter(uint8_t channel)
 /**
 ***********************************************************************
 * @brief:      adc1_avg_filter(uint8_t channel)
-* @param[in]:	 channel adcÍ¨µÀ
+* @param[in]:	 channel adcé€šé“
 * @retval:     void
-* @details:    ¾ùÖµÂË²¨
+* @details:    å‡å€¼æ»¤æ³¢
 ***********************************************************************
 **/
 uint16_t adc1_avg_filter(uint8_t channel)
@@ -143,9 +143,9 @@ uint16_t adc1_avg_filter(uint8_t channel)
 /**
 ***********************************************************************
 * @brief:      adc2_median_filter(uint8_t channel)
-* @param[in]:	 channel adcÍ¨µÀ
+* @param[in]:	 channel adcé€šé“
 * @retval:     void
-* @details:    ÖĞÖµÂË²¨
+* @details:    ä¸­å€¼æ»¤æ³¢
 ***********************************************************************
 **/
 uint16_t adc2_median_filter(uint8_t channel)
@@ -168,9 +168,9 @@ uint16_t adc2_median_filter(uint8_t channel)
 /**
 ***********************************************************************
 * @brief:      adc2_avg_filter(uint8_t channel)
-* @param[in]:	 channel adcÍ¨µÀ
+* @param[in]:	 channel adcé€šé“
 * @retval:     void
-* @details:    ¾ùÖµÂË²¨
+* @details:    å‡å€¼æ»¤æ³¢
 ***********************************************************************
 **/
 uint16_t adc2_avg_filter(uint8_t channel)

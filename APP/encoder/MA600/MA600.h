@@ -104,7 +104,7 @@ History:
 #define MA600_Msk_APRT                          (0x01U << 3U)
 #define MA600_Msk_FTA                           (0x03U << 1U)
 #define MA600_Msk_FTM                           (0x01U << 0U)
-#define MA600_Msk_UR10                          (0x01U << oU)
+#define MA600_Msk_UR10                          (0x01U << 0U)
 
 // ==== IO Matrix Type====
 /* | Type   | IO6   | IO1   | IO5   | IO2   | IO4   | IO3   

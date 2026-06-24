@@ -1,4 +1,5 @@
 #include "bsp_can.h"
+#include "foc_can_protocol.h"
 #include "stm32g4xx_hal.h"
 #include "stm32g4xx_hal_fdcan.h"
 #include <string.h>
@@ -87,10 +88,27 @@ static void BSP_CAN_HandleRxMessage(FDCAN_RxHeaderTypeDef *rx_header, uint8_t rx
         return;
     }
 
+    // === 标准帧处理 ===
     if (rx_header->IdType != FDCAN_STANDARD_ID)
     {
         return;
     }
+
+    // 先尝试新 FOC CAN 协议（指令索引匹配）
+    uint8_t cmd_index = (uint8_t)(rx_header->Identifier & 0x7F);
+    uint8_t direction = (uint8_t)((rx_header->Identifier >> 7) & 0x01);
+    if (direction == 0 && cmd_index <= 0x0F)
+    {
+        // 主机→电机，索引在控制帧/参数帧范围 → 新协议处理
+        FOC_CAN_ParseRxFrame(rx_header->Identifier, rx_data, rx_header->DataLength);
+        return;
+    }
+
+    // 回退到旧 PID 参数映射
+    // 旧 PID 协议需要至少 4 字节数据（float）
+    uint32_t data_len = rx_header->DataLength;
+    if (data_len < 4)
+        return;
 
     for (index = 0U; index < can_pid_map_num; index++)
     {
@@ -106,16 +124,31 @@ static void BSP_CAN_HandleRxMessage(FDCAN_RxHeaderTypeDef *rx_header, uint8_t rx
     }
 }
 
+/**
+ * @brief 初始化CAN通信外设
+ * 
+ * 此函数配置FDCAN外设的过滤器、发送头部参数，并启动CAN通信。
+ * 设置标准ID类型的过滤器范围，配置发送帧参数，并激活相关中断通知。
+ * 
+ * @param void 无输入参数
+ * @return void 无返回值
+ */
 void BSP_CAN_init(void)
 {
+    // 配置FDCAN消息过滤器：接收所有标准帧到RX FIFO 0
     FDCAN_Filter.IdType = FDCAN_STANDARD_ID;
     FDCAN_Filter.FilterIndex = 0;
     FDCAN_Filter.FilterType = FDCAN_FILTER_RANGE;
     FDCAN_Filter.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
     FDCAN_Filter.FilterID1 = 0;
-    FDCAN_Filter.FilterID2 = 0x7FF;
-    HAL_FDCAN_ConfigFilter(&hfdcan1, &FDCAN_Filter);
+    FDCAN_Filter.FilterID2 = 0x7FF;  // 标准帧最大ID
+    if (HAL_FDCAN_ConfigFilter(&hfdcan1, &FDCAN_Filter) != HAL_OK)
+    {
+        // 过滤器配置失败，记录错误
+        return;
+    }
 
+    // 配置CAN发送帧头部参数：默认标准ID类型
     CAN_TXHeader.IdType = FDCAN_STANDARD_ID;
     CAN_TXHeader.Identifier = 0xCE;
     CAN_TXHeader.DataLength = FDCAN_DLC_BYTES_8;
@@ -126,12 +159,33 @@ void BSP_CAN_init(void)
     CAN_TXHeader.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
     CAN_TXHeader.BitRateSwitch = FDCAN_BRS_OFF;
 
-    HAL_FDCAN_Start(&hfdcan1);
-    HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
-    HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO1_NEW_MESSAGE, 0);
-    HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_TX_COMPLETE, FDCAN_TX_BUFFER0);
+    // 启动FDCAN外设并激活接收和发送完成中断通知
+    if (HAL_FDCAN_Start(&hfdcan1) != HAL_OK)
+    {
+        // CAN启动失败，记录错误
+        return;
+    }
+    if (HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0) != HAL_OK)
+    {
+        // 中断激活失败
+    }
+    if (HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO1_NEW_MESSAGE, 0) != HAL_OK)
+    {
+        // 中断激活失败
+    }
+    if (HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_TX_COMPLETE, FDCAN_TX_BUFFER0) != HAL_OK)
+    {
+        // 中断激活失败
+    }
 }
 
+/// @brief 
+/// @param rx_id CAN ID
+/// @param pid PID参数结构体指针
+/// @param param_cache 初始化的参数值缓存区指针
+/// @param param_type 参数类型
+/// @param clear_after_update 更新后是否清除PID参数
+/// @return 
 HAL_StatusTypeDef BSP_CAN_RegisterPidParam(uint16_t rx_id, PID_t *pid, float *param_cache,
         CAN_PID_ParamType param_type, uint8_t clear_after_update)
 {
@@ -150,6 +204,12 @@ HAL_StatusTypeDef BSP_CAN_RegisterPidParam(uint16_t rx_id, PID_t *pid, float *pa
     return HAL_OK;
 }
 
+/// @brief 
+/// @param base_id 基础CAN ID
+/// @param pid PID参数结构体指针
+/// @param param_cache 初始化的参数值缓存区指针，长度至少为3，分别对应KP、KI、KD
+/// @param clear_after_update 更新后是否清除PID参数
+/// @return 
 HAL_StatusTypeDef BSP_CAN_RegisterPidGroup(uint16_t base_id, PID_t *pid, float param_cache[3],
         uint8_t clear_after_update)
 {

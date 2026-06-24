@@ -94,7 +94,7 @@ void MX_FREERTOS_Init(void) {
   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
 
   /* definition and creation of User */
-  osThreadDef(User, UserTask, osPriorityHigh, 0, 768);
+  osThreadDef(User, UserTask, osPriorityHigh, 0, 1600);
   UserHandle = osThreadCreate(osThread(User), NULL);
 
   /* definition and creation of Encoder */

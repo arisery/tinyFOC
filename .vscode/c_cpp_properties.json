@@ -3,7 +3,8 @@
     {
       "name": "windows-gcc-x64",
       "includePath": [
-        "${workspaceFolder}/**"
+        "${workspaceFolder}/**",
+        "C:/MyFile/environment/msys64/mingw64/arm-none-eabi/include"
       ],
       "compilerPath": "C:/MyFile/project/vscode/MinGW64/gytx_x86_64-12.2.0-posix-seh/mingw64/bin/gcc.exe",
       "cStandard": "${default}",

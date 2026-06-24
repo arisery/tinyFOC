@@ -9,35 +9,6 @@
 
 
 
-
-/**
- * @brief 闭环类型,如果需要多个闭环,则使用或运算
- *        例如需要速度环和电流环: CURRENT_LOOP | SPEED_LOOP
- *
- *  typedef struct
- *  {
- *    uint8_t current_loop : 1; // 电流闭环
- *    uint8_t speed_loop : 1;   // 速度闭环
- *    uint8_t pos_loop : 1;     // 位置闭环
- *  } CONTROL_MODE;
- *
- *  可以使用位域来做也很方便
- *
- *  他哥的g431怎么不支持二进制字面量
- * typedef enum
- * {
- *     CONTROL_OPEN_LOOP = 0b0000,    // 速度开环
- *     CONTROL_CURRENT_LOOP = 0b0001, // 电流闭环
- *     CONTROL_SPEED_LOOP = 0b0010,   // 速度闭环
- *     CONTROL_POS_LOOP = 0b0100,     // 位置闭环
- *
- *     // 组合模式
- *     CONTROL_CURRENT_SPEED_LOOP = 0b0011,     // 电流闭环和速度闭环
- *     CONTROL_CURRENT_POS_LOOP = 0b0101,       // 电流闭环和位置闭环
- *     CONTROL_SPEED_POS_LOOP = 0b0110,         // 速度闭环和位置闭环
- *     CONTROL_CURRENT_SPEED_POS_LOOP = 0b0111, // 电流闭环、速度闭环和位置闭环
- * } CONTROL_MODE;
- */
 typedef enum
 {
     CONTROL_MODE_OPEN = 0,          // 速度开环
@@ -128,44 +99,6 @@ typedef struct
     CURRENT_DATA *current; // 电流数据
 } MOTOR_COMPIONENTS;
 
-/**
- * @brief 电机参数类型定义
- */
-typedef struct
-{
-    float Rs;   // 相电阻
-    float Ls;   // 相电感
-    float flux; // 磁链
-} MOTOR_PARAMETERS;
-
-typedef struct
-{
-    float inertia;              // [A/(turn/s^2)]
-    float torque_ramp_rate;     // [Nm/s]
-    float vel_ramp_rate;        // [(turn/s)/s]
-    float traj_vel;             // [turn/s]
-    float traj_accel;           // [(turn/s)/s]
-    float traj_decel;           // [(turn/s)/s]
-    float vel_limit;            // [turn/s]
-    float torque_const;         // [Nm/A]
-    float torque_limit;         // [Nm]
-    float current_limit;        // [A]
-    float voltage_limit;        // [V]
-    float current_ctrl_p_gain;  // (Auto)
-    float current_ctrl_i_gain;  // (Auto)
-    int current_ctrl_bandwidth; // [rad/s] Current loop bandwidth 100~2000
-
-    float input_position; // 输入位置
-    float input_velocity; // 输入速度
-    float input_torque;   // 输入力矩
-    float input_current;  // 输入电流
-
-    float pos_setpoint;    // 位置设定值
-    float vel_setpoint;    // 速度设定值
-    float torque_setpoint; // 力矩设定值
-
-    volatile bool input_updated; // 输入位置更新标志
-} MOTOR_CONTROLLER;
 
 /**
  * @brief 电机状态类型定义
@@ -186,9 +119,7 @@ typedef struct
 {
     MOTOR_COMPIONENTS components; // 电机组件
     MOTOR_STATE state;            // 电机状态
-    MOTOR_PARAMETERS parameters;  // 电机参数
-    MOTOR_CONTROLLER Controller;  // 电机控制器
-
+    float input_position;         // 输入位置
     PID_t *IqPID;  // 控制电流环IQ的PID控制器
     PID_t *IdPID;  // 控制电流环ID的PID控制器
     PID_t *VelPID; // 控制电机速度的PID控制器
@@ -196,12 +127,9 @@ typedef struct
 } MOTOR_DATA;
 
 extern MOTOR_DATA motor_data;
-void Init_Motor_No_Calib(MOTOR_DATA *motor);      // 不校准
-void Init_Motor_Calib(MOTOR_DATA *motor);         // 校准
+
 void GetMotorADC1PhaseCurrent(MOTOR_DATA *motor); // 获取电流
-void TempResultTask(MOTOR_DATA *motor);           // 温度获取任务
-void MotorStateTask(MOTOR_DATA *motor);           // FOC运行任务
-void MotorGuardTask(MOTOR_DATA *motor);           // FOC守护任务
+
 void OpenControlMode(MOTOR_DATA *motor, float target_velocity,float cal_period);
 #endif                                            // FOCMOTOR_H
 

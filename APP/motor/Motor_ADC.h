@@ -1,30 +1,30 @@
-#ifndef _Motor_ADC_H__ // ·ÀÖ¹ÖØ¸´°üº¬Í·ÎÄ¼ş
+#ifndef _Motor_ADC_H__ // é˜²æ­¢é‡å¤åŒ…å«å¤´æ–‡ä»¶
 #define _Motor_ADC_H__
 
 #include "general_def.h"
-//#include "bsp_adc.h" // °üº¬»ù´¡ ADC Çı¶¯µÄÍ·ÎÄ¼ş
+//#include "bsp_adc.h" // åŒ…å«åŸºç¡€ ADC é©±åŠ¨çš„å¤´æ–‡ä»¶
 
 
 extern ADC_HandleTypeDef hadc1;
 extern ADC_HandleTypeDef hadc2;
-#define ADC_HSPI (hadc1) // »ñÈ¡SPI¾ä±ú;
+#define ADC_HSPI (hadc1) // è·å–SPIå¥æŸ„;
 
-// ¶¨Òå ADC Æ«ÖÃ½á¹¹Ìå£¬ÓÃÓÚ´æ´¢µçÁ÷´«¸ĞÆ÷µÄÆ«ÖÃÖµ
+// å®šä¹‰ ADC åç½®ç»“æ„ä½“ï¼Œç”¨äºå­˜å‚¨ç”µæµä¼ æ„Ÿå™¨çš„åç½®å€¼
 typedef struct
 {
-    ADC_HandleTypeDef *hadc;    // ADC ¾ä±ú
-    uint32_t Temp_Result;          // ÎÂ¶È
-    uint32_t Ia_offset;            // Ia Æ«ÖÃ
-    uint32_t Ib_offset;            // Ib Æ«ÖÃ
-    uint32_t Ic_offset;            // Ic Æ«ÖÃ
-    uint32_t  current_offset_sum_a; // Ia Æ«ÖÃºÍ
-    uint32_t current_offset_sum_b; // Ib Æ«ÖÃºÍ
-    uint32_t current_offset_sum_c; // Ic Æ«ÖÃºÍ
+    ADC_HandleTypeDef *hadc;    // ADC å¥æŸ„
+    uint32_t Temp_Result;          // æ¸©åº¦
+    uint32_t Ia_offset;            // Ia åç½®
+    uint32_t Ib_offset;            // Ib åç½®
+    uint32_t Ic_offset;            // Ic åç½®
+    uint32_t  current_offset_sum_a; // Ia åç½®å’Œ
+    uint32_t current_offset_sum_b; // Ib åç½®å’Œ
+    uint32_t current_offset_sum_c; // Ic åç½®å’Œ
 } CURRENT_DATA;
 
 extern CURRENT_DATA current_data;
 
-/* adcÍ¨µÀÃû×Ö¶¨Òå£¬¸ù¾İ×Ô¼ºµÄÊ¹ÓÃÀ´ÃüÃû */
+/* adcé€šé“åå­—å®šä¹‰ï¼Œæ ¹æ®è‡ªå·±çš„ä½¿ç”¨æ¥å‘½å */
 typedef enum
 {
     adc1_ch1 = 0,
@@ -44,15 +44,15 @@ uint16_t adc1_avg_filter(uint8_t channel);
 uint16_t adc2_median_filter(uint8_t channel);
 uint16_t adc2_avg_filter(uint8_t channel);
 
-#define ADC_INJECTED_ENABLE 1 // ÆôÓÃ ADC µÄ×¢ÈëÄ£Ê½
+#define ADC_INJECTED_ENABLE 1 // å¯ç”¨ ADC çš„æ³¨å…¥æ¨¡å¼
 
-#define adc1_samples 5                         // µ¥Í¨µÀ²ÉÑùµãÊı
-#define adc1_channel 1                         // ²ÉÑùÍ¨µÀÊı
-#define adc1_length adc1_samples *adc1_channel // Êı¾İÊı
+#define adc1_samples 5                         // å•é€šé“é‡‡æ ·ç‚¹æ•°
+#define adc1_channel 1                         // é‡‡æ ·é€šé“æ•°
+#define adc1_length adc1_samples *adc1_channel // æ•°æ®æ•°
 
-#define adc2_samples 5                         // µ¥Í¨µÀ²ÉÑùµãÊı
-#define adc2_channel 1                         // ²ÉÑùÍ¨µÀÊı
-#define adc2_length adc2_samples *adc2_channel // Êı¾İÊı
+#define adc2_samples 5                         // å•é€šé“é‡‡æ ·ç‚¹æ•°
+#define adc2_channel 1                         // é‡‡æ ·é€šé“æ•°
+#define adc2_length adc2_samples *adc2_channel // æ•°æ®æ•°
 
 extern uint16_t adc1_dma_value[adc1_samples][adc1_channel];
 extern uint16_t adc2_dma_value[adc2_samples][adc2_channel];

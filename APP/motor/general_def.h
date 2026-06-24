@@ -218,7 +218,7 @@ static inline void inverse_park(float mod_d, float mod_q, float Theta, float *mo
 static inline int svm(float alpha, float beta, float *tA, float *tB, float *tC)
 {
   int Sextant;
-
+  float t_alpha=0,t_beta=0;
   if (beta >= 0.0f)
   {
     if (alpha >= 0.0f)
@@ -264,13 +264,13 @@ static inline int svm(float alpha, float beta, float *tA, float *tB, float *tC)
   case 1:
   {
     // Vector on-times
-    float t1 = alpha - ONE_BY_SQRT3 * beta;
-    float t2 = TWO_BY_SQRT3 * beta;
+     t_alpha = alpha - ONE_BY_SQRT3 * beta;
+     t_beta = TWO_BY_SQRT3 * beta;
 
     // PWM timings
-    *tA = (1.0f - t1 - t2) * 0.5f;
-    *tB = *tA + t1;
-    *tC = *tB + t2;
+    *tA = (1.0f - t_alpha - t_beta) * 0.5f;
+    *tB = *tA + t_alpha;
+    *tC = *tB + t_beta;
   }
   break;
 
@@ -278,13 +278,13 @@ static inline int svm(float alpha, float beta, float *tA, float *tB, float *tC)
   case 2:
   {
     // Vector on-times
-    float t2 = alpha + ONE_BY_SQRT3 * beta;
-    float t3 = -alpha + ONE_BY_SQRT3 * beta;
+     t_alpha = alpha + ONE_BY_SQRT3 * beta;
+     t_beta = -alpha + ONE_BY_SQRT3 * beta;
 
     // PWM timings
-    *tB = (1.0f - t2 - t3) * 0.5f;
-    *tA = *tB + t3;
-    *tC = *tA + t2;
+    *tB = (1.0f - t_alpha - t_beta) * 0.5f;
+    *tA = *tB + t_beta;
+    *tC = *tA + t_alpha;
   }
   break;
 
@@ -292,13 +292,13 @@ static inline int svm(float alpha, float beta, float *tA, float *tB, float *tC)
   case 3:
   {
     // Vector on-times
-    float t3 = TWO_BY_SQRT3 * beta;
-    float t4 = -alpha - ONE_BY_SQRT3 * beta;
+     t_alpha = TWO_BY_SQRT3 * beta;
+     t_beta = -alpha - ONE_BY_SQRT3 * beta;
 
     // PWM timings
-    *tB = (1.0f - t3 - t4) * 0.5f;
-    *tC = *tB + t3;
-    *tA = *tC + t4;
+    *tB = (1.0f - t_alpha - t_beta) * 0.5f;
+    *tC = *tB + t_alpha;
+    *tA = *tC + t_beta;
   }
   break;
 
@@ -306,13 +306,13 @@ static inline int svm(float alpha, float beta, float *tA, float *tB, float *tC)
   case 4:
   {
     // Vector on-times
-    float t4 = -alpha + ONE_BY_SQRT3 * beta;
-    float t5 = -TWO_BY_SQRT3 * beta;
+     t_alpha = -alpha + ONE_BY_SQRT3 * beta;
+     t_beta = -TWO_BY_SQRT3 * beta;
 
     // PWM timings
-    *tC = (1.0f - t4 - t5) * 0.5f;
-    *tB = *tC + t5;
-    *tA = *tB + t4;
+    *tC = (1.0f - t_alpha - t_beta) * 0.5f;
+    *tB = *tC + t_beta;
+    *tA = *tB + t_alpha;
   }
   break;
 
@@ -320,13 +320,13 @@ static inline int svm(float alpha, float beta, float *tA, float *tB, float *tC)
   case 5:
   {
     // Vector on-times
-    float t5 = -alpha - ONE_BY_SQRT3 * beta;
-    float t6 = alpha - ONE_BY_SQRT3 * beta;
+     t_alpha = -alpha - ONE_BY_SQRT3 * beta;
+     t_beta = alpha - ONE_BY_SQRT3 * beta;
 
     // PWM timings
-    *tC = (1.0f - t5 - t6) * 0.5f;
-    *tA = *tC + t5;
-    *tB = *tA + t6;
+    *tC = (1.0f - t_alpha - t_beta) * 0.5f;
+    *tA = *tC + t_alpha;
+    *tB = *tA + t_beta;
   }
   break;
 
@@ -334,20 +334,20 @@ static inline int svm(float alpha, float beta, float *tA, float *tB, float *tC)
   case 6:
   {
     // Vector on-times
-    float t6 = -TWO_BY_SQRT3 * beta;
-    float t1 = alpha + ONE_BY_SQRT3 * beta;
+     t_alpha = -TWO_BY_SQRT3 * beta;
+     t_beta = alpha + ONE_BY_SQRT3 * beta;
 
     // PWM timings
-    *tA = (1.0f - t6 - t1) * 0.5f;
-    *tC = *tA + t1;
-    *tB = *tC + t6;
+    *tA = (1.0f - t_alpha - t_beta) * 0.5f;
+    *tC = *tA + t_beta;
+    *tB = *tC + t_alpha;
   }
   break;
   }
 
   // if any of the results becomes NaN, result_valid will evaluate to false
   int result_valid =
-      *tA >= 0.0f && *tA <= 1.0f && *tB >= 0.0f && *tB <= 1.0f && *tC >= 0.0f && *tC <= 1.0f;
+      (*tA >= 0.0f) && (*tA <= 1.0f) && (*tB >= 0.0f) && (*tB <= 1.0f) && (*tC >= 0.0f) && (*tC <= 1.0f);
 
   return result_valid ? 0 : -1;
 }
